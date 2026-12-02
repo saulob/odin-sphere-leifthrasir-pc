@@ -69,11 +69,13 @@ add_custom_command(OUTPUT ${OSL_PAGE_ICON_SOURCE}
     COMMENT "Embedding the page icons")
 target_sources(osl_launcher_core PRIVATE ${OSL_PAGE_ICON_SOURCE})
 
-# The port's Menu & Subtitles text (localization/en, localization/pt-BR) as a table of byte arrays, game_translation.h.
+# The port's Menu & Subtitles text (localization/en, localization/pt-BR, localization/ko) as a table of byte arrays, game_translation.h.
 file(GLOB OSL_LOCALIZATION_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/localization/en/sheets/*.json
     ${PROJECT_SOURCE_DIR}/localization/en/sources/*.json ${PROJECT_SOURCE_DIR}/localization/pt-BR/sheets/*.json
     ${PROJECT_SOURCE_DIR}/localization/pt-BR/font/*.json ${PROJECT_SOURCE_DIR}/localization/pt-BR/visual/*.dcpx
-    ${PROJECT_SOURCE_DIR}/localization/pt-BR/visual/*.oslv ${PROJECT_SOURCE_DIR}/localization/pt-BR/visual/untranslated.json)
+    ${PROJECT_SOURCE_DIR}/localization/pt-BR/visual/*.oslv ${PROJECT_SOURCE_DIR}/localization/pt-BR/visual/untranslated.json
+    ${PROJECT_SOURCE_DIR}/localization/ko/sheets/*.json ${PROJECT_SOURCE_DIR}/localization/ko/font/*.json
+    ${PROJECT_SOURCE_DIR}/localization/ko/font/*.z ${PROJECT_SOURCE_DIR}/localization/ko/visual/*.oslv)
 list(FILTER OSL_LOCALIZATION_FILES EXCLUDE REGEX "/en/sources/US\.json$")
 list(SORT OSL_LOCALIZATION_FILES)
 set(OSL_LOCALIZATION_LIST ${CMAKE_BINARY_DIR}/generated/localization_files.txt)

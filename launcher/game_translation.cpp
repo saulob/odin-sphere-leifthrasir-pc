@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <memory>
@@ -58,7 +60,9 @@ std::vector<uint32_t> CodePoints(std::string_view s) {
     return out;
 }
 
-bool NeedsGlyph(uint32_t cp) { return (cp >= 0xC0 && cp <= 0x24F && cp != 0xD7 && cp != 0xF7) || cp == 0xAA || cp == 0xBA; }
+bool NeedsGlyph(uint32_t cp) {
+    return (cp >= 0xC0 && cp <= 0x24F && cp != 0xD7 && cp != 0xF7) || cp == 0xAA || cp == 0xBA || (cp >= 0xAC00 && cp <= 0xD7A3);
+}
 
 void LoadEnglishSheets(TextCorpus& corpus, const json::Value& root) {
     const json::Value* resources = root.Find("resources");
@@ -71,20 +75,22 @@ void LoadEnglishSheets(TextCorpus& corpus, const json::Value& root) {
     }
 }
 
-void LoadPortuguese(TextCorpus& corpus, const json::Value& root) {
+void LoadTranslation(std::unordered_map<std::string, std::string>& texts,
+                     std::map<std::pair<std::string, size_t>, std::pair<std::string, std::string>>& only_texts,
+                     const json::Value& root, const char* field) {
     const json::Value* entries = root.Find("entries");
     if (!entries || !entries->IsArray()) return;
     for (const json::Value& e : entries->array) {
-        const std::string hash = e.StringOr("source_sha256"), text = e.StringOr("pt_br");
+        const std::string hash = e.StringOr("source_sha256"), text = e.StringOr(field);
         const json::Value* only = e.Find("only");
         if (only && only->IsArray() && !only->array.empty()) {
             for (const json::Value& at : only->array) {
                 const size_t hash_mark = at.string.rfind('#');
                 if (hash_mark == std::string::npos) continue;
-                corpus.portuguese_only[{at.string.substr(0, hash_mark), std::stoul(at.string.substr(hash_mark + 1))}] = {hash, text};
+                only_texts[{at.string.substr(0, hash_mark), std::stoul(at.string.substr(hash_mark + 1))}] = {hash, text};
             }
         } else {
-            corpus.portuguese[hash] = text;
+            texts[hash] = text;
         }
     }
 }
@@ -198,11 +204,15 @@ std::string Utf8Of(uint32_t cp) {
     return out;
 }
 
-// Shift-JIS codes of the punctuation the corpus uses beside ASCII.
+// Shift-JIS codes of the punctuation the corpus (Portuguese and Korean) uses beside ASCII.
 constexpr std::pair<uint32_t, uint16_t> kShiftJis[] = {
     {0x3000, 0x8140}, {0x2014, 0x815C}, {0x2015, 0x815C}, {0x2018, 0x8165}, {0x2019, 0x8166}, {0x201C, 0x8167},
     {0x201D, 0x8168}, {0x2026, 0x8163}, {0x00D7, 0x817E}, {0x2605, 0x819A}, {0x25C6, 0x819F}, {0x25A1, 0x81A0},
-    {0x2192, 0x81A8}, {0x2190, 0x81A9}, {0x2191, 0x81AA}, {0x2193, 0x81AB},
+    {0x2192, 0x81A8}, {0x2190, 0x81A9}, {0x2191, 0x81AA}, {0x2193, 0x81AB}, {0x300C, 0x8175}, {0x300D, 0x8176},
+    {0x300E, 0x8177}, {0x300F, 0x8178}, {0x3010, 0x8179}, {0x3011, 0x817A}, {0xFF1E, 0x8184}, {0xFF1C, 0x8183},
+    {0x203B, 0x81A6}, {0xFF3E, 0x814F}, {0x25A0, 0x81A1}, {0xFF08, 0x8169}, {0xFF09, 0x816A}, {0xFF05, 0x8193},
+    {0x30FB, 0x8145}, {0xFF01, 0x8149}, {0xFF1F, 0x8148}, {0xFF1A, 0x8146}, {0xFF5E, 0x8160}, {0xFF62, 0x8175},
+    {0xFF63, 0x8176}, {0x00B7, 0x8145}, {0x301C, 0x8160},
 };
 
 } // namespace
@@ -217,6 +227,12 @@ TextCorpus LoadTextCorpus(std::span<const EmbeddedFile> files) {
     TextCorpus corpus;
     for (const EmbeddedFile& f : files) {
         const std::string name = f.name;
+        if (name == "ko/font/hangul.glyphs.z") {
+            std::string error;
+            corpus.hangul = ParseHangulGlyphs(std::span<const uint8_t>(f.data, f.size), &error);
+            if (!corpus.hangul) corpus.errors.push_back(name + ": " + error);
+            continue;
+        }
         if (!EndsWith(name, ".json")) continue;
         const std::optional<json::Value> root = json::Parse(View(f));
         if (!root || !root->IsObject()) {
@@ -226,7 +242,58 @@ TextCorpus LoadTextCorpus(std::span<const EmbeddedFile> files) {
         if (name.rfind("en/sheets/", 0) == 0) {
             LoadEnglishSheets(corpus, *root);
         } else if (name.rfind("pt-BR/sheets/", 0) == 0) {
-            LoadPortuguese(corpus, *root);
+            LoadTranslation(corpus.portuguese, corpus.portuguese_only, *root, "pt_br");
+        } else if (name == "ko/font/kanji.json") {
+            if (const json::Value* builds = root->Find("builds")) {
+                for (const json::Value& b : builds->array) {
+                    const std::string eboot = b.StringOr("eboot_sha256");
+                    auto& rows = corpus.kanji[eboot];
+                    if (const json::Value* k = b.Find("kanji")) {
+                        for (const json::Value& r : k->array) {
+                            if (r.array.size() == 4) {
+                                rows.push_back({uint32_t(r.array[0].number), uint32_t(r.array[1].number),
+                                                uint32_t(r.array[2].number), uint32_t(r.array[3].number)});
+                            }
+                        }
+                    }
+                    if (const json::Value* d = b.Find("dialogue")) {
+                        TextCorpus::DialogueFont& font = corpus.dialogue[eboot];
+                        const auto number = [&](const char* key) {
+                            const json::Value* v = d->Find(key);
+                            return v ? int(v->number) : 0;
+                        };
+                        font.cell_w = number("cell_w");
+                        font.cell_h = number("cell_h");
+                        font.cols = number("cols");
+                        font.rows = number("rows");
+                        font.page_rows = number("page_rows");
+                        font.page_height = number("page_height");
+                        if (const json::Value* faces = d->Find("faces")) {
+                            for (const json::Value& x : faces->array) font.faces.push_back(int(x.number));
+                        }
+                        if (const json::Value* files = d->Find("files")) {
+                            for (const json::Value& f : files->array) {
+                                const json::Value* size = f.Find("size");
+                                font.files.push_back({f.StringOr("archive"), f.StringOr("entry"), size ? size_t(size->number) : 0,
+                                                      uint32_t(std::strtoul(f.StringOr("crc32").c_str(), nullptr, 16))});
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (name.rfind("ko/sheets/", 0) == 0) {
+            if (const json::Value* entries = root->Find("entries")) {
+                for (const json::Value& e : entries->array) {
+                    const std::string at = e.StringOr("at");
+                    const size_t mark = at.rfind('#');
+                    if (mark == std::string::npos) continue;
+                    auto& row = corpus.korean[{at.substr(0, mark), std::stoul(at.substr(mark + 1))}];
+                    if (const json::Value* jp = e.Find("jp")) {
+                        for (const json::Value& h : jp->array) row.first.push_back(h.string);
+                    }
+                    row.second = e.StringOr("ko");
+                }
+            }
         } else if (name == "pt-BR/font/glyphs.json") {
             LoadGlyphs(corpus, *root);
         } else if (name == "pt-BR/visual/untranslated.json") {
@@ -274,8 +341,144 @@ std::optional<std::string> ShiftJisText(std::string_view text, const TextGlyphs&
     return out;
 }
 
+namespace {
+
+// Korean over the Japanese slot: syllable i of ko/font/hangul.glyphs.z takes the i-th kanji the executable's text
+// fonts and dialogue font share (ko/font/kanji.json) and is drawn into that kanji's cell of every atlas of the fonts that
+// hold kanji, and of both faces of the dialogue font. The
+// served text carries the kanji in the syllables' place (substitutes, and their Shift-JIS codes for the story files).
+// Fonts without kanji (the title font) never draw Japanese text and are left alone.
+TextGlyphs PrepareHangul(const std::filesystem::path& app0, const GameBuild& build, const GlyphBuild& known,
+                         const std::string& eboot_sha256, const TextCorpus& corpus) {
+    TextGlyphs out;
+    out.known = true;
+    const auto kanji = corpus.kanji.find(eboot_sha256);
+    if (!corpus.hangul || kanji == corpus.kanji.end()) {
+        out.notes.push_back(!corpus.hangul ? "no Hangul glyph data" : "no kanji table for this eboot.bin: Korean unavailable");
+        return out;
+    }
+    const HangulGlyphs& hangul = *corpus.hangul;
+    if (kanji->second.size() < hangul.glyphs.size()) {
+        out.notes.push_back("the fonts hold fewer kanji than the Korean text has syllables");
+        return out;
+    }
+    std::vector<int> cells;
+    for (size_t i = 0; i < hangul.glyphs.size(); ++i) cells.push_back(int(kanji->second[i][1]));
+    std::map<std::string, std::unique_ptr<CpkArchive>> archives;
+    bool drawn = false, failed = false;
+    for (const GlyphFamily& family : known.families) {
+        // The text fonts are the family whose atlases hold the kanji (several textures each); the title font has one.
+        if (family.atlases.empty() || family.atlases.front().geometry.textures < 2) continue;
+        std::vector<std::pair<std::string, std::pair<std::string, std::vector<uint8_t>>>> atlases;
+        for (const GlyphFamily::Atlas& atlas : family.atlases) {
+            const std::string where = atlas.archive + ": " + atlas.entry;
+            if (std::none_of(build.data_files.begin(), build.data_files.end(), [&](const char* n) { return atlas.archive == n; })) {
+                out.notes.push_back(where + " is not in the build");
+                failed = true;
+                break;
+            }
+            std::unique_ptr<CpkArchive>& open = archives[atlas.archive];
+            std::string error;
+            if (!open) {
+                open = std::make_unique<CpkArchive>();
+                if (!open->Open(app0 / atlas.archive, &error)) {
+                    out.notes.push_back(where + ": " + error);
+                    open.reset();
+                    failed = true;
+                    break;
+                }
+            }
+            const CpkEntry* entry = open->Find(atlas.entry);
+            std::vector<uint8_t> data = entry ? open->Read(*entry, &error) : std::vector<uint8_t>{};
+            if (data.size() != atlas.size || Crc32(data) != atlas.crc32) {
+                out.notes.push_back(where + " is not the font the Hangul was made for");
+                failed = true;
+                break;
+            }
+            if (!ComposeHangul(data, atlas.geometry, cells, hangul, &error)) {
+                out.notes.push_back(where + ": " + error);
+                failed = true;
+                break;
+            }
+            atlases.push_back({atlas.archive, {entry->path, std::move(data)}});
+        }
+        if (failed) break;
+        for (auto& a : atlases) out.atlases.push_back(std::move(a));
+        drawn = drawn || !atlases.empty();
+    }
+    // The dialogue font: the same kanji in each face's grid, in every file that holds it (Refined and Classic mode).
+    const auto dialogue = corpus.dialogue.find(eboot_sha256);
+    if (drawn && !failed && dialogue != corpus.dialogue.end()) {
+        const TextCorpus::DialogueFont& font = dialogue->second;
+        std::vector<int> slots;
+        for (size_t i = 0; i < hangul.glyphs.size(); ++i) slots.push_back(int(kanji->second[i][3]));
+        std::optional<std::vector<uint8_t>> composed;
+        for (const TextCorpus::DialogueFont::File& file : font.files) {
+            const std::string where = file.archive + ": " + file.entry;
+            if (std::none_of(build.data_files.begin(), build.data_files.end(), [&](const char* n) { return file.archive == n; })) continue;
+            std::unique_ptr<CpkArchive>& open = archives[file.archive];
+            std::string error;
+            if (!open) {
+                open = std::make_unique<CpkArchive>();
+                if (!open->Open(app0 / file.archive, &error)) {
+                    out.notes.push_back(where + ": " + error);
+                    open.reset();
+                    failed = true;
+                    break;
+                }
+            }
+            const CpkEntry* entry = open->Find(file.entry);
+            std::vector<uint8_t> data = entry ? open->Read(*entry, &error) : std::vector<uint8_t>{};
+            if (data.size() != file.size || Crc32(data) != file.crc32) {
+                out.notes.push_back(where + " is not the font the Hangul was made for");
+                failed = true;
+                break;
+            }
+            if (!composed) {
+                for (const int face : font.faces) {
+                    AtlasGeometry g;
+                    g.textures = 1, g.cell = font.cell_w, g.cell_h = font.cell_h, g.cols = font.cols, g.rows = font.rows;
+                    g.origin_x = face, g.page_rows = font.page_rows, g.page_height = font.page_height;
+                    if (!ComposeHangul(data, g, slots, hangul, &error)) {
+                        out.notes.push_back(where + ": " + error);
+                        failed = true;
+                        break;
+                    }
+                }
+                if (failed) break;
+                composed = data;
+            }
+            out.atlases.push_back({file.archive, {entry->path, *composed}});
+        }
+    }
+    if (!drawn || failed) {
+        out.atlases.clear();
+        return out;
+    }
+    for (size_t i = 0; i < hangul.glyphs.size(); ++i) {
+        const uint32_t code = kanji->second[i][0], sjis = kanji->second[i][2];
+        out.letters.insert(hangul.glyphs[i].code);
+        out.substitutes[hangul.glyphs[i].code] = code;
+        out.sjis[hangul.glyphs[i].code] = {uint8_t(sjis >> 8), uint8_t(sjis & 0xff)};
+    }
+    out.drawn = hangul.glyphs.size();
+    return out;
+}
+
+} // namespace
+
 TextGlyphs PrepareGlyphs(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
                          const std::string& eboot_sha256, const TextCorpus& corpus) {
+    if (language.key == kKoreanKey) {
+        const auto known = std::find_if(corpus.glyph_builds.begin(), corpus.glyph_builds.end(),
+                                        [&](const GlyphBuild& b) { return b.eboot_sha256 == eboot_sha256; });
+        if (known == corpus.glyph_builds.end()) {
+            TextGlyphs none;
+            none.notes.push_back("no glyph data for this eboot.bin (SHA-256 " + eboot_sha256.substr(0, 16) + "): Hangul unavailable");
+            return none;
+        }
+        return PrepareHangul(app0, build, *known, eboot_sha256, corpus);
+    }
     TextGlyphs out;
     const auto known = std::find_if(corpus.glyph_builds.begin(), corpus.glyph_builds.end(),
                                     [&](const GlyphBuild& b) { return b.eboot_sha256 == eboot_sha256; });
@@ -365,6 +568,62 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
                                      std::map<std::string, size_t>& reasons) {
     std::vector<std::string> out = slot.units;
     const bool native_english = english == nullptr;
+    if (language.key == kKoreanKey && !native_english) {
+        // Korean over the Japanese slot: the Korean record of the same index, when the installed Japanese is the one it
+        // was made for; otherwise the English when the record is proven to be the English one; otherwise the Japanese.
+        for (size_t i = 0; i < slot.units.size(); ++i) {
+            const std::string& native = slot.units[i];
+            // Translatable() looks for Latin letters; a Japanese record has none, so any record with a Korean one counts.
+            const auto it = corpus.korean.find({resource, i});
+            if (it == corpus.korean.end() && !Translatable(native)) continue;
+            ++candidates;
+            std::string text;
+            const std::string stored = TextSha256(native).substr(0, 16);
+            if (it != corpus.korean.end() &&
+                std::find(it->second.first.begin(), it->second.first.end(), stored) != it->second.first.end()) {
+                text = it->second.second;
+            } else {
+                size_t j = i;
+                if (from) {
+                    if (const auto f = from->find(i); f != from->end()) j = f->second;
+                }
+                const auto found = map ? map->find(i) : decltype(map->find(i)){};
+                if (!map || found == map->end() || j >= english->size() ||
+                    std::find(found->second.begin(), found->second.end(), stored) == found->second.end()) {
+                    ++reasons[it == corpus.korean.end() ? "no Korean record" : "installed Japanese differs from the Korean's"];
+                    continue;
+                }
+                text = (*english)[j];
+            }
+            if (!CheckTranslation(native, text).empty() && CheckTranslation(text, text).empty() && Arguments(text) != Arguments(native)) {
+                ++reasons["arguments differ from the slot's record"];
+                continue;
+            }
+            if (const std::string missing = MissingLetter(text, glyphs); !missing.empty()) {
+                ++reasons["no glyph for " + missing];
+                continue;
+            }
+            if (slot.shift_jis) {
+                std::optional<std::string> sjis = ShiftJisText(text, glyphs);
+                if (!sjis) {
+                    ++reasons["no Shift-JIS code for a character"];
+                    continue;
+                }
+                text = std::move(*sjis);
+            } else {
+                // Each syllable becomes the kanji whose cell draws it.
+                std::string swapped;
+                for (const uint32_t cp : CodePoints(text)) {
+                    const auto s = glyphs.substitutes.find(cp);
+                    swapped += Utf8Of(s == glyphs.substitutes.end() ? cp : s->second);
+                }
+                text = std::move(swapped);
+            }
+            out[i] = std::move(text);
+            ++served;
+        }
+        return out;
+    }
     const std::vector<std::string>& source = native_english ? slot.units : *english;
     const bool page = slot.kind == TextKind::kArchivePage;
     if (!native_english && (index_aligned || !page) && source.size() != slot.units.size()) {
@@ -553,11 +812,11 @@ std::optional<std::vector<uint8_t>> ApplyVisualDelta(const VisualDeltaTarget& t,
     return out;
 }
 
-std::vector<VisualDeltaTarget> PortugueseVisualDeltas() {
+std::vector<VisualDeltaTarget> VisualDeltasUnder(std::string_view folder) {
     std::vector<VisualDeltaTarget> out;
     for (const EmbeddedFile& f : LocalizationFiles()) {
         const std::string_view name = f.name;
-        if (name.rfind("pt-BR/visual/", 0) != 0 || !EndsWith(name, ".oslv")) continue;
+        if (name.rfind(folder, 0) != 0 || !EndsWith(name, ".oslv")) continue;
         if (auto targets = ParseVisualDelta({f.data, f.size})) {
             for (VisualDeltaTarget& t : *targets) {
                 t.file = name;
@@ -567,6 +826,8 @@ std::vector<VisualDeltaTarget> PortugueseVisualDeltas() {
     }
     return out;
 }
+
+std::vector<VisualDeltaTarget> PortugueseVisualDeltas() { return VisualDeltasUnder("pt-BR/visual/"); }
 
 std::vector<BlockPatch> PortugueseVisualPatches() {
     std::vector<BlockPatch> out;
@@ -747,12 +1008,14 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
     TextTranslation result;
     osl_prologue_set_active(0);
     if (!IsPortLanguage(language)) return result;
-    const bool es_base = language.source == TextSource::kPortTranslation && language.slot == "ES";
+    // The visual art (localization/pt-BR/visual) is Portuguese (Brazil)'s alone.
+    const bool portuguese = language.key == kPortugueseBrazilKey;
+    const bool es_base = portuguese && language.slot == "ES";
     if (es_base) osl_prologue_set_active(1);
     const bool telemetry = language.key == kPortugueseBrazilKey;
     std::vector<std::pair<std::string, std::string>> missed;
     const std::vector<std::string> slot_names = SlotArchives(build, language.slot);
-    auto art = language.source == TextSource::kPortTranslation
+    auto art = portuguese
                    ? VisualReplacements(app0, SlotArchives(build, es_base ? "UK" : language.slot),
                                         PortugueseVisualPatches(), result, missed)
                    : std::map<std::string, std::vector<std::pair<std::string, std::vector<uint8_t>>>>{};
@@ -762,7 +1025,10 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
     }
     const bool native_english = language.slot == "US" || language.slot == "UK";
     std::vector<VisualDeltaTarget> deltas =
-        language.source == TextSource::kPortTranslation ? PortugueseVisualDeltas() : std::vector<VisualDeltaTarget>{};
+        portuguese ? PortugueseVisualDeltas() : std::vector<VisualDeltaTarget>{};
+    // Korean: the chapter prologue pages of the official Korean release (ko/visual), over the Japanese ones.
+    const std::vector<VisualDeltaTarget> korean_art =
+        language.key == kKoreanKey ? VisualDeltasUnder("ko/visual/") : std::vector<VisualDeltaTarget>{};
     if (!es_base) std::erase_if(deltas, [](const VisualDeltaTarget& t) { return t.file == kPrologueVisuals; });
     result.glyphs = PrepareGlyphs(app0, build, language, Sha256Hex(app0 / "eboot.bin"), corpus);
     ChunkPool pool;
@@ -806,8 +1072,49 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
             replaced.emplace_back(entry.first, pool.Add(std::move(entry.second)));
         }
         art.erase(name);
+        if (!korean_art.empty()) {
+            // A prologue layout is served with its atlas or not at all: every entry of the archive the deltas name.
+            std::vector<std::pair<std::string, std::vector<uint8_t>>> pages;
+            size_t named = 0;
+            std::string refused;
+            for (const CpkEntry& entry : archive.entries()) {
+                std::optional<std::vector<uint8_t>> rebuilt;
+                bool listed = false;
+                std::vector<uint8_t> data;
+                for (const VisualDeltaTarget& t : korean_art) {
+                    if (t.name != entry.path) continue;
+                    if (!listed) {
+                        listed = true;
+                        data = archive.Read(entry, &error);
+                    }
+                    if ((rebuilt = ApplyVisualDelta(t, data))) break;
+                }
+                if (!listed) continue;
+                ++named;
+                ++result.visual_targets;
+                if (rebuilt) {
+                    pages.emplace_back(entry.path, std::move(*rebuilt));
+                } else if (refused.empty()) {
+                    char seen[160];
+                    std::snprintf(seen, sizeof(seen), "%s: %s: %zu bytes, CRC32 %08x", name.c_str(), entry.path.c_str(),
+                                  data.size(), Crc32(data));
+                    refused = seen;
+                }
+            }
+            if (named && pages.size() == named) {
+                for (auto& [path, bytes] : pages) {
+                    visual_kind[path] = VisualWatchKind::kServed;
+                    replaced.emplace_back(path, pool.Add(std::move(bytes)));
+                }
+                result.visuals += named;
+                ++result.prologue_pages;
+            } else if (named) {
+                result.visual_skipped.push_back("chapter prologues left in Japanese: " + refused +
+                                                " is no source of the Korean pages");
+            }
+        }
         CpkArchive* english = es_base ? paired(name) : nullptr;
-        if (language.source == TextSource::kPortTranslation) {
+        if (portuguese) {
             // A prologue layout must never be served without its atlas (or the reverse): both or neither.
             std::vector<std::pair<std::string, std::vector<uint8_t>>> prologue;
             std::vector<std::string> prologue_named;
@@ -1049,7 +1356,7 @@ extern "C" const OslArchiveOverlay* osl_text_translation(const char* settings_fi
                 "%zu ArchiveViewer blocks, %zu visual entries, %zu archive(s), %lld ms\n",
                 static_cast<int>(language.name.size()), language.name.data(), slot.c_str(), t.served, t.corpus, t.kept,
                 t.pages, t.visuals, t.archives.size(), ms);
-    if (language.source == TextSource::kPortTranslation) {
+    if (language.key == kPortugueseBrazilKey) {
         std::printf("Menu & Subtitles: %.*s visuals: %zu applied, %zu skipped (%zu layout entries named)\n",
                     static_cast<int>(language.name.size()), language.name.data(), t.visuals, t.visual_skipped.size(),
                     t.visual_targets);

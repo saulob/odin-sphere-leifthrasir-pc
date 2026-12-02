@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""Korean (official Korean release text) for the port's Menu & Subtitles.
+
+The text comes from the player's own dump of the official Korean release of the PlayStation Vita version (PCSH00218),
+whose Odin2_{BT,OR,RE}_KO.CPK archives hold the same resources as the Japanese release, record for record. Each Korean
+record is written to localization/ko/sheets/<kind>.json under the Japanese record of the same index, bound to the
+SHA-256 prefix of that record as the Japanese builds store it: a record whose installed Japanese differs keeps it.
+
+Korean runs over the Japanese slot: the Japanese executable's fonts hold some 1,800 kanji, which Korean text never
+needs, and its story files are Shift-JIS. Each syllable the sheets use is given a kanji of the fonts (the lowest codes
+first, localization/ko/font/kanji.json per executable); the port draws the syllable into that kanji's atlas cell and
+serves the Korean text with the kanji in its place, as UTF-8 or Shift-JIS like the record it replaces. The syllables are
+in localization/ko/font/hangul.glyphs.z, rendered from Noto Sans CJK KR Bold (SIL Open Font License 1.1) as a white
+fill and an outline mask on a fixed em box; launcher/latin_font.cpp scales them into the player's own atlases.
+
+    korean.py sheets <folder with the decrypted Odin2_*_KO.CPK>
+    korean.py font [--font NotoSansCJK.ttc]
+    korean.py kanji                   localization/ko/font/kanji.json from the prepared Japanese games
+    korean.py validate
+"""
+import argparse
+import collections
+import json
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'prompts'))
+import corpus as C  # noqa: E402
+import odin_text as ot  # noqa: E402
+
+KO_DIR = C.LOCALIZATION / 'ko'
+GLYPHS = KO_DIR / 'font' / 'hangul.glyphs.z'
+MAGIC = b'OSLKOR1\0'
+CELL = 66            # source cell size
+EM_TOP, EM_BOTTOM = 12, 54  # rows of the em box in the source cell; every syllable is drawn on it
+FONT = '/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc'
+PLACEHOLDER = __import__('re').compile(r'new text|dummy|ダミー', __import__('re').I)
+
+
+def parse_fms_vita(data):
+    """The Vita's sheets keep 4-byte pointer tables."""
+    header, count = struct.unpack_from('<I', data, 8)[0], struct.unpack_from('<I', data, 0x14)[0]
+    trailer = struct.unpack_from('<I', data, 4)[0] + 0x20
+    return [p.decode('utf-8') for p in data[header + count * 4:trailer].split(b'\0')[:count]]
+
+
+def korean_slot(folder):
+    build = dict(ot.build_profile('CUSA03873-1.00-Asia'), slot='KO')
+    out = {}
+    for resource, copies in ot.slot_resources(build, Path(folder)).items():
+        data = ot.read_resource(copies)
+        try:
+            units, _ = ot.parse_resource(resource, data)
+        except ValueError:
+            if ot.kind_of(resource) != 'msgsheet':
+                continue
+            units = parse_fms_vita(data)
+        out[resource] = list(units)
+    return out
+
+
+def check(english, korean):
+    korean = C.match_line_breaks(english, korean)
+    se, sk = ot.signature(english), ot.signature(korean)
+    problems = []
+    if not korean.strip():
+        problems.append('empty')
+    if se != sk:
+        problems.append('control tokens or conversions differ')
+    if any(ord(c) < 0x20 and c not in '\n\r' for c in korean):
+        problems.append('control character')
+    return korean, problems
+
+
+def reconcile(jp, ko):
+    """The Korean record with the control codes the PS4 Japanese record has and the Vita's lacks, or None.
+
+    The Vita drops the number emphasis (@Z ... @/Z) around conversions and a story pause (@M(n)) the PS4 does not have;
+    the Archive pages lay their lines out with @y(n) offsets of their own. Anything else keeps the port's translation."""
+    import re
+    # @Z ... @/Z around the conversions, in order.
+    wrapped = re.findall(r'@Z(%[^@]*?)@/Z', jp)
+    if wrapped and '@Z' not in ko:
+        convs = ot.conversions(ko)
+        if len(convs) >= len(wrapped):
+            out, at = '', 0
+            for m in ot.CONVERSION.finditer(ko):
+                out += ko[at:m.start()]
+                tail = ''
+                # the Japanese wraps the conversion and the % sign after it when it does
+                for w in list(wrapped):
+                    if w.startswith(m.group()):
+                        wrapped.remove(w)
+                        tail = w[len(m.group()):]
+                        if ko[m.end():m.end() + len(tail)] == tail:
+                            out += '@Z' + m.group() + tail + '@/Z'
+                            at = m.end() + len(tail)
+                        else:
+                            out += '@Z' + m.group() + '@/Z'
+                            at = m.end()
+                        break
+                else:
+                    out += m.group()
+                    at = m.end()
+            ko = out + ko[at:]
+    # A pause only the Vita has.
+    if not re.search(r'@M\(\d+\)', jp):
+        ko = re.sub(r'@M\(\d+\)', '', ko)
+    # Archive line offsets: the Japanese ones, when both have as many.
+    ys_jp, ys_ko = re.findall(r'@y\([^)]*\)', jp), re.findall(r'@y\([^)]*\)', ko)
+    if ys_jp != ys_ko and len(ys_jp) == len(ys_ko):
+        it = iter(ys_jp)
+        ko = re.sub(r'@y\([^)]*\)', lambda m: next(it), ko)
+    return ko if ot.signature(jp)[:2] == ot.signature(ko)[:2] else None
+
+
+def cmd_sheets(args):
+    """localization/ko/sheets/<kind>.json: per record of the Japanese slot, the Korean record of the same index, bound to
+    the SHA-256 prefix of the Japanese record as each prepared Japanese build stores it."""
+    korean = korean_slot(args.folder)
+    if not korean:
+        print('error: no Korean archives in', args.folder)
+        return 1
+    stats = collections.Counter()
+    entries = {}  # (resource, index) -> {'jp': [hashes], 'ko': text}
+    builds = [b for b in ot.builds() if b['title'] == 'CUSA01290' and (C.PREPARED / b['folder']).is_dir()]
+    if not builds:
+        print('error: no prepared Japanese game in', C.PREPARED)
+        return 1
+    for build in builds:
+        slot, _ = ot.load_slot(build, C.PREPARED / build['folder'])
+        for resource, (units, container, _) in slot.items():
+            ko = korean.get(resource)
+            if ko is None or len(ko) != len(units):
+                stats['Japanese records of a resource the Korean slot lacks or lays out differently'] += sum(1 for u in units if u.strip())
+                continue
+            for i, jp in enumerate(units):
+                if not jp.strip():
+                    continue
+                text = ko[i]
+                if text == jp:
+                    stats['same as the Japanese'] += 1
+                    continue
+                if PLACEHOLDER.search(text) or any('\u3040' <= c <= '\u30ff' or '\u4e00' <= c <= '\u9fff' for c in text):
+                    # Records the Korean release never uses keep development text ("new text(2016/01/20)") or Japanese.
+                    stats['placeholder or Japanese in the Korean record'] += 1
+                    continue
+                if '\r\n' in jp:
+                    text = text.replace('\r\n', '\n').replace('\n', '\r\n')
+                if ot.signature(jp)[:2] != ot.signature(text)[:2]:
+                    text = reconcile(jp, text)
+                    if text is None:
+                        stats['control tokens or conversions differ'] += 1
+                        continue
+                    stats['control tokens matched to the Japanese'] += 1
+                key = (resource, i)
+                h = C.short(ot.stored_sha256(jp, container))
+                e = entries.setdefault(key, {'jp': [], 'ko': text})
+                if h not in e['jp']:
+                    e['jp'].append(h)
+                stats['served'] += 1
+    # The port's own translations of the records the Korean release lacks (localization/ko/port.json), bound to the
+    # Japanese record they were made from; the release's own record wins where both exist.
+    port = KO_DIR / 'port.json'
+    if port.is_file():
+        for e in C.read_json(port)['entries']:
+            resource, i = e['at'].rsplit('#', 1)
+            key = (resource, int(i))
+            if key in entries and e['jp'][0] in entries[key]['jp']:
+                continue
+            entries[key] = {'jp': list(e['jp']), 'ko': e['ko']}
+            stats['served from port.json'] += 1
+    sheets = {kind: [] for kind in ot.KINDS}
+    for (resource, i), e in sorted(entries.items()):
+        sheets[ot.kind_of(resource)].append({'at': f'{resource}#{i}', 'jp': e['jp'], 'ko': e['ko']})
+    for kind, rows in sheets.items():
+        C.write_json(KO_DIR / 'sheets' / f'{kind}.json', {'kind': kind, 'language': 'ko', 'slot': 'JP', 'entries': rows})
+    for k, v in sorted(stats.items()):
+        print(f'{v:6} {k}')
+    return 0
+
+
+def syllables():
+    out = set()
+    for kind in ot.KINDS:
+        path = KO_DIR / 'sheets' / f'{kind}.json'
+        if path.is_file():
+            for e in C.read_json(path)['entries']:
+                out |= {c for c in e['ko'] if '가' <= c <= '힣'}
+    return sorted(out)
+
+
+def cmd_font(args):
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    font = None
+    for index in range(16):
+        try:
+            f = ImageFont.truetype(args.font, 4 * 64, index=index)
+        except OSError:
+            break
+        if 'KR' in ' '.join(f.getname()):
+            font = f
+            break
+    if font is None:
+        print('error: no Noto Sans CJK KR face in', args.font)
+        return 1
+    try:
+        font.set_variation_by_name('Bold')
+    except (OSError, ValueError):
+        pass
+    letters = syllables()
+    big = 8 * CELL
+
+    def draw(ch):
+        im = Image.new('L', (big, big))
+        ImageDraw.Draw(im).text((4 * 8, 4 * 8), ch, font=font, fill=255)
+        return np.array(im)
+
+    ref = [np.where(draw(c) > 8) for c in '가힣를뷁']
+    top, bottom = min(r[0].min() for r in ref), max(r[0].max() for r in ref)
+    scale = (EM_BOTTOM - EM_TOP) / (bottom - top + 1) * 4
+    out = bytearray(MAGIC + struct.pack('<HHBB', len(letters), CELL, EM_TOP, EM_BOTTOM) + bytes(2))
+    for ch in letters:
+        a = draw(ch)[top:bottom + 1]
+        xs = np.where(a.max(0) > 8)[0]
+        a = a[:, xs.min():xs.max() + 1]
+        w = max(1, round(a.shape[1] * scale / 4))
+        g = np.array(Image.fromarray(a).resize((w, EM_BOTTOM - EM_TOP), Image.LANCZOS), np.float32)
+        fill = np.zeros((CELL, CELL), np.float32)
+        left = (CELL - w) // 2
+        fill[EM_TOP:EM_BOTTOM, left:left + w] = g
+        grown = Image.fromarray(fill.astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(0.8))
+        alpha = np.maximum(np.array(grown, np.float32) * 1.15, fill).clip(0, 255)
+        out += struct.pack('<HBB', ord(ch), left, w)
+        out += fill.astype(np.uint8).tobytes() + alpha.astype(np.uint8).tobytes()
+    GLYPHS.parent.mkdir(parents=True, exist_ok=True)
+    GLYPHS.write_bytes(struct.pack('<I', len(out)) + zlib.compress(bytes(out), 9))
+    print(f'{len(letters)} syllables, {GLYPHS.stat().st_size} bytes')
+    return 0
+
+
+# The dialogue font (OnMemory/HD_Font.ftx, and the same file as ORHD's Font.ftx for Classic mode): one 4096 x 4096
+# texture holding two faces side by side, each a grid of 51 x 78 cells of 40 x 52 pixels on two pages of 2048 pixels
+# (39 rows each, the last 20 pixels of a page blank). Its cells follow Shift-JIS
+# order from 0x8140 (at cell 47), each lead byte from its first to its last defined code, undefined codes included.
+DIALOGUE = {'cell_w': 40, 'cell_h': 52, 'cols': 51, 'rows': 78, 'page_rows': 39, 'page_height': 2048, 'faces': [0, 2048],
+            'first': 47}
+DIALOGUE_FILES = [('Odin2_RE.CPK', 'OnMemory/HD_Font.ftx'), ('Odin2_ORHD.CPK', 'Font.ftx')]
+
+
+def dialogue_slots():
+    def defined(lead, trail):
+        try:
+            bytes([lead, trail]).decode('cp932')
+            return True
+        except UnicodeDecodeError:
+            return False
+    out, i = {}, DIALOGUE['first']
+    for lead in list(range(0x81, 0xA0)) + list(range(0xE0, 0xFD)):
+        trails = [t for t in range(0x40, 0xFD) if defined(lead, t)]
+        for t in range(trails[0], trails[-1] + 1) if trails else ():
+            out[lead << 8 | t] = i
+            i += 1
+    return out
+
+
+def dialogue_font(build, folder):
+    """The dialogue font files of the build (fingerprints) and the alpha of the first one."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'prompts'))
+    import numpy as np
+    import ftex
+    from cpk import Cpk
+    files, alpha = [], None
+    for archive, entry in DIALOGUE_FILES:
+        cpk = Cpk(folder / archive)
+        e = next(e for e in cpk.entries if e['path'] == entry)
+        data = cpk.read(e)
+        files.append({'archive': archive, 'entry': entry, 'size': len(data), 'crc32': f'{zlib.crc32(data):08x}'})
+        if alpha is None:
+            alpha = np.array(ftex.decode(data, ftex.textures(data)[0]))[..., 3]
+    return dict(DIALOGUE, files=files), alpha
+
+
+def dialogue_inked(alpha, slot):
+    """Whether every face's cell holds a glyph that is not a filled box (the font's mark of an undefined code)."""
+    w, h, cols = DIALOGUE['cell_w'], DIALOGUE['cell_h'], DIALOGUE['cols']
+    r, c = divmod(slot, cols)
+    for x in DIALOGUE['faces']:
+        y = r // DIALOGUE['page_rows'] * DIALOGUE['page_height'] + r % DIALOGUE['page_rows'] * h
+        ink = alpha[y:y + h, x + c * w:x + (c + 1) * w] > 128
+        if not ink.any() or ink.mean() > 0.35:
+            return False
+    return True
+
+
+def cmd_kanji(args):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import glyphs as G
+    out = {'builds': []}
+    for build in ot.builds():
+        folder = C.PREPARED / build['folder']
+        if build['title'] != 'CUSA01290' or not (folder / 'eboot.bin').is_file():
+            continue
+        image = G.Image(folder / 'eboot.bin')
+        maps = [image.glyphs(d['va']) for d in image.descriptors()]
+        maps = [m for m in maps if sum(1 for c in m if 0x4E00 <= c <= 0x9FFF) > 100]
+        common = sorted(c for c in maps[0] if 0x4E00 <= c <= 0x9FFF and all(m.get(c) == maps[0][c] for m in maps))
+        dialogue, alpha = dialogue_font(build, folder)
+        slots = dialogue_slots()
+        rows = []
+        for c in common:
+            try:
+                sjis = chr(c).encode('cp932')
+            except UnicodeEncodeError:
+                continue
+            if len(sjis) != 2:
+                continue
+            code = sjis[0] << 8 | sjis[1]
+            # The dialogue font must draw the kanji too: a cell inside its grid that holds a glyph.
+            slot = slots.get(code)
+            if slot is None or slot >= DIALOGUE['cols'] * DIALOGUE['rows'] or not dialogue_inked(alpha, slot):
+                continue
+            rows.append([c, maps[0][c], code, slot])
+        out['builds'].append({'eboot_sha256': __import__('hashlib').sha256((folder / 'eboot.bin').read_bytes()).hexdigest(),
+                              'label': build['label'], 'dialogue': dialogue, 'kanji': rows})
+        print(f"{build['label']}: {len(rows)} kanji in {len(maps)} font descriptors and the dialogue font")
+    C.write_json(KO_DIR / 'font' / 'kanji.json', out)
+    return 0
+
+
+def cmd_validate(args):
+    errors = 0
+    letters = set(syllables())
+    raw = GLYPHS.read_bytes()
+    data = zlib.decompress(raw[4:])
+    count = struct.unpack_from('<H', data, 8)[0]
+    have = {struct.unpack_from('<H', data, 16 + i * (4 + 2 * CELL * CELL))[0] for i in range(count)}
+    missing = sorted(c for c in letters if ord(c) not in have)
+    if missing:
+        print('error: syllables without a glyph:', ''.join(missing))
+        errors += 1
+    kanji = C.read_json(KO_DIR / 'font' / 'kanji.json')['builds']
+    for build in kanji:
+        if len(build['kanji']) < count:
+            print(f"error: {count} glyphs but {build['label']} has only {len(build['kanji'])} kanji cells to draw them in")
+            errors += 1
+    print(f'{len(letters)} syllables in the sheets, {count} glyphs; {errors} errors')
+    return 1 if errors else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    s = sub.add_parser('sheets')
+    s.add_argument('folder')
+    f = sub.add_parser('font')
+    f.add_argument('--font', default=FONT)
+    sub.add_parser('kanji')
+    sub.add_parser('validate')
+    args = parser.parse_args()
+    return {'sheets': cmd_sheets, 'font': cmd_font, 'kanji': cmd_kanji, 'validate': cmd_validate}[args.command](args)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
