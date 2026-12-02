@@ -289,7 +289,7 @@ TextCorpus LoadTextCorpus(std::span<const EmbeddedFile> files) {
                     const std::string at = e.StringOr("at");
                     const size_t mark = at.rfind('#');
                     if (mark == std::string::npos) continue;
-                    auto& row = corpus.korean[{at.substr(0, mark), std::stoul(at.substr(mark + 1))}];
+                    auto& row = corpus.korean[{at.substr(0, mark), std::stoul(at.substr(mark + 1))}].emplace_back();
                     if (const json::Value* jp = e.Find("jp")) {
                         for (const json::Value& h : jp->array) row.first.push_back(h.string);
                     }
@@ -581,9 +581,14 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
             ++candidates;
             std::string text;
             const std::string stored = TextSha256(native).substr(0, 16);
-            if (it != corpus.korean.end() &&
-                std::find(it->second.first.begin(), it->second.first.end(), stored) != it->second.first.end()) {
-                text = it->second.second;
+            const std::string* korean = nullptr;
+            if (it != corpus.korean.end()) {
+                for (const auto& [hashes, ko] : it->second) {
+                    if (std::find(hashes.begin(), hashes.end(), stored) != hashes.end()) korean = &ko;
+                }
+            }
+            if (korean) {
+                text = *korean;
             } else {
                 size_t j = i;
                 if (from) {

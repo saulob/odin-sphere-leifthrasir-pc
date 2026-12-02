@@ -21,6 +21,7 @@ fill and an outline mask on a fixed em box; launcher/latin_font.cpp scales them 
 import argparse
 import collections
 import json
+import re
 import struct
 import sys
 import zlib
@@ -117,6 +118,15 @@ def reconcile(jp, ko):
     return ko if ot.signature(jp)[:2] == ot.signature(ko)[:2] else None
 
 
+MIN_SQUEEZE = 0.7
+SQUEEZE_MARGIN = 0.5
+
+
+def line_width(line):
+    """A line's width in full-width cells: ASCII (spaces too) takes half a cell."""
+    return sum(0.5 if ord(ch) < 0x80 else 1 for ch in ot.visible(line) if ch != '\r')
+
+
 def cmd_sheets(args):
     """localization/ko/sheets/<kind>.json: per record of the Japanese slot, the Korean record of the same index, bound to
     the SHA-256 prefix of the Japanese record as each prepared Japanese build stores it."""
@@ -176,9 +186,70 @@ def cmd_sheets(args):
                 continue
             entries[key] = {'jp': list(e['jp']), 'ko': e['ko']}
             stats['served from port.json'] += 1
+    # The game also reads the older copies of a resource (the base archive's beside the update's): their records are
+    # matched to the current copy's by their Japanese text, in order, and get the same Korean at their own index.
+    extra = {}  # (resource, index) -> [{'jp': [hash], 'ko': text}]
+    for build in builds:
+        folder = C.PREPARED / build['folder']
+        for resource, copies in ot.slot_resources(build, folder).items():
+            if len(copies) < 2:
+                continue
+            current, container = ot.parse_resource(resource, ot.read_resource(copies[-1:]))
+            where = collections.defaultdict(list)
+            for i, jp in enumerate(current):
+                where[jp].append(i)
+            for copy in copies[:-1]:
+                try:
+                    units, old_container = ot.parse_resource(resource, ot.read_resource([copy]))
+                except (ValueError, UnicodeDecodeError):
+                    continue
+                seen = collections.Counter()
+                for j, jp in enumerate(units):
+                    if not jp.strip() or jp not in where:
+                        continue
+                    k = where[jp][min(seen[jp], len(where[jp]) - 1)]
+                    seen[jp] += 1
+                    e = entries.get((resource, k))
+                    if e is None:
+                        continue
+                    h = C.short(ot.stored_sha256(jp, old_container))
+                    own = entries.get((resource, j))
+                    if own and h in own['jp']:
+                        continue
+                    alts = extra.setdefault((resource, j), [])
+                    if not any(h in a['jp'] for a in alts):
+                        alts.append({'jp': [h], 'ko': e['ko']})
+                        stats['older copies of a resource'] += 1
+    # Archive pages lay text out in a fixed number of full-width cells per line (@FONT_NUM_X); the Vita's Korean lines
+    # are written for its narrower Hangul. A page with a line too wide is drawn narrower with the page's own horizontal
+    # text scale (@s(x, y), as the official pages use it), never below MIN_SQUEEZE.
+    numx = {}
+    for build in builds:
+        for resource, copies in ot.slot_resources(build, C.PREPARED / build['folder']).items():
+            if ot.kind_of(resource) == 'archive' and resource not in numx:
+                m = re.search(r'@FONT_NUM_X\(\s*(\d+)', ot.read_resource(copies[-1:]).decode('utf-8', 'replace'))
+                numx[resource] = int(m.group(1)) if m else None
+    def squeeze(resource, text):
+        n = numx.get(resource)
+        if not n or '@s(' in text.replace(' ', ''):
+            return text
+        widest = max(line_width(line) for line in text.split('\n'))
+        if widest <= n - SQUEEZE_MARGIN:
+            return text
+        k = max(MIN_SQUEEZE, (n - SQUEEZE_MARGIN) / widest)
+        stats['archive pages drawn narrower'] += 1
+        return f'@s( {k:.3f}, 1 )' + text
+    for (resource, i), e in entries.items():
+        e['ko'] = squeeze(resource, e['ko'])
+    for (resource, i), alts in extra.items():
+        for e in alts:
+            e['ko'] = squeeze(resource, e['ko'])
     sheets = {kind: [] for kind in ot.KINDS}
-    for (resource, i), e in sorted(entries.items()):
-        sheets[ot.kind_of(resource)].append({'at': f'{resource}#{i}', 'jp': e['jp'], 'ko': e['ko']})
+    for key in sorted(set(entries) | set(extra)):
+        resource, i = key
+        rows = ([entries[key]] if key in entries else []) + extra.get(key, [])
+        for e in rows:
+            sheets[ot.kind_of(resource)].append({'at': f'{resource}#{i}', 'jp': e['jp'], 'ko': e['ko']})
     for kind, rows in sheets.items():
         C.write_json(KO_DIR / 'sheets' / f'{kind}.json', {'kind': kind, 'language': 'ko', 'slot': 'JP', 'entries': rows})
     for k, v in sorted(stats.items()):
@@ -412,12 +483,29 @@ def cmd_art(args):
                 done[key] = acts.patch_acts(card.redo_pack(source, lines))
             groups.append(oslv.encode([(path, source, done[key], [])])[12:])
             print(path, flush=True)
-    source = read('Odin2_ORHD.CPK', 'Interface.ftx')
-    groups.append(oslv.encode([('Interface.ftx', source, acts.patch_acts(source, acts.CLASSIC_CELLS), [])])[12:])
     (out / 'stage-cards-ko.oslv').write_bytes(oslv.MAGIC3 + struct.pack('<I', len(groups)) + b''.join(groups))
-    source = read('Odin2_RE.CPK', 'GUI/HD_Interface.ftx')
-    (out / 'interface-ko.oslv').write_bytes(oslv.encode([('GUI/HD_Interface.ftx', source,
-                                                          acts.patch_acts(source, acts.CLASSIC_CELLS), [])]))
+    # The interface atlas (Refined GUI/HD_Interface.ftx, Classic Interface.ftx: one file) also carries the chapter and
+    # act glyphs; the Controller prompts setting repaints its button icons (launcher/prompts/xbox-prompts.dcpx), so the
+    # glyphs are drawn over the original and over the Xbox copy.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'prompts'))
+    import make_dcpx
+    xbox = make_dcpx.parse((Path(__file__).resolve().parents[2] / 'launcher' / 'prompts' / 'xbox-prompts.dcpx').read_bytes())
+    targets = []
+    for archive, entry in (('Odin2_RE.CPK', 'GUI/HD_Interface.ftx'), ('Odin2_ORHD.CPK', 'Interface.ftx')):
+        source = read(archive, entry)
+        copies = [source]
+        for name, size, before, after, runs in xbox:
+            if name.lower() == entry.lower() and size == len(source) and before == zlib.crc32(source):
+                patched = bytearray(source)
+                for offset, _, block in runs:
+                    patched[offset:offset + 16] = block
+                assert zlib.crc32(patched) == after
+                copies.append(bytes(patched))
+        if len(copies) < 2:
+            print(f'warning: {entry}: no Xbox prompts copy; Korean glyphs over the original only')
+        for copy in copies:
+            targets.append((entry, copy, acts.patch_acts(copy, acts.CLASSIC_CELLS), []))
+    (out / 'interface-ko.oslv').write_bytes(oslv.encode(targets))
     print('stage-cards-ko.oslv, interface-ko.oslv')
 
     # Title rows, over the Exit Game layer the launcher lays on the installed title files.

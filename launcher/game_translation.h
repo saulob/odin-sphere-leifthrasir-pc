@@ -61,7 +61,8 @@ struct TextCorpus {
     std::unordered_map<std::string, std::string> portuguese;                     // English SHA-256 -> text
     std::map<std::pair<std::string, size_t>, std::pair<std::string, std::string>> portuguese_only; // record -> hash, text
     // ko/sheets: Japanese record -> the 16-hex SHA-256 prefixes of its stored bytes it was made for, and the Korean
-    std::map<std::pair<std::string, size_t>, std::pair<std::vector<std::string>, std::string>> korean;
+    // (several alternatives at one index: an older copy of the resource holds other records there)
+    std::map<std::pair<std::string, size_t>, std::vector<std::pair<std::vector<std::string>, std::string>>> korean;
     std::optional<HangulGlyphs> hangul; // ko/font/hangul.glyphs.z
     // ko/font/kanji.json: per Japanese executable, the kanji its text fonts share: code, atlas cell, Shift-JIS code,
     // dialogue font cell

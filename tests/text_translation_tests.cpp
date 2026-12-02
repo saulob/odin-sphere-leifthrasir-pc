@@ -1241,7 +1241,8 @@ void TestKorean(bool real) {
     for (const HangulGlyphs::Glyph& g : hangul.glyphs) letters.insert(g.code);
     CHECK(corpus.korean.size() > 15000);
     size_t missing = 0;
-    for (const auto& [at, row] : corpus.korean) {
+    for (const auto& [at, rows] : corpus.korean) {
+      for (const auto& row : rows) {
         CHECK(!row.first.empty() && !row.second.empty());
         const std::string& k = row.second;
         for (size_t i = 0; i < k.size(); ++i) {
@@ -1252,6 +1253,7 @@ void TestKorean(bool real) {
             missing += cp >= 0xAC00 && cp <= 0xD7A3 && !letters.count(cp);
             i += 2;
         }
+      }
     }
     CHECK(missing == 0);
     const std::string eboot = "db96b839fe31adba4b3eb3547202f761d34881325c2fea650c4c020eded5d071";
