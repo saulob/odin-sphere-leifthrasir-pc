@@ -1072,8 +1072,8 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
             replaced.emplace_back(entry.first, pool.Add(std::move(entry.second)));
         }
         art.erase(name);
-        if (!korean_art.empty()) {
-            // Each delta file (prologues, stage cards, title) is laid on whole or not at all within an archive: a layout
+        if (!korean_art.empty() && result.glyphs.drawn) {
+            // Korean art goes with Korean text only (a build whose fonts take the Hangul). Each delta file (prologues, stage cards, title) is laid on whole or not at all within an archive: a layout
             // is never served without its atlas.
             struct Group {
                 std::vector<std::pair<std::string, std::vector<uint8_t>>> entries;

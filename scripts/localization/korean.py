@@ -141,6 +141,9 @@ def cmd_sheets(args):
                 if not jp.strip():
                     continue
                 text = ko[i]
+                if not text.strip():
+                    stats['blank in the Korean release'] += 1
+                    continue
                 if text == jp:
                     stats['same as the Japanese'] += 1
                     continue
@@ -352,6 +355,83 @@ def cmd_validate(args):
     return 1 if errors else 0
 
 
+def cmd_art(args):
+    """localization/ko/visual/*.oslv: the chapter prologues from the Vita's Korean line art (upscaled), the stage cards,
+    chapter titles and title menu rows redrawn in Korean."""
+    import csv
+    import subprocess
+    import tempfile
+    import cpk
+    import oslv
+    from PIL import Image
+    from korean_art import acts, card, gxt, prologue, title
+    game = Path(args.game)
+    vita = Path(args.folder)
+    out = KO_DIR / 'visual'
+    out.mkdir(exist_ok=True)
+
+    def read(archive, entry, patched=False):
+        pack = cpk.Cpk(game / archive, original=not patched)
+        return pack.read(next(e for e in pack.entries if e['path'] == entry))
+
+    def vita_read(archive, entry):
+        pack = cpk.Cpk(vita / archive, original=True)
+        return pack.read(next(e for e in pack.entries if e['path'] == entry))
+
+    # Prologues: the Vita atlas holds two textures; each is upscaled four times by Real-ESRGAN (anime model).
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / 'atlas.ftx').write_bytes(vita_read('Odin2_RE_KO.CPK', 'GUI/SD_Installation.ftx'))
+        up = []
+        for i in (0, 1):
+            Image.fromarray(gxt.decode(str(tmp / 'atlas.ftx'), i)[..., 3]).convert('RGB').save(tmp / f'a{i}.png')
+            subprocess.run([args.upscaler, '-i', str(tmp / f'a{i}.png'), '-o', str(tmp / f'u{i}.png'),
+                            '-n', 'realesrgan-x4plus-anime', '-s', '4'], check=True, capture_output=True)
+            up.append(Image.open(tmp / f'u{i}.png').convert('L'))
+        hd_mbs, hd_ftx = read('Odin2_RE.CPK', 'GUI/REHD_Installation.mbs'), read('Odin2_RE.CPK', 'GUI/HD_Installation.ftx')
+        or_mbs, or_ftx = read('Odin2_ORHD.CPK', 'Installation.mbs'), read('Odin2_ORHD.CPK', 'Installation.ftx')
+        hm, hf, _ = prologue.build(hd_mbs, hd_ftx, vita_read('Odin2_RE_KO.CPK', 'GUI/RESD_Installation.mbs'), up, args.scale)
+        cm, cf, _ = prologue.build(or_mbs, or_ftx, vita_read('Odin2_OR_KO.CPK', 'Installation.mbs'), up, args.scale,
+                                   prologue.CLASSIC)
+    (out / 'prologues-ko.oslv').write_bytes(oslv.encode([
+        ('GUI/REHD_Installation.mbs', hd_mbs, hm, None), ('GUI/HD_Installation.ftx', hd_ftx, hf, []),
+        ('Installation.mbs', or_mbs, cm, None), ('Installation.ftx', or_ftx, cf, [])]))
+    print('prologues-ko.oslv')
+
+    # Stage cards and the chapter title glyphs of their packs, Refined and Classic, and the Classic interface glyphs.
+    with open(KO_DIR / 'visual' / 'cards.tsv', encoding='utf-8') as f:
+        names = {r['card']: [r['line1'], r['line2']] for r in csv.DictReader(f, delimiter='\t')}
+    groups = []
+    for archive, pattern in (('Odin2_RE.CPK', 'GUI/HD_StageName{}.ftx'), ('Odin2_ORHD.CPK', 'StageName{}.ftx')):
+        done = {}
+        for c, lines in names.items():
+            path = pattern.format(c)
+            source = read(archive, path)
+            key = zlib.crc32(source)
+            if key not in done:
+                done[key] = acts.patch_acts(card.redo_pack(source, lines))
+            groups.append(oslv.encode([(path, source, done[key], [])])[12:])
+            print(path, flush=True)
+    source = read('Odin2_ORHD.CPK', 'Interface.ftx')
+    groups.append(oslv.encode([('Interface.ftx', source, acts.patch_acts(source, acts.CLASSIC_CELLS), [])])[12:])
+    (out / 'stage-cards-ko.oslv').write_bytes(oslv.MAGIC3 + struct.pack('<I', len(groups)) + b''.join(groups))
+    source = read('Odin2_RE.CPK', 'GUI/HD_Interface.ftx')
+    (out / 'interface-ko.oslv').write_bytes(oslv.encode([('GUI/HD_Interface.ftx', source,
+                                                          acts.patch_acts(source, acts.CLASSIC_CELLS), [])]))
+    print('stage-cards-ko.oslv, interface-ko.oslv')
+
+    # Title rows, over the Exit Game layer the launcher lays on the installed title files.
+    source = read('Odin2_RE.CPK', 'GUI/HD_title.ftx', patched=True)
+    if source == read('Odin2_RE.CPK', 'GUI/HD_title.ftx'):
+        print('warning: the title files carry no Exit Game layer; title-ko.oslv left as it is')
+    else:
+        result = title.patch_title(source)
+        (out / 'title-ko.oslv').write_bytes(oslv.encode([('GUI/HD_title.ftx', source, result, []),
+                                                         ('title.ftx', source, result, [])]))
+        print('title-ko.oslv')
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -361,8 +441,15 @@ def main():
     f.add_argument('--font', default=FONT)
     sub.add_parser('kanji')
     sub.add_parser('validate')
+    a = sub.add_parser('art')
+    a.add_argument('folder', help="the Vita's decrypted Odin2_*_KO.CPK")
+    a.add_argument('--game', default=str(C.PREPARED / 'CUSA01290-1.02'),
+                   help='prepared Japanese 1.02 game; its title files must carry the Exit Game layer')
+    a.add_argument('--upscaler', default='realesrgan-ncnn-vulkan', help='Real-ESRGAN ncnn Vulkan executable')
+    a.add_argument('--scale', type=float, default=1.65, help='prologue line art scale over the Vita atlas')
     args = parser.parse_args()
-    return {'sheets': cmd_sheets, 'font': cmd_font, 'kanji': cmd_kanji, 'validate': cmd_validate}[args.command](args)
+    return {'sheets': cmd_sheets, 'font': cmd_font, 'kanji': cmd_kanji, 'validate': cmd_validate,
+            'art': cmd_art}[args.command](args)
 
 
 if __name__ == '__main__':

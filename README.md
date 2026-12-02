@@ -246,8 +246,10 @@ Their availability depends on the executable's verified code: the five builds th
 game start.
 
 **Menu & Subtitles** is offered on every build, listed as **English**, **Portuguese (Brazil)**, then the build's own other
-languages alphabetically: French, German, Italian and Spanish for Europe; Japanese for Japan; Korean and Traditional
-Chinese for HK and Asia (only the Asian release ships Korean archives, so Korean is unverified on HK); none for USA. English and Portuguese (Brazil) have the same keys (`english`,
+languages alphabetically: French, German, Italian and Spanish for Europe; Japanese and Korean for Japan (Korean is
+the port's, served over the Japanese slot; see [localization/ko/README.md](localization/ko/README.md)); Korean and
+Traditional Chinese for HK and Asia (only the Asian release ships Korean archives, so Korean is unverified on HK); none
+for USA. English and Portuguese (Brazil) have the same keys (`english`,
 `portuguese_brazil`) on every build, so either choice survives switching builds. Where a build has no English (Japan,
 HK, Asia) the port serves English from its own corpus over the native slot. Portuguese (Brazil) is served over a native
 slot too: English on USA, Spanish on Europe, Japanese on Japan and Chinese on HK and Asia. The translated text is read
