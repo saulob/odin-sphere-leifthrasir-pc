@@ -33,6 +33,7 @@ struct PackageLayer {
 
 inline constexpr std::string_view kEnglishKey = "english";
 inline constexpr std::string_view kPortugueseBrazilKey = "portuguese_brazil";
+inline constexpr std::string_view kKoreanKey = "korean";
 
 // Where a Menu & Subtitles language's text comes from: the game's own slot, or the port's corpus served over that slot
 // (game_translation.h). The game always runs in a slot its executable maps.

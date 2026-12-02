@@ -1,0 +1,3710 @@
+{
+ "language": "ko",
+ "slot": "JP",
+ "note": "Translated for this port from the Japanese: records the official Korean release lacks.",
+ "entries": [
+  {
+   "at": "ArchiveViewer/Cafe10.txt#0",
+   "jp": [
+    "60aaccc5c334fce2"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 174, 57, 32 )　　　돌돌 말아서 구워 낸 일품!@/c@y( 14 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b후르츠&너트@y( 4 )\r\n@s( 1.17, 1.14 )　　　　　슈트루델@/i@/b@y( 120 )\r\n@/y@s( 0.792, 0.767 )@c( 112, 82, 35 )(재료)@/c\r\n@s( 0.875, 0.867 )　　루와트 씨앗, 시든 내플,\r\n@s( 0.875, 0.867 )　　　　　　　　그레이프 열매, 달걀\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Cafe18.txt#0",
+   "jp": [
+    "1e50be60c89b8a98"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 174, 57, 32 )　　　한 번 맛보면 빠져드는 맛!@/c@y( 14 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b머글 아이스크림과@y( 4 )\r\n@s( 1.17, 1.14 )　　　　　멀베리 쿨리@/i@/b@y( 120 )\r\n@/y@s( 0.792, 0.767 )@c( 112, 82, 35 )　　(재료)@/c\r\n@s( 0.875, 0.867 )　　　　머글 열매, 멀베리 열매,\r\n@s( 0.875, 0.867 )　　　　　　　　터니, 달걀\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Cafe20.txt#0",
+   "jp": [
+    "f3749b273407d664"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 174, 57, 32 )　　　한 입 가득 넘치는 행복!@/c@y( 14 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b요거트와 머글@y( 4 )\r\n@s( 1.17, 1.14 )　　　　　　크레메 당주@/i@/b@y( 120 )\r\n@/y@s( 0.792, 0.767 )@c( 112, 82, 35 )　　　(재료)@/c\r\n@s( 0.875, 0.867 )　　　　　머글 열매, 치즈,\r\n@s( 0.875, 0.867 )　　　　　　　요거트, 달걀\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Cafe22.txt#0",
+   "jp": [
+    "0a96c700c50779e5"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 174, 57, 32 )　　　　 멀베리가 듬뿍! 　@/c@y( 14 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b요거트와@y( 4 )\r\n@s( 1.17, 1.14 )　　　　멀베리 무스@/i@/b@y( 120 )\r\n@/y@s( 0, 0 )@y( 9 )\r\n@s( 0.792, 0.767 )@c( 112, 82, 35 )　(재료)@/c@y( 19 )\r\n@s( 0.875, 0.867 )　　멀베리 열매, 요거트, 달걀\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen03.txt#0",
+   "jp": [
+    "07605880ba05e290"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　특제 멀베리 소스가 일품@/c@y( 16 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b해산물 샐러드@y( 5 )\r\n@s( 1.17, 1.14 )　　　　　멀베리 소스@/i@/b@y( 120 )\r\n@/y@s( 0.792, 0.767 )@c( 112, 82, 35 )　(재료)@/c\r\n@s( 0.875, 0.867 )　　　멀베리 열매, 트리컵,\r\n@s( 0.875, 0.867 )　　　　터니, 어니언느, 새우\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen09.txt#0",
+   "jp": [
+    "06ca197bc45f8e60"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　갓 튀겨 낸 것을 치익 절여서!@/c@y( 16 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b연어와 머글@y( 5 )\r\n@s( 1.17, 1.14 )　　　　　　에스카베슈@/i@/b@y( 120 )\r\n@/y@s( 0.792, 0.767 )@c( 112, 82, 35 )(재료)@/c\r\n@s( 0.875, 0.867 )　　머글 열매, 하바닐, 카롯티오,\r\n@s( 0.875, 0.867 )　　　　　어니언느, 생선 토막\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen12.txt#0",
+   "jp": [
+    "e696885712238068"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　차가운 수프로 기분 상쾌@/c@y( 14 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b요거트와 치즈@y( 4 )\r\n@s( 1.17, 1.14 )　　　　　　　　냉수프@/i@/b@y( 120 )\r\n@/y@s( 0, 0 )@y( 9 )\r\n@s( 0.792, 0.767 )@c( 112, 82, 35 )　(재료)@/c@y( 19 )\r\n@s( 0.875, 0.867 )　　　 터니, 치즈, 요거트\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen17.txt#0",
+   "jp": [
+    "6308a4fa13287bf6"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　　크리미하고 진한 맛!　@/c@y( 14 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b터니@y( 4 )\r\n@s( 1.17, 1.14 )　　　　　크림 스튜@/i@/b@y( 120 )\r\n@/y@s( 0, 0 )@y( 9 )\r\n@s( 0.792, 0.767 )@c( 112, 82, 35 )　(재료)@/c@y( 19 )\r\n@s( 0.875, 0.867 )　　　 터니, 생선 토막, 우유\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen18.txt#0",
+   "jp": [
+    "ae0a75915b8b6e99"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　요거트의 상큼한 맛!@/c@y( 14 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b치킨@y( 4 )\r\n@s( 1.17, 1.14 )　　　　요거트 스튜@/i@/b@y( 120 )\r\n@/y@s( 0, 0 )@y( 9 )\r\n@s( 0.792, 0.767 )@c( 112, 82, 35 )　(재료)@/c@y( 19 )\r\n@s( 0.875, 0.867 )　　　카롯티오, 요거트, 닭고기\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen21.txt#0",
+   "jp": [
+    "f9ea0a29c4fd6a70"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　귀여운 뇨키는 어떠세요?@/c\r\n@s( 0, 0.733 )\r\n@s( 1.17, 1.14 )　　@i@b　　3색 뇨키　　@/i@/b\r\n@s( 1.17, 0.4 )　　@y( 120 )\r\n@/y@s( 0.792, 0.767 )@c( 112, 82, 35 )　　　(재료)@/c\r\n@s( 0.875, 0.867 )　　　　하바닐, 카롯티오,\r\n@s( 0.875, 0.867 )　　　　　　　　　우유, 달걀\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen28.txt#0",
+   "jp": [
+    "557664e667ca32c2"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　뜨끈뜨끈 아주 크리미@/c@y( 16 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b닭고기와 어니언느@y( 5 )\r\n@s( 1.17, 1.14 )　　　　　　　　　그라탱@/i@/b@y( 120 )\r\n@/y@s( 0, 0 )@y( 9 )\r\n@s( 0.792, 0.767 )@c( 112, 82, 35 )　　(재료)@/c@y( 19 )\r\n@s( 0.875, 0.867 )　　　　 어니언느, 치즈, 닭고기\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Kitchen33.txt#0",
+   "jp": [
+    "c312630c9fe14d65"
+   ],
+   "ko": "\r\n@s( 0, 0 )\r\n@s( 0.917, 0.9 )@c( 81, 130, 72 )　　　양파 풍미로 부드럽게 완성@/c@y( 16 )\r\n@s( 0, 0 )\r\n@s( 1.17, 1.14 )　　@i@b양고기@y( 5 )\r\n@s( 1.17, 1.14 )　　　샬리아핀 스테이크@/i@/b@y( 120 )\r\n@/y@s( 0.792, 0.767 )@c( 112, 82, 35 )(재료)@/c\r\n@s( 0.875, 0.867 )　 하바닐, 카롯티오, 어니언느,\r\n@s( 0.875, 0.867 )　　　　루와트 허브, 양고기\r\n@/s\r\n"
+  },
+  {
+   "at": "ArchiveViewer/MagicMix09.txt#1",
+   "jp": [
+    "cddc66cedd45e0ea"
+   ],
+   "ko": "\r\n@y(1)\r\n ＝설명＝\r\n @y( -10 )\r\n주변에 떨어져 있는 물건을\r\n \r\n다른 물질로 변화시키는 마법약.\r\n @/y\r\n \r\n \r\n \r\n @y( 10 )\r\n \r\n ( 조합 예시 )\r\n  　매터리얼　　　　뼈/싹눈 　　\r\n \r\n 　　　　　+　　　　　\r\n @/y\r\n \r\n \r\n  \r\n"
+  },
+  {
+   "at": "ArchiveViewer/MagicMix09.txt#2",
+   "jp": [
+    "3b43dd20bb90d055"
+   ],
+   "ko": "\r\n( 조합 예시 2 )\r\n\r\n@s(0.9,1)◆ 인비저블 + 뼈/싹눈\r\n \r\n ◆ 메타몰포즈 + 뼈/싹눈@s(0.7,0.7) ×@s(0.9,1)2\r\n @/s\r\n "
+  },
+  {
+   "at": "ArchiveViewer/MagicMix12.txt#1",
+   "jp": [
+    "15403a8bc5ec498b"
+   ],
+   "ko": "\r\n@y(1)\r\n ＝설명＝\r\n @y( -10 )\r\n근처의 생물을 개구리로 바꾸는 저주의 마법약.\r\n \r\n반대로 개구리 저주를 푸는 효과도 있다.\r\n @/y\r\n \r\n \r\n \r\n @y( 10 )\r\n \r\n ( 조합 예시 )\r\n  　 매터리얼　　　　　뼈/싹눈 　　\r\n \r\n 　　　　　　　+　　　　　 @c(158,78,43)@b×２@/b@/c\r\n @/y\r\n \r\n \r\n  \r\n"
+  },
+  {
+   "at": "ArchiveViewer/MagicMix12.txt#2",
+   "jp": [
+    "0e16a2cd897e9bc3"
+   ],
+   "ko": "\r\n( 조합 예시 2 )\r\n\r\n@s(0.9,1)◆ 저글 + 뼈/싹눈\r\n \r\n ◆ 인비저블 + 뼈/싹눈@s(0.7,0.7) ×@s(0.9,1)2\r\n @/s\r\n "
+  },
+  {
+   "at": "ArchiveViewer/MagicMix18.txt#2",
+   "jp": [
+    "74c19fd555613e21"
+   ],
+   "ko": "\r\n( 조합 예시 2 )\r\n\r\n@s(0.9,1)◆ 골드 + 어니언느\r\n \r\n ◆ 럭키 + 어니언느@s(0.7,0.7) ×@s(0.9,1)2\r\n @/s\r\n "
+  },
+  {
+   "at": "ArchiveViewer/MagicMix20.txt#1",
+   "jp": [
+    "24bd44d7eee37310"
+   ],
+   "ko": "\r\n@y(1)\r\n ＝설명＝\r\n @y( -10 )\r\n투명해져 세계와의 간섭을 없애는 마법약.\r\n\r\n안전하게 행동하고 싶을 때 최적이다.\r\n @/y\r\n \r\n \r\n \r\n @y( 10 )\r\n \r\n ( 조합 예시 )\r\n  　 매터리얼　　　　 뼈/싹눈 　　\r\n \r\n 　　　　　　　+　　　　　 @c(158,78,43)@b×３@/b@/c\r\n @/y\r\n \r\n \r\n  \r\n"
+  },
+  {
+   "at": "ArchiveViewer/MagicMix20.txt#2",
+   "jp": [
+    "4fccc86f37fd76b3"
+   ],
+   "ko": "\r\n( 조합 예시 2 )\r\n\r\n@s(0.9,1)◆ 메타몰포즈 + 뼈/싹눈\r\n \r\n ◆ 저글 + 뼈/싹눈@s(0.7,0.7) ×@s(0.9,1)2\r\n @/s\r\n \r\n "
+  },
+  {
+   "at": "ArchiveViewer/MagicMix22.txt#0",
+   "jp": [
+    "7054533755449e6c"
+   ],
+   "ko": "\r\n@y( 5 )\r\n@s(1.2,1.2)  W@/s\r\n@/y　@y( 5 )\r\n @s(1.9,1.5)월윈드@/s\r\n@/y\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Sample.txt#0",
+   "jp": [
+    "43400d02c700e01b"
+   ],
+   "ko": "\r\nㅋㅋㅋ@c(255,0,0)ㅋㅋㅋ@/cㅋ@x(30)ㅋㅋㅋㅋㅋㅋㅋㅋｑ@/x\r\n　　１２３４５６７８９０@s(1.5)１２３@/s４５６７８\r\n　　１２３４@b５６@/b７@b(2)８９０１@/b２３@b(3)４５@/b６７８\r\n１２３@i(30)４５６７８９０@/i１２３４５６７８@y(20)\r\n１２３４５６７８９　　　　４５６７８@/y\r\n１２３４５６７８９　　　　４５６７８\r\n　　　　　　　　　　　　　４５６７８\r\n\r\n가운데 정렬\r\n문장 테스트입니다\r\n이렇게\r\n가운데부터 좌우로 균등하게 늘어나\r\n표시됩니다"
+  },
+  {
+   "at": "ArchiveViewer/Sample.txt#1",
+   "jp": [
+    "1c09c4d042ae7bff"
+   ],
+   "ko": "\r\n　　　　　　　　가나다라마바사아자차\r\n　　　　　　　　　　　　　가나다라마\r\n　　　　　　　　　　　　　　　다라마\r\n　　　　　　　　　　　　　　　　　　\r\n　　　　　　　　　　　　　　　　　　\r\n　　　　　　　　　　　　　　　　　　\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n오른쪽 페이지\r\n  오른쪽 페이지\r\n    오른쪽 페이지\r\n      오른쪽 페이지\r\n오른쪽 페이지"
+  },
+  {
+   "at": "ArchiveViewer/Sample.txt#2",
+   "jp": [
+    "49ad7cc9a8ea423d"
+   ],
+   "ko": "\r\n주석문 테스트 주석문 테스트 주석문 테스트\r\n주석문 테스트 주석문 테스트 주석문 테스트\r\n주석문 테스트 주석문 테스트 주석문 테스트\r\n주석문 테스트 주석문 테스트 주석문 테스트\r\n주석문 테스트 주석문 테스트 주석문 테스트\r\n주석문 테스트 주석문 테스트 주석문 테스트"
+  },
+  {
+   "at": "ArchiveViewer/Sample.txt#3",
+   "jp": [
+    "a87b634f1d591c30"
+   ],
+   "ko": "\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――"
+  },
+  {
+   "at": "ArchiveViewer/Sample.txt#4",
+   "jp": [
+    "a9f72ec796b9d806"
+   ],
+   "ko": "\r\n３페이지째 문장이에요―――――――――"
+  },
+  {
+   "at": "ArchiveViewer/Test2_kobayasahi.txt#0",
+   "jp": [
+    "350adb2f50f5d634"
+   ],
+   "ko": "\r\n\r\n\r\n\r\n길을 걷다 보면 땅에 씨앗이 떨어져 있는\r\n것은 에리온 대륙에서 흔한 풍경이지요.\r\n\r\n한 알 한 알 줍다 보면 눈 깜짝할 새에\r\n도구 가방이 가득…\r\n더는 못 주울 만큼 씨앗이 남아돈다면\r\n그건 그야말로 보물을 썩히는 셈이에요.\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test2_kobayasahi.txt#1",
+   "jp": [
+    "44adbd6687354533"
+   ],
+   "ko": "\r\n\r\n\r\n씨앗은 땅에 심으면 포존을 흡수해서\r\n자라납니다.\r\n\r\n서두르지 말고 지켜보면 눈 깜짝할 새에\r\n싹이 트고, 잎이 돋고, 이윽고 신선한\r\n열매가 맺힐 거예요.\r\n\r\n열매 무게에 가지가 고개를 숙이면\r\n수확할 시간입니다.\r\n열매를 따서 그 맛을 확인해 보세요.\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test2_kobayasahi.txt#2",
+   "jp": [
+    "5c0d88dc849e97f9"
+   ],
+   "ko": "\r\n\r\n\r\n새콤달콤한 멀베리, 씹는 맛이 좋은\r\n머글, 싱그러운 그레이프, 그리고 모두가\r\n좋아하는 내플!\r\n\r\n어느 열매든 맛있을 뿐만 아니라, 그\r\n영양은 당신의 몸을 튼튼하게 키워 줄\r\n힘의 원천이 될 거예요.\r\n\r\n뭐니 뭐니 해도, 사람의 몸은 먹은 것으로\r\n이루어져 있으니까요!\r\n\r\n\r\n\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test2_kobayasahi.txt#3",
+   "jp": [
+    "40b63013ef5ddb1f"
+   ],
+   "ko": "\r\n\r\n그래, 맞다. 맺힌 열매를 가지에 오래\r\n두면 썩어 버립니다.\r\n제철을 놓치지 말고 재빨리 수확하는 것을\r\n잊지 마세요.\r\n\r\n포존을 흡수해도 열매가 맺히지 않을\r\n때가 있다고요?\r\n\r\n그건 흡수시킨 포존이 부족해서일\r\n거예요.\r\n심는 씨앗에 따라 성장에 필요한 포존의\r\n양은 다르답니다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test2_kobayasahi.txt#4",
+   "jp": [
+    "f7f119c83b9c7aab"
+   ],
+   "ko": "\r\n\r\n\r\n포존을 많이 흡수하며 자란 열매는\r\n더 맛있고, 더욱 당신의 양식이 되어\r\n줄 거예요.\r\n\r\n씨앗을 심고, 맺힌 열매를 먹으며 사는 것.\r\n푸르고 풍요로운 에리온 땅에서 이보다\r\n자연의 이치에 맞는 삶은 없답니다.\r\n\r\n당신도 에리온의 텃밭 주인이 되어 보지\r\n않으시겠어요?\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_About_Phozon.txt#0",
+   "jp": [
+    "4164a2ac42a1d9be"
+   ],
+   "ko": "\r\n\r\n\r\n생명을 잇는 빛의 입자를 이곳\r\n에리온에서는 포존이라 부른다\r\n\r\n우리가 이 대지에 생을 받기 위해\r\n또는 초목이 싹을 틔우고 열매를\r\n맺기 위해 반드시 필요한 것이다\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_About_Phozon.txt#1",
+   "jp": [
+    "608285e4ab8b524b"
+   ],
+   "ko": "\r\n\r\n\r\n포존은 마소라고도 불리며,\r\n강력한 마력의 원천으로서\r\n\r\n마도를 걷는 자나 요정 같은 마적\r\n존재에게는 없어서는 안 될\r\n것이기도 하다\r\n\r\n　　　　\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_About_Phozon.txt#2",
+   "jp": [
+    "efe4de794a802552"
+   ],
+   "ko": "\r\n\r\n　　　그러나 그 아름다운 광휘는 생명의\r\n　　　빛 그 자체이며,\r\n　　　생명체의 죽음에서 태어났음을\r\n잊어서는 안 된다\r\n\r\n생명이 스러질 때, 포존은 대지로\r\n돌아간다\r\n\r\n이 세상의 생명은 포존에 의해\r\n순환하고 있는 것이다\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_About_Phozon.txt#3",
+   "jp": [
+    "edfecf434d58638d"
+   ],
+   "ko": "\r\n\r\n\r\n삶과 죽음이 범람하는 곳…\r\n전장 같은 곳에서는 싸움으로 잃은\r\n병사들의 생명이\r\n\r\n수많은 포존이 되어 허공을 떠도는\r\n광경을 볼 수 있다\r\n\r\n\r\n　　　　\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_About_Phozon.txt#4",
+   "jp": [
+    "a9f72ec796b9d806"
+   ],
+   "ko": "\r\n３페이지째 문장이에요―――――――――"
+  },
+  {
+   "at": "ArchiveViewer/Test_Gwendolyn_Diary.txt#0",
+   "jp": [
+    "156a30ba02db0470"
+   ],
+   "ko": "\r\nㅂㅂㅂㅂㅂㅂㅂㅂㅂㅂㅂㅂㅂㅂㅂｑ\r\n　　１２３４５６７８９０１２３４５６７８\r\n　　１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９　　　　４５６７８\r\n１２３４５６７８９　　　　４５６７８\r\n　　　　　　　　　　　　　４５６７８\r\n　　　　　　　　　　　　　４５６７８\r\n　　　　　　　　　　　　　４５６７８\r\n　　　　　　　　　　　　　４５６７８\r\n　　　　　　　　　　　　　４５６７８\r\n　　　　　　　　　０１２３４５６７８\r\n　　　　　　　　　０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８"
+  },
+  {
+   "at": "ArchiveViewer/Test_Gwendolyn_Diary.txt#1",
+   "jp": [
+    "1c09c4d042ae7bff"
+   ],
+   "ko": "\r\n　　　　　　　　가나다라마바사아자차\r\n　　　　　　　　　　　　　가나다라마\r\n　　　　　　　　　　　　　　　다라마\r\n　　　　　　　　　　　　　　　　　　\r\n　　　　　　　　　　　　　　　　　　\r\n　　　　　　　　　　　　　　　　　　\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n１２３４５６７８９０１２３４５６７８\r\n오른쪽 페이지\r\n  오른쪽 페이지\r\n    오른쪽 페이지\r\n      오른쪽 페이지\r\n오른쪽 페이지"
+  },
+  {
+   "at": "ArchiveViewer/Test_Gwendolyn_Diary.txt#2",
+   "jp": [
+    "49ad7cc9a8ea423d"
+   ],
+   "ko": "\r\n주석 테스트주석 테스트주석 테스트\r\n주석 테스트주석 테스트주석 테스트\r\n주석 테스트주석 테스트주석 테스트\r\n주석 테스트주석 테스트주석 테스트\r\n주석 테스트주석 테스트주석 테스트\r\n주석 테스트주석 테스트주석 테스트"
+  },
+  {
+   "at": "ArchiveViewer/Test_Gwendolyn_Diary.txt#3",
+   "jp": [
+    "a87b634f1d591c30"
+   ],
+   "ko": "\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――\r\n２페이지째 문장이에요―――――――――"
+  },
+  {
+   "at": "ArchiveViewer/Test_Gwendolyn_Diary.txt#4",
+   "jp": [
+    "a9f72ec796b9d806"
+   ],
+   "ko": "\r\n３페이지째 문장이에요―――――――――"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara.txt#0",
+   "jp": [
+    "74cff1d2599c6514"
+   ],
+   "ko": "\r\n하나, 「왕이 다니는 대로」에서\r\n　　　　　　　상행위를 한 자는 벌금\r\n\r\n하나, 왕의 허가 없이 장사를 연 자도 벌금\r\n\r\n하나, 세금을 내지 않는 자는 참수\r\n\r\n하나, 세금이 높다고 주장하는 자는\r\n　　　　　　채찍질 및 책형에 처한다\r\n\r\n하나, 마법사를 업신여긴 자는\r\n　　　　　　　　　　　　책형에 처한다\r\n\r\n하나, 칼부림 사건의 가해자는\r\n　　　　그 자리에서 처형 또는 참수"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara.txt#1",
+   "jp": [
+    "20040b50235ae5d2"
+   ],
+   "ko": "\r\n\r\n현 국왕 에드먼드가 즉위했을 당시,\r\n에드먼드는 ○왕이라 불린 선대의 이름을\r\n이은 명실상부한 명군으로서 훌륭히\r\n타이타니아를 통치하고 있었다\r\n\r\n장인들이 오랜 세월 돌을 다듬어 깔아\r\n「왕이 다니는 대로」를 만든 것도\r\n당시의 인기를 잘 보여 준다\r\n\r\n그런데 지금은 어떠한가!\r\n구국의 영웅도 몰락하여, 수상쩍은\r\n궁정 마법사의 꼭두각시라는 소문뿐이다\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara.txt#2",
+   "jp": [
+    "9add3897b26b1ef5"
+   ],
+   "ko": "\r\n\r\n가혹하고 무자비한 법의 빛이 낳은 그림자\r\n는 짙다…\r\n\r\n대로에서 한 걸음 샛길로 벗어나면\r\n악취가 감도는 뒷골목에 이르듯이\r\n이 나라도 한 꺼풀 벗기면 빈곤과 범죄의\r\n소굴이다\r\n\r\n이런 수기라도 거리를 순찰하는 경비병들\r\n에게 들키기라도 하면,\r\n\r\n나는 당장 형틀에 묶여 시민들의\r\n조롱거리가 되고 말 것이다\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara.txt#3",
+   "jp": [
+    "61550d17c6391736"
+   ],
+   "ko": "\r\n\r\n\r\n하지만 그것이 두렵다고\r\n이 현실을 내버려 둘 수 있겠는가\r\n\r\n타이타니아 시민은 일어서야만\r\n한다\r\n\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara2.txt#0",
+   "jp": [
+    "766edda74fb139c4"
+   ],
+   "ko": "\r\n\r\n\r\n　이것은 그 7일간의 재림이다\r\n\r\n\r\n떠올리기도 괴로운, 타이타니아\r\n역사에 새겨진 비극의 기억.\r\n\r\n일찍이 기세등등한 발렌타인의\r\n군세가 왕도까지 밀려왔을 때,\r\n돌연 섬광과 함께 마수가 나타났다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara2.txt#1",
+   "jp": [
+    "26c574a0663a7a0a"
+   ],
+   "ko": "\r\n그 송곳니는 적군뿐 아니라 우리\r\n타이타니아 백성에게도 향했다.\r\n\r\n발렌타인군은 ○○되어 패주\r\n했고, 아군의 저항도 헛되이\r\n도망치던 백성들마저 마수의 손에\r\n습격당하고 말았다.\r\n\r\n\r\n오늘, 그 비극이 다시 되풀이\r\n되려 하고 있다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara2.txt#2",
+   "jp": [
+    "71a8f4f137424724"
+   ],
+   "ko": "\r\n\r\n돌연 왕도에 드래곤이 나타나\r\n날뛰는 바람에, ○○로 성 아래는\r\n대혼란에 빠졌다.\r\n\r\n이는 타이타니아 존망의 위기다.\r\n\r\n마수를 퇴치하고 나라를 구한 영웅\r\n에드먼드 왕은 이제 옛 모습은\r\n간데없이 쇠하여, 기댈 수도 없다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara2.txt#3",
+   "jp": [
+    "32380565422c5282"
+   ],
+   "ko": "\r\n게다가 대의를 내건 왕가가 마을\r\n처녀나 반발하는 귀족들을 제물로\r\n바쳐 목숨을 빼앗고 있다고 한다.\r\n\r\n\r\n　붉은 피 속에서 나타난 영웅이\r\n푸른 번개를 들고　새 왕이 되리라\r\n\r\n\r\n지금은 전설 속 새로운 영웅이\r\n나타나기를 기도할 수밖에 없다.\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara3.txt#0",
+   "jp": [
+    "da8563a9e8e8dbc4"
+   ],
+   "ko": "\r\n우리는 저주받은 나라의 인간, 죽어서도\r\n제정신을 유지한 채 저승의 여왕에게\r\n일을 강요당하는 몸……\r\n\r\n육신은 이미 오래전에 썩어 문드러져\r\n뼈와 가죽만 남았다 해도\r\n촛불로 죽음의 나라를 비추며 계속 걷는\r\n것이, 우리에게 주어진 일\r\n\r\n불빛에 비추어, 음울하면서도 고요한\r\n공기와 썩은 물에 몰려드는 불길한\r\n망령들이 잘 보인다\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara3.txt#1",
+   "jp": [
+    "152d84c71aeb6ffd"
+   ],
+   "ko": "\r\n명계 엔델피아에서 속죄를 위해\r\n어둠을 비추며 걷는 해골들,\r\n그들은 레버넌트라 불린다\r\n\r\n죽음의 나라에 묶인 망령들이\r\n자신의 죄에 대해 말한 것들이\r\n정리되어 있다"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara3.txt#2",
+   "jp": [
+    "da8563a9e8e8dbc4"
+   ],
+   "ko": "\r\n우리는 저주받은 나라의 인간, 죽어서도\r\n제정신을 유지한 채 저승의 여왕에게\r\n일을 강요당하는 몸……\r\n\r\n육신은 이미 오래전에 썩어 문드러져\r\n뼈와 가죽만 남았다 해도\r\n촛불로 죽음의 나라를 비추며 계속 걷는\r\n것이, 우리에게 주어진 일\r\n\r\n불빛에 비추어, 음울하면서도 고요한\r\n공기와 썩은 물에 몰려드는 불길한\r\n망령들이 잘 보인다\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara3.txt#3",
+   "jp": [
+    "da7c0feb6116bda5"
+   ],
+   "ko": "\r\n그들의 썩은 육신은 시체를 먹는 벌레들\r\n에게 파헤쳐지나, 여왕 오데트의 저주로\r\n육신은 다시 원래의 비참한 모습으로\r\n돌아온다\r\n영원히 고통에 시달리게 되는 것이다\r\n\r\n여왕은 이 땅에 떨어지는 자들에게는\r\n생전에 무언가 죄가 있다고 말했다\r\n도둑질, 살인, 탐욕, 질투, 원한, 저주…\r\n그런 자들의 영혼이 모여든다\r\n\r\n하지만 태어나서 죽을 때까지 단 하나의\r\n죄도 짓지 않은 자가 있겠는가?\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_fujiwara3.txt#4",
+   "jp": [
+    "1aa839824039e9fe"
+   ],
+   "ko": "\r\n죽음의 나라에 떨어졌다가　지상에 오른\r\n자의 소문을 이 해골 머리로 들은 기억이\r\n있다\r\n\r\n땅 밑바닥에서 기어오른 자는, 지상에\r\n돌아간 뒤에 무엇을 이룰 것인가?\r\n복수인가, 왕도인가\r\n\r\n이 땅에 묶인 우리로서는 알 길이 없다\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_kobayasahi.txt#2",
+   "jp": [
+    "110c436516eea220"
+   ],
+   "ko": "\r\n\r\n\r\n그러나 그 아름다운 광휘는 생명의\r\n빛 그 자체이며,\r\n생명체의 죽음에서 태어났음을\r\n잊어서는 안 된다\r\n\r\n생명이 스러질 때, 포존은 대지로\r\n돌아간다\r\n\r\n\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_kobayasahi.txt#3",
+   "jp": [
+    "f3642eb858109270"
+   ],
+   "ko": "\r\n\r\n\r\n이 세상의 생명은 포존에 의해\r\n순환하고 있는 것이다\r\n\r\n삶과 죽음이 범람하는 곳…\r\n전장 같은 곳에서는 싸움으로 잃은\r\n병사들의 생명이\r\n수많은 포존이 되어 허공을 떠도는\r\n광경을 볼 수 있다\r\n\r\n\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_kobayasahi.txt#4",
+   "jp": [
+    "0d8bc0f413b709f9"
+   ],
+   "ko": "\r\n\r\n\r\n그런 곳에서는\r\n마소를 머금고 피는 꽃이나\r\n포존이 괸 곳에 모이는 빛의 나비를\r\n볼 수 있을 것이다\r\n\r\n그것들은 수많은 포존이 모이는\r\n곳에서만 한순간의 빛을 보이는\r\n덧없는 꽃과 같은 것이다\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#0",
+   "jp": [
+    "657e030e8f8853f2"
+   ],
+   "ko": "\r\n\r\n죽음의 여왕 폐하와의 계약 체결을 바란다\r\n\r\n제1조\r\n　소유한 사이퍼 검에 ○조차\r\n　양단할 어둠의 힘을 깃들이기를 요구한다\r\n　대가로서 검의 사용자 오스왈드의\r\n　육체와 영혼을 바친다\r\n\r\n제2조\r\n　이자는 사용자의 배를 갈라 뼈로 지불한다\r\n　어둠의 옷을 두를 때마다 갈비뼈 하나씩\r\n　여왕의 것으로 한다\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#1",
+   "jp": [
+    "fab9bdd43117d31e"
+   ],
+   "ko": "\r\n\r\n제3조\r\n　대가가 되는 육체가 거역하지 못하도록\r\n　그 힘에 족쇄■를 채우는 것을 허락한다\r\n\r\n제4조\r\n　이전까지 대가로 바쳐 온 자들에 비해\r\n　이번 영혼과 육체는 지극히\r\n　우량한 영혼임을 보증한다\r\n\r\n　진명을 걸고 계약을 따를 것을 맹세한다\r\n　　　링폴드 여왕의 조카이자\r\n　　　　　　　　　　○○공 멜빈\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#2",
+   "jp": [
+    "67d92b149c193f13"
+   ],
+   "ko": "\r\n요정국의 참모 멜빈이 죽음의\r\n나라 여왕에게 보낸 계약서 일부다\r\n\r\n마왕군조차 두려워하는 흑검사가\r\n지닌 마검의 힘은, 사용자의 목숨을\r\n죽음의 여왕 오데트에게 바침으로써\r\n얻은 것이었다\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#4",
+   "jp": [
+    "9fe6d3f21a5fe889"
+   ],
+   "ko": "\r\n\r\n내 제자여,\r\n좀 더 간단하고 직접적으로 마법을\r\n다룰 수 없냐고 물었었지.\r\n\r\n그런 자네에게 권하는 것이\r\n매직 믹스의 술법이라네.\r\n\r\n수련을 쌓지 않고도 마법을 다룰\r\n수 있는 마법약…\r\n이것을 정제하는 연금술일세.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#5",
+   "jp": [
+    "9c94df029184b5e1"
+   ],
+   "ko": "\r\n\r\n순서는 놀라울 만큼 단순하다네.\r\n매터리얼이라 불리는 특수한 액체\r\n를 넣은 작은 병을 준비하고,\r\n거기에 촉매가 되는 만드라고라를\r\n녹여 넣는 걸세.\r\n\r\n고작 그것만으로 강력한 마법약이\r\n자네 것이 되지.\r\n어떤가, 빗자루를 다루는 것보다도\r\n쉽지 않은가?"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#6",
+   "jp": [
+    "33a413fac09a8c73"
+   ],
+   "ko": "\r\n이 간이한 술법은 마법 대국\r\n발렌타인에서 전해진 것이라네.\r\n\r\n에리온의 옛 현자들은 이것을\r\n가짜 마술이라 여겨 멀리했지만\r\n\r\n현실적으로 많은 백성에게 퍼지고\r\n연구가 진척된 지금에 와서는\r\n무시할 수 없게 되었다\r\n는 것이지."
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#7",
+   "jp": [
+    "a4da1d2ebe9d8f74"
+   ],
+   "ko": "\r\n\r\n　■　■　■　■　■　■\r\n\r\n자, 매직 믹스는\r\n매터리얼에 조합하는 소재에 따라\r\n다양한 마법을 병 속에 만들어 낼\r\n수 있다네.\r\n\r\n상처를 치유하는 힐이나 해독제,\r\n아침 식사용 요거트, 그리고\r\n무엇이든 산산조각 내는 폭약\r\n같은 것까지…\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#8",
+   "jp": [
+    "55f4982a35011e3e"
+   ],
+   "ko": "\r\n\r\n\r\n하나의 병 속에서\r\n어떤 마법을 만들어 낼 것인가?\r\n\r\n그것은 술자… 즉 자네의 지혜와\r\n번뜩임에 달려 있다네.\r\n\r\n흥미가 생겼는가?\r\n그럼 계속하지.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#9",
+   "jp": [
+    "51fb84d6f76929b8"
+   ],
+   "ko": "\r\n촉매가 되는 소재는 만드라고라\r\n만이 아니라네.\r\n\r\n식물의 씨앗이나 동물의 뼈, 도금이\r\n벗겨진 반지, 한입■베어 문\r\n내플까지 온갖 것에 감응해\r\n그 성질을 변화시키지만,\r\n\r\n원하는 마법약을 만드는 데\r\n필요한 소재는 정해져 있다네.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#10",
+   "jp": [
+    "4eab1f672dd79eb5"
+   ],
+   "ko": "\r\n\r\n자네 일이니,\r\n소재 조합을 외울 수 없다고\r\n말을 꺼낼 것 같아서 말일세,\r\n\r\n■내가 기록한 조합 레시피를\r\n정리해 두었네\r\n\r\n이것을 참고하여 직접 실천해서\r\n매직 믹스의 기술을 몸에\r\n익히도록 하게"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#12",
+   "jp": [
+    "980f7f344e3ae068"
+   ],
+   "ko": "\r\n만드라고라란 에리온 각지에 있는\r\n땅속에서 자라는 식물의 총칭이에요\r\n\r\n카롯티오, 어니언느, 트리컵에\r\n터니, 그리고 하바닐…\r\n\r\n모두 채소에 다리가 돋아난 듯한 모습이\r\n참 귀엽지요"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#13",
+   "jp": [
+    "2145c000f601cd87"
+   ],
+   "ko": "\r\n만드라고라의 활용법은\r\n그야말로 사람마다 제각각!\r\n\r\n요리사에겐 맛을 더하는 식재료나\r\n조미료로 귀하게 쓰이고,\r\n마법사에게는 연금술의 촉매로서\r\n없어서는 안 될 존재라고 들었어요\r\n\r\n여기저기서 찾는 인기인이지만,\r\n평소에는 땅속에서 조용히 지내기\r\n때문에, 실물을 본 적이 없는\r\n분도 계시겠지요\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#14",
+   "jp": [
+    "99b43884d35797b1"
+   ],
+   "ko": "\r\n만드라고라는 땅속에 굴을 만들기 때문에\r\n흙을 파고 들어간 흔적을 남겨요\r\n만약 발견하면 시험 삼아 낫의 날 끝으로\r\n살짝 찔러 봅시다\r\n\r\n제대로 맞히면 놀라서 튀어나와\r\n자랑하는 다리로 도망친답니다\r\n\r\n이쪽도 꾸물거릴 틈이 없어요\r\n뒤를 쫓아가 말썽꾸러기의 귀여운\r\n엉덩이를 찰싹 때려 줍시다\r\n\r\n그러면 얌전해져서 차분하게\r\n수확할 수 있어요"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#15",
+   "jp": [
+    "e6e404b517d65245"
+   ],
+   "ko": "\r\n그다음엔 채소 주머니 등에 넣어\r\n잘 보관합시다\r\n\r\n뭐, 너무 많이 캐도 곤란할 건 없어요\r\n만능이니까 언젠가 반드시 쓸 곳이\r\n생길 거예요\r\n\r\n부끄럽지만, 저는 허기를 달래려고\r\n그대로 베어 먹어 본 적도 있는데\r\n지금 생각하면 좀 품위 없는 방법이네요\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#17",
+   "jp": [
+    "78e038a45c82976a"
+   ],
+   "ko": "\r\n\r\n이국에서 전해졌다는 신기한 식물\r\n바로메츠를 알고 계신가요?\r\n\r\n별난 생물을 기록한 박물지에도\r\n그 이름이 남아 있는 바로메츠는\r\n자라면 꽃이나 열매 대신 특이한 것을\r\n낳는 식물이에요\r\n\r\n굵은 줄기에 매달린 큰■봉오리… 거기서\r\n태어나는 것이 무엇인가 하면\r\n놀랍게도 살아 있는 양이랍니다!\r\n그것도 2마리예요\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#18",
+   "jp": [
+    "f792fd578e1657d3"
+   ],
+   "ko": "\r\n\r\n이 식물양은 태어나자마자\r\n둥지를 뛰쳐나와 정처 없이 뛰어다니는\r\n습성이 있어서, 내버려 두면 결국 약해져\r\n죽고 말아요\r\n\r\n불쌍하지만 되도록 괴롭지 않도록\r\n재빨리 처치해서 로스트 같은 요리로\r\n맛있게 먹는 것이 좋겠지요\r\n\r\n분명 그편이 양의 영혼도 편히 쉴 거예요\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#19",
+   "jp": [
+    "38472cbc656eb5a8"
+   ],
+   "ko": "\r\n\r\n바로메츠에서 얻는 양고기는\r\n닭고기보다 영양이 풍부하답니다\r\n\r\n양고기를 사용한 요리는 아주\r\n맛있는 데다 과식해도 살이 잘 안 찐다고\r\n부인들 사이에서 평판이 자자해요\r\n\r\n체형은 신경 쓰지 마시고\r\n마음껏 드실 수 있겠네요\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#21",
+   "jp": [
+    "355414df74706933"
+   ],
+   "ko": "\r\n\r\n에리온 대륙에는 각국이 만든\r\n5종류의 화폐가 존재하지만,\r\n\r\n주로 유통되는 것은\r\n라그나네이블산 라그나 은화와\r\n타이타니아산 타이탄 금화\r\n2종류다\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#22",
+   "jp": [
+    "793601e8874f67b7"
+   ],
+   "ko": "\r\n\r\n순도가 낮은 라그나 은화는\r\n가치가 가장 낮은 대신 유통량이\r\n많아, 나라를 상징하는 큰 까마귀\r\n문양을 보지 않는 날이 없다\r\n\r\n한편, 희대의 명군이라 불린 선왕의\r\n초상이 새겨진 타이탄 금화는\r\n높은 순도를 자랑해 라그나 은화의\r\n10배 가치를 지닌다"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#23",
+   "jp": [
+    "947d3665bb6e5029"
+   ],
+   "ko": "\r\n\r\n나머지 3종의 화폐는 하룻밤 사이에\r\n멸망한 것으로도 알려진\r\n지금은 사라진 대국 발렌타인에서\r\n발행된 것이다\r\n\r\n많은 백성의 사랑을 받았다는\r\n공주의 모습이 새겨진 아리엘 주화,\r\n\r\n유서 깊은 국가 문장을 정교하게\r\n재현한 발렌타인 금화,\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#24",
+   "jp": [
+    "192ef99a43abcaea"
+   ],
+   "ko": "\r\n\r\n그리고 새겨 넣은 심장이 시선을\r\n잡아 끄는 발렌타인 기념 주화,\r\n이상 3종류다\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#25",
+   "jp": [
+    "dd751c4d6eabc30a"
+   ],
+   "ko": "\r\n발렌타인 멸망에는 수수께끼가 많아\r\n신비로운 이미지가 따라다닌다\r\n\r\n3종류의 화폐도 그 출처 때문에\r\n마력이 깃들어 있다는 소문이 있어\r\n이른바 희귀 주화로 취급되어\r\n일반적인 거래에서는 쓰이지 않는다\r\n\r\n다만 수인인 푸카족은\r\n발렌타인 주화를 좋아한다고 한다\r\n그들과 거래할 때는 유력한 수단이\r\n될 것이다"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#29",
+   "jp": [
+    "6750bc70462fb417"
+   ],
+   "ko": "\r\n\r\n\r\n\r\n생명을 잇는 빛의 입자를 이곳\r\n에리온에서는 포존이라 부른다\r\n\r\n우리가 이 대지에 생을 받기 위해\r\n또는 초목이 싹을 틔우고 열매를\r\n맺기 위해 반드시 필요한 것이다\r\n\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#30",
+   "jp": [
+    "c3ff5f35cc7eaa43"
+   ],
+   "ko": "\r\n\r\n포존은 마소라고도 불리며\r\n강력한 마력의 원천으로서\r\n마도를 걷는 자나 요정 같은 마적\r\n존재에게는 없어서는 안 될\r\n것이기도 하다.\r\n\r\n그러나 그 아름다운 빛은 생명의\r\n빛 그 자체이며,\r\n산 자의 죽음에서 태어났음을\r\n잊어서는 안 된다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#31",
+   "jp": [
+    "29ba5414c8872318"
+   ],
+   "ko": "\r\n\r\n생명을 엮는 빛의 입자――\r\n이곳 에리온 땅에서는 그것을\r\n포존이라 부른다.\r\n\r\n우리가 이 대지에 태어나기 위해,\r\n혹은 초목이 싹을 틔우고 열매를\r\n맺기 위해 필요한 것이다.\r\n\r\n포존은 마소라고도 불리며\r\n강력한 마력의 원천으로서"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#32",
+   "jp": [
+    "84669e50a791d504"
+   ],
+   "ko": "\r\n\r\n마도를 걷는 자나 요정 같은 마적\r\n존재에게는 없어서는 안 될\r\n것이기도 하다.\r\n\r\n그러나 그 아름다운 빛은 생명의\r\n빛 그 자체이며,\r\n산 자의 죽음에서 태어났음을\r\n잊어서는 안 된다.\r\n\r\n＋◆＋◆＋◆＋◆＋◆＋◆＋◆＋"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#33",
+   "jp": [
+    "95122d080b82279f"
+   ],
+   "ko": "\r\n\r\n생명이 스러질 때 포존은 대지로\r\n돌아간다.\r\n이 세상의 생명은 포존을 통해\r\n순환하는 것이다.\r\n\r\n삶과 죽음이 범람하는 곳…\r\n전장 같은 곳에서는 싸움으로\r\n잃은 병사들의 생명이\r\n많은 포존이 되어 허공을 떠도는\r\n광경을 볼 수 있다.\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#34",
+   "jp": [
+    "0d8bc0f413b709f9"
+   ],
+   "ko": "\r\n\r\n\r\n그러한 곳에서는\r\n마소를 머금고 피어나는 꽃이나\r\n포존 웅덩이에 모이는 빛의 나비를\r\n보게 될 때도 있으리라.\r\n\r\n그것들은 많은 포존이 모인\r\n곳에서만 한순간 빛을 발하는\r\n덧없는 꽃과 같은 존재다.\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#35",
+   "jp": [
+    "02ea05fd0e619670"
+   ],
+   "ko": "\r\n\r\n생명이 스러질 때,\r\n포존은 대지로 돌아간다.\r\n이 세상의 생명은 포존을 통해\r\n순환하는 것이다.\r\n　　　.　　\r\n　Ｏ　　　　　.ｏ　　　　.\r\n　　　　ｏ　　　.　　　　　　　　\r\n\r\n전장 같은 곳에서는 스러지는 병사\r\n들의 생명이 무수한 포존이 되어\r\n허공을 떠도는 광경이 보인다."
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#36",
+   "jp": [
+    "8cbcdfefff6fa626"
+   ],
+   "ko": "\r\n\r\n□□□□□　그러한 곳에서는,\r\n□　　　□　마소를 머금고\r\n□　　　□　피어나는 꽃이나\r\n□　　　□　포존 웅덩이에\r\n□　　　□　모이는 빛의 나비를\r\n□□□□□　볼 때도 있으리라.　　\r\n\r\n그것들은 많은 포존이\r\n모인 곳에서만 한순간 빛을\r\n발하는 덧없는 꽃과 같다."
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#38",
+   "jp": [
+    "41b3d37be85a3a8c"
+   ],
+   "ko": "\r\n\r\n어느 마을에 고아 소년병이\r\n있었습니다.\r\n\r\n소년은 선천적으로 몸이 약해서\r\n밥만 축낸다고 고용주에게\r\n쫓겨나지 않을까 앞날을\r\n걱정하고 있었습니다.\r\n\r\n소년은 어서 제 몫을 하는 병사가\r\n되려고 녹슨 검을 휘두르는 나날을\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#39",
+   "jp": [
+    "bcb7e3f82c787694"
+   ],
+   "ko": "\r\n\r\n\r\n수련하는 소년에게 하늘에서\r\n들려오는 목소리가 있었습니다.\r\n\r\n「구원받지 못할 영혼을 지닌\r\n　가엾은 아이야, 내가 소원을 들어\r\n　튼튼한 몸을 내려 주마.\r\n　그 대신 너의 깨끗한\r\n　영혼을 나에게 바치거라」\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#40",
+   "jp": [
+    "fa730b8108976c3a"
+   ],
+   "ko": "\r\n\r\n올려다보니 얼어붙을 듯한 OO를\r\n한 아름다운 여인이 하늘에 나타나\r\n소년에게 손짓하고 있었습니다.\r\n\r\n소년은 이런 소문을 들은 적이\r\n있었습니다.\r\n\r\n외톨이 아이에게는\r\n죽음의 나라 여왕이 말을 건다.\r\n하지만 결코 달콤한 유혹에 넘어가\r\n서는 안 된다.\r\n그러지 않으면 죽음의 나라로\r\n끌려가 버린다고."
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#41",
+   "jp": [
+    "db0f81314ea798a3"
+   ],
+   "ko": "\r\n\r\n그러나 눈앞의 여인은 무섭기는커녕\r\n어머니를 모르는 소년의 눈에\r\n참으로 다정한 모습으로\r\n비쳤습니다.\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#42",
+   "jp": [
+    "81e41db65b6eb55b"
+   ],
+   "ko": "\r\n\r\n소년은 고민 끝에 여왕의 제안을\r\n받아들였습니다.\r\n\r\n소년의 대답에 만족한 여왕은\r\n소년의 이마와 녹슨 검에\r\n살며시 차가운 입맞춤을 했습니다.\r\n\r\n그러자 어떻게 되었을까요.\r\n소년의 심장은 힘차게 고동치고,\r\n검도 철갑옷을 가볍게 베어 버리는\r\n마검으로 바뀌었던 것입니다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#43",
+   "jp": [
+    "607a9e4ab245d87e"
+   ],
+   "ko": "\r\n\r\n\r\n그날부터 소년은 마검의 주인으로\r\n전장에서 눈부신 활약을\r\n펼치게 되었습니다.\r\n\r\n그리고 소원대로 병사로서 이름을\r\n떨치고, 고용주에게 중용받게\r\n되었습니다.\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#44",
+   "jp": [
+    "3c99b320ec68560f"
+   ],
+   "ko": "\r\n\r\n하지만 그것도 잠깐의 일\r\n이었습니다.\r\n\r\n그토록 가벼웠던 소년의 몸은 점점\r\n무거워지더니, 끝내 납덩이처럼\r\n되어 자리에 눕고 말았습니다.\r\n\r\n그날 밤, 죽음의 사자가 머리맡에\r\n나타나 힘의 기한이 끝났음을\r\n알렸습니다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#45",
+   "jp": [
+    "5b42c6475acb30e5"
+   ],
+   "ko": "\r\n\r\n사신이 뽑아 간 소년의 영혼을\r\n죽음의 옥좌에서 여왕이 맞았습니다.\r\n\r\n「이번엔 네가 약속을 지킬 차례다.\r\n　나의 것이 되어라」\r\n\r\n그렇게 지옥 밑바닥에서 울리는 듯한\r\n무서운 목소리를 내는 여왕은\r\n예전에 본 그 아름다운 여왕과는\r\n딴판인 추악한 괴물이었습니다.\r\n\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_maenou.txt#46",
+   "jp": [
+    "9bd10a1d8ba6e4c3"
+   ],
+   "ko": "\r\n\r\n여왕의 본성을 본 소년은 절망했고,\r\n그 또한 여왕을 기쁘게 했습니다.\r\n\r\n소년의 영혼은 그 후 여왕의 노리개\r\n로 농락당하다가, 얼마 안 가 빛을\r\n잃고 싫증 난 여왕에게 버려졌다\r\n고 합니다."
+  },
+  {
+   "at": "ArchiveViewer/Test_taitania_00.txt#0",
+   "jp": [
+    "b0f0cc7d8f93d97c"
+   ],
+   "ko": "\r\n이것은 그 끔찍했던 7일간의 재림이다.\r\n떠올리기도 괴로운,\r\n타이타니아 역사에 새겨진 비극의 기억.\r\n\r\n\r\n과거, 기세를 올리던 발렌타인의\r\n군세가 왕도까지 밀려왔을 때,\r\n돌연 섬광과 함께 마수가 나타났다.\r\n\r\n그 이빨은 적군뿐만 아니라\r\n우리 타이타니아 백성에게도 향했다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_taitania_00.txt#1",
+   "jp": [
+    "906910c8ac7fbf55"
+   ],
+   "ko": "\r\n발렌타인군은 패주했고,\r\n우리 왕군의 저항도 헛되이 마수의 손에\r\n도망치던 백성들마저 습격당했다.\r\n\r\n오늘, 다시 그 비극이\r\n되풀이되려 하고 있다…\r\n돌연 왕도에 나타난 드래곤이\r\n날뛰어\r\n성곽도시는 대혼란에 빠졌다.\r\n\r\n이것은 타이타니아 존망의 위기다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_taitania_00.txt#2",
+   "jp": [
+    "293e43a591ad5477"
+   ],
+   "ko": "\r\n이것은 그 끔찍했던 7일간의 재림이다.\r\n떠올리기도 괴로운,\r\n타이타니아 역사에 새겨진 비극의 기억…\r\n\r\n\r\n과거, 기세를 올리던 발렌타인의 군세가\r\n마침내 왕도까지 밀려왔을 때,\r\n돌연 섬광과 함께 마수가 나타났다.\r\n\r\n마수의 작열하는 숨결은 발렌타인군을\r\n먼지처럼 날려 버렸고, 우리에게 기적의\r\n승리를 가져다주었다."
+  },
+  {
+   "at": "ArchiveViewer/Test_taitania_00.txt#3",
+   "jp": [
+    "ecfb2459e46d2091"
+   ],
+   "ko": "\r\n하지만… 마수는 멈추지 않았다. 그 이빨은\r\n적군뿐만 아니라 우리 타이타니아 백성\r\n에게도 향했다.\r\n\r\n우리 군의 저항 따위는 무의미했다.\r\n마수는 그 후 마음대로 나라를 짓밟고\r\n안개처럼 사라졌다.\r\n\r\n도망치는 백성의 비명도, 일격을 가하려는\r\n병사의 노성도, 더는 들리지 않았다.\r\n\r\n그리고 오늘, 다시 그 비극이 되풀이되려\r\n하고 있다.\r\n\r\n돌연 왕도에 나타난 거룡이 날뛰어\r\n성곽도시는 대혼란이다.\r\n\r\n이것은 타이타니아 존망의 위기다.\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_taitania_00.txt#4",
+   "jp": [
+    "fc86632e6a053124"
+   ],
+   "ko": "\r\n마수를 퇴치하고 나라를 구한 영웅\r\n에드먼드 왕은, 이제는 옛 모습을\r\n잃고 쇠약해져 의지할 수도 없다.\r\n\r\n그뿐인가, 왕가는　용의 폭주를\r\n진정시키기 위해서라는 대의를 내걸고\r\n마을 처녀와 반발하는 귀족들을 제물\r\n로 바치고 있다고 한다.\r\n\r\n\"붉은 피 속에서 나타난 영웅이\r\n 푸른 번개를 지니고　새로운 왕이 되리라\"\r\n"
+  },
+  {
+   "at": "ArchiveViewer/Test_taitania_00.txt#5",
+   "jp": [
+    "845a2144085a3af0"
+   ],
+   "ko": "\r\n지금은 타이타니아의 전설에 나오는 새로운\r\n영웅이 나타나기를 기도할 수밖에 없다.\r\n\r\n\r\n\r\n\r\n\r\n\r\n"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#0",
+   "jp": [
+    "787fa07c80b9b059"
+   ],
+   "ko": "그웬돌린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#1",
+   "jp": [
+    "f4a365ce1dd7ff78"
+   ],
+   "ko": "코르넬리우스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#2",
+   "jp": [
+    "3d0e65dfe82d2ab6"
+   ],
+   "ko": "메르세데스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#3",
+   "jp": [
+    "b1b7b42d2fd0c2c0"
+   ],
+   "ko": "오스왈드"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#4",
+   "jp": [
+    "e8171e90b58289e2"
+   ],
+   "ko": "벨벳"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#5",
+   "jp": [
+    "3bc51062973c458d"
+   ],
+   "ko": "앨리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#6",
+   "jp": [
+    "e1e780617b2f3758"
+   ],
+   "ko": "오다인 / 베르도 / 와그너"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#7",
+   "jp": [
+    "62f74f5a412b2f2f"
+   ],
+   "ko": "그리젤다 / 앨리스의 어머니 / 발칸"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#8",
+   "jp": [
+    "5c34b35641cc746e"
+   ],
+   "ko": "브리건 / 베리알"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#9",
+   "jp": [
+    "368b079fb2139578"
+   ],
+   "ko": "밀리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#10",
+   "jp": [
+    "50445d51d146db00"
+   ],
+   "ko": "발렌타인 / 우르주르"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#11",
+   "jp": [
+    "72cbf8a731d6ca30"
+   ],
+   "ko": "갤론"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#12",
+   "jp": [
+    "69f8c63dcb96abeb"
+   ],
+   "ko": "메릴"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#13",
+   "jp": [
+    "c32c89b237f6e85d"
+   ],
+   "ko": "엘파리아 / 오데트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#14",
+   "jp": [
+    "c5f7ed3668bd469d"
+   ],
+   "ko": "매튜 / 스컬디"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#15",
+   "jp": [
+    "69abb85fc0814883"
+   ],
+   "ko": "멜빈"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#16",
+   "jp": [
+    "2cba68fa497a9d0d"
+   ],
+   "ko": "오닉스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#17",
+   "jp": [
+    "bf15bfc9dd1ac00c"
+   ],
+   "ko": "잉베이"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#18",
+   "jp": [
+    "9b248a3e5e53149a"
+   ],
+   "ko": "크로이츠 / 브롬 / 타이타니아 왕"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#19",
+   "jp": [
+    "4c5c43801af6885d"
+   ],
+   "ko": "하인델 / 레이스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#20",
+   "jp": [
+    "0e2c98c386eaaa8b"
+   ],
+   "ko": "발키리 / 엘프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#21",
+   "jp": [
+    "8edd1057f620574b"
+   ],
+   "ko": "모리"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#22",
+   "jp": [
+    "904775d7ecb99369"
+   ],
+   "ko": "푸카 상인"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#23",
+   "jp": [
+    "710e348f29a7cc01"
+   ],
+   "ko": "스틸 아머"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#24",
+   "jp": [
+    "3e76d5a93e1d1b67"
+   ],
+   "ko": "스틸 아머 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#25",
+   "jp": [
+    "c910d474dcd724bf"
+   ],
+   "ko": "장군"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#26",
+   "jp": [
+    "87da8c63b707c748"
+   ],
+   "ko": "피닉스 슬라이더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#27",
+   "jp": [
+    "cf7f6ac4357bda6a"
+   ],
+   "ko": "마이코니드 / 알루네"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#28",
+   "jp": [
+    "32cfb92917afceaf"
+   ],
+   "ko": "드워프 전함"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#29",
+   "jp": [
+    "d6ca1483c5d0ad80"
+   ],
+   "ko": "바이올린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#30",
+   "jp": [
+    "ddbba3a5ac14d058"
+   ],
+   "ko": "오보에"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#31",
+   "jp": [
+    "492f89792d8cf6fe"
+   ],
+   "ko": "클라리넷"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#32",
+   "jp": [
+    "90bd676e9f0637d5"
+   ],
+   "ko": "플루트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#33",
+   "jp": [
+    "397d4a72c59aed80"
+   ],
+   "ko": "보컬"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#34",
+   "jp": [
+    "6a201cad2f6557a7"
+   ],
+   "ko": "피들"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#35",
+   "jp": [
+    "bd72bca47670acb7"
+   ],
+   "ko": "바우런"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#36",
+   "jp": [
+    "f60971b49ad7fbe5"
+   ],
+   "ko": "켈틱 하프 / 코러스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#37",
+   "jp": [
+    "d5e6989ce19a5593"
+   ],
+   "ko": "틴 휘슬 / 헤리에달스피파 / 스벤스크 섹피파"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#38",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#39",
+   "jp": [
+    "b0f33cba0616d393"
+   ],
+   "ko": "치프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#40",
+   "jp": [
+    "0d420b564b17e6e4"
+   ],
+   "ko": "팀 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#41",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#42",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#43",
+   "jp": [
+    "4d659071929dee34"
+   ],
+   "ko": "QA 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#44",
+   "jp": [
+    "0f19201bc4f1f7f5"
+   ],
+   "ko": "폰트 디자인 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#45",
+   "jp": [
+    "ce8b7dc6dc1fea1c"
+   ],
+   "ko": "제너럴 매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#0",
+   "jp": [
+    "787fa07c80b9b059"
+   ],
+   "ko": "그웬돌린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#1",
+   "jp": [
+    "f4a365ce1dd7ff78"
+   ],
+   "ko": "코르넬리우스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#2",
+   "jp": [
+    "3d0e65dfe82d2ab6"
+   ],
+   "ko": "메르세데스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#3",
+   "jp": [
+    "b1b7b42d2fd0c2c0"
+   ],
+   "ko": "오스왈드"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#4",
+   "jp": [
+    "e8171e90b58289e2"
+   ],
+   "ko": "벨벳"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#5",
+   "jp": [
+    "3bc51062973c458d"
+   ],
+   "ko": "앨리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#6",
+   "jp": [
+    "e1e780617b2f3758"
+   ],
+   "ko": "오다인 / 베르도 / 와그너"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#7",
+   "jp": [
+    "62f74f5a412b2f2f"
+   ],
+   "ko": "그리젤다 / 앨리스의 어머니 / 발칸"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#8",
+   "jp": [
+    "5c34b35641cc746e"
+   ],
+   "ko": "브리건 / 베리알"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#9",
+   "jp": [
+    "368b079fb2139578"
+   ],
+   "ko": "밀리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#10",
+   "jp": [
+    "50445d51d146db00"
+   ],
+   "ko": "발렌타인 / 우르주르"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#11",
+   "jp": [
+    "72cbf8a731d6ca30"
+   ],
+   "ko": "갤론"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#12",
+   "jp": [
+    "69f8c63dcb96abeb"
+   ],
+   "ko": "메릴"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#13",
+   "jp": [
+    "c32c89b237f6e85d"
+   ],
+   "ko": "엘파리아 / 오데트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#14",
+   "jp": [
+    "c5f7ed3668bd469d"
+   ],
+   "ko": "매튜 / 스컬디"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#15",
+   "jp": [
+    "69abb85fc0814883"
+   ],
+   "ko": "멜빈"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#16",
+   "jp": [
+    "2cba68fa497a9d0d"
+   ],
+   "ko": "오닉스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#17",
+   "jp": [
+    "bf15bfc9dd1ac00c"
+   ],
+   "ko": "잉베이"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#18",
+   "jp": [
+    "9b248a3e5e53149a"
+   ],
+   "ko": "크로이츠 / 브롬 / 타이타니아 왕"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#19",
+   "jp": [
+    "4c5c43801af6885d"
+   ],
+   "ko": "하인델 / 레이스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#20",
+   "jp": [
+    "0e2c98c386eaaa8b"
+   ],
+   "ko": "발키리 / 엘프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#21",
+   "jp": [
+    "8edd1057f620574b"
+   ],
+   "ko": "모리"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#22",
+   "jp": [
+    "904775d7ecb99369"
+   ],
+   "ko": "푸카 상인"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#23",
+   "jp": [
+    "710e348f29a7cc01"
+   ],
+   "ko": "스틸 아머"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#24",
+   "jp": [
+    "3e76d5a93e1d1b67"
+   ],
+   "ko": "스틸 아머 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#25",
+   "jp": [
+    "c910d474dcd724bf"
+   ],
+   "ko": "장군"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#26",
+   "jp": [
+    "87da8c63b707c748"
+   ],
+   "ko": "피닉스 슬라이더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#27",
+   "jp": [
+    "cf7f6ac4357bda6a"
+   ],
+   "ko": "마이코니드 / 알루네"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#28",
+   "jp": [
+    "32cfb92917afceaf"
+   ],
+   "ko": "드워프 전함"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#29",
+   "jp": [
+    "d6ca1483c5d0ad80"
+   ],
+   "ko": "바이올린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#30",
+   "jp": [
+    "ddbba3a5ac14d058"
+   ],
+   "ko": "오보에"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#31",
+   "jp": [
+    "492f89792d8cf6fe"
+   ],
+   "ko": "클라리넷"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#32",
+   "jp": [
+    "90bd676e9f0637d5"
+   ],
+   "ko": "플루트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#33",
+   "jp": [
+    "397d4a72c59aed80"
+   ],
+   "ko": "보컬"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#34",
+   "jp": [
+    "6a201cad2f6557a7"
+   ],
+   "ko": "피들"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#35",
+   "jp": [
+    "b984d066f603c16f"
+   ],
+   "ko": "리코더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#36",
+   "jp": [
+    "bd72bca47670acb7"
+   ],
+   "ko": "바우런"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#37",
+   "jp": [
+    "9b846d7a9dc18ee4"
+   ],
+   "ko": "피아노, 신시사이저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#38",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#39",
+   "jp": [
+    "b0f33cba0616d393"
+   ],
+   "ko": "치프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#40",
+   "jp": [
+    "0d420b564b17e6e4"
+   ],
+   "ko": "팀 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#41",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#42",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#43",
+   "jp": [
+    "4d659071929dee34"
+   ],
+   "ko": "QA 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#44",
+   "jp": [
+    "0f19201bc4f1f7f5"
+   ],
+   "ko": "폰트 디자인 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#45",
+   "jp": [
+    "ce8b7dc6dc1fea1c"
+   ],
+   "ko": "제너럴 매니저"
+  },
+  {
+   "at": "msgsheet/CommonMsg.fms#7",
+   "jp": [
+    "e11d8ea2d4753499"
+   ],
+   "ko": "HDD의 빈 용량이 부족합니다. %dKB 이상 더 필요합니다.\n게임을 종료하고 필요한 빈 용량을 확보해 주십시오."
+  },
+  {
+   "at": "msgsheet/InteriTips.fms#14",
+   "jp": [
+    "8c09c04d7b2d3118"
+   ],
+   "ko": "@#(202)매터리얼+@#(207)하바닐로\n불꽃을 일으키는 「@#(208)블레이즈」를\n합성합시다!(##(ITEMRING))"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#205",
+   "jp": [
+    "a4b4aec48c80a65d"
+   ],
+   "ko": "음식(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#206",
+   "jp": [
+    "a4b4aec48c80a65d"
+   ],
+   "ko": "음식(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#207",
+   "jp": [
+    "a4b4aec48c80a65d"
+   ],
+   "ko": "음식(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#208",
+   "jp": [
+    "a4b4aec48c80a65d"
+   ],
+   "ko": "음식(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#209",
+   "jp": [
+    "a4b4aec48c80a65d"
+   ],
+   "ko": "음식(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#210",
+   "jp": [
+    "a4b4aec48c80a65d"
+   ],
+   "ko": "음식(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#211",
+   "jp": [
+    "a4b4aec48c80a65d"
+   ],
+   "ko": "음식(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#219",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#220",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#221",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#222",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#223",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#224",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#225",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#226",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#227",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#228",
+   "jp": [
+    "e847620cf2ab1b15"
+   ],
+   "ko": "재료(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#236",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#237",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#238",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#239",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#240",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#241",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#242",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#243",
+   "jp": [
+    "b5a7d4f0dd3b0cc2"
+   ],
+   "ko": "기타(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#363",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#364",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#365",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#366",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#367",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#368",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#369",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#370",
+   "jp": [
+    "bcd36545b9f3ca55"
+   ],
+   "ko": "장비(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#405",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#406",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#407",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#408",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#409",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#410",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#411",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#412",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#413",
+   "jp": [
+    "26f2baaa2df572b4"
+   ],
+   "ko": "마법약(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#633",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#634",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#635",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#636",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#637",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#638",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#639",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#640",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#641",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#642",
+   "jp": [
+    "354b92ec37fd6fd4"
+   ],
+   "ko": "귀중품(더미)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1096",
+   "jp": [
+    "88efe02b78647643"
+   ],
+   "ko": "POW 게이지의 회복 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1097",
+   "jp": [
+    "88efe02b78647643"
+   ],
+   "ko": "POW 게이지의 회복 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1098",
+   "jp": [
+    "88efe02b78647643"
+   ],
+   "ko": "POW 게이지의 회복 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1099",
+   "jp": [
+    "88efe02b78647643"
+   ],
+   "ko": "POW 게이지의 회복 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1100",
+   "jp": [
+    "88efe02b78647643"
+   ],
+   "ko": "POW 게이지의 회복 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1101",
+   "jp": [
+    "88efe02b78647643"
+   ],
+   "ko": "POW 게이지의 회복 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1102",
+   "jp": [
+    "85ec088aa1645520"
+   ],
+   "ko": "최대 PP가 @c(10)@Z%g@/Z@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1103",
+   "jp": [
+    "85ec088aa1645520"
+   ],
+   "ko": "최대 PP가 @c(10)@Z%g@/Z@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1104",
+   "jp": [
+    "85ec088aa1645520"
+   ],
+   "ko": "최대 PP가 @c(10)@Z%g@/Z@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1105",
+   "jp": [
+    "85ec088aa1645520"
+   ],
+   "ko": "최대 PP가 @c(10)@Z%g@/Z@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1106",
+   "jp": [
+    "85ec088aa1645520"
+   ],
+   "ko": "최대 PP가 @c(10)@Z%g@/Z@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1107",
+   "jp": [
+    "85ec088aa1645520"
+   ],
+   "ko": "최대 PP가 @c(10)@Z%g@/Z@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1108",
+   "jp": [
+    "b88b95c6b34fc8ca"
+   ],
+   "ko": "적의 아이템 드롭 확률이 @c(10)@Z%g@/Z@/c배가 된다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1109",
+   "jp": [
+    "b88b95c6b34fc8ca"
+   ],
+   "ko": "적의 아이템 드롭 확률이 @c(10)@Z%g@/Z@/c배가 된다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1110",
+   "jp": [
+    "b88b95c6b34fc8ca"
+   ],
+   "ko": "적의 아이템 드롭 확률이 @c(10)@Z%g@/Z@/c배가 된다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1111",
+   "jp": [
+    "b88b95c6b34fc8ca"
+   ],
+   "ko": "적의 아이템 드롭 확률이 @c(10)@Z%g@/Z@/c배가 된다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1112",
+   "jp": [
+    "b88b95c6b34fc8ca"
+   ],
+   "ko": "적의 아이템 드롭 확률이 @c(10)@Z%g@/Z@/c배가 된다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1113",
+   "jp": [
+    "b88b95c6b34fc8ca"
+   ],
+   "ko": "적의 아이템 드롭 확률이 @c(10)@Z%g@/Z@/c배가 된다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1114",
+   "jp": [
+    "b2e43e77a8169ac3"
+   ],
+   "ko": "지상에서의 이동 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1115",
+   "jp": [
+    "b2e43e77a8169ac3"
+   ],
+   "ko": "지상에서의 이동 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1116",
+   "jp": [
+    "b2e43e77a8169ac3"
+   ],
+   "ko": "지상에서의 이동 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1117",
+   "jp": [
+    "b2e43e77a8169ac3"
+   ],
+   "ko": "지상에서의 이동 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1118",
+   "jp": [
+    "b2e43e77a8169ac3"
+   ],
+   "ko": "지상에서의 이동 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1119",
+   "jp": [
+    "b2e43e77a8169ac3"
+   ],
+   "ko": "지상에서의 이동 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1120",
+   "jp": [
+    "d173d07c8c6fbb21"
+   ],
+   "ko": "화염 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1121",
+   "jp": [
+    "d173d07c8c6fbb21"
+   ],
+   "ko": "화염 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1122",
+   "jp": [
+    "d173d07c8c6fbb21"
+   ],
+   "ko": "화염 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1123",
+   "jp": [
+    "d173d07c8c6fbb21"
+   ],
+   "ko": "화염 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1124",
+   "jp": [
+    "d173d07c8c6fbb21"
+   ],
+   "ko": "화염 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1125",
+   "jp": [
+    "d173d07c8c6fbb21"
+   ],
+   "ko": "화염 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1126",
+   "jp": [
+    "edf0c375d902d420"
+   ],
+   "ko": "동결 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1127",
+   "jp": [
+    "edf0c375d902d420"
+   ],
+   "ko": "동결 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1128",
+   "jp": [
+    "edf0c375d902d420"
+   ],
+   "ko": "동결 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1129",
+   "jp": [
+    "edf0c375d902d420"
+   ],
+   "ko": "동결 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1130",
+   "jp": [
+    "edf0c375d902d420"
+   ],
+   "ko": "동결 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1131",
+   "jp": [
+    "edf0c375d902d420"
+   ],
+   "ko": "동결 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1132",
+   "jp": [
+    "b434a319d3bef013"
+   ],
+   "ko": "독 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1133",
+   "jp": [
+    "b434a319d3bef013"
+   ],
+   "ko": "독 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1134",
+   "jp": [
+    "b434a319d3bef013"
+   ],
+   "ko": "독 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1135",
+   "jp": [
+    "b434a319d3bef013"
+   ],
+   "ko": "독 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1136",
+   "jp": [
+    "b434a319d3bef013"
+   ],
+   "ko": "독 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1137",
+   "jp": [
+    "b434a319d3bef013"
+   ],
+   "ko": "독 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1138",
+   "jp": [
+    "659c6cb90cf3f1c7"
+   ],
+   "ko": "개구리 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1139",
+   "jp": [
+    "659c6cb90cf3f1c7"
+   ],
+   "ko": "개구리 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1140",
+   "jp": [
+    "659c6cb90cf3f1c7"
+   ],
+   "ko": "개구리 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1141",
+   "jp": [
+    "659c6cb90cf3f1c7"
+   ],
+   "ko": "개구리 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1142",
+   "jp": [
+    "659c6cb90cf3f1c7"
+   ],
+   "ko": "개구리 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1143",
+   "jp": [
+    "659c6cb90cf3f1c7"
+   ],
+   "ko": "개구리 상태의 해제 속도가 @c(10)@Z%g@/Z%@/c 증가한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1144",
+   "jp": [
+    "1f9fbfb225e3d3eb"
+   ],
+   "ko": "모든 상태 이상 내성이 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1145",
+   "jp": [
+    "1f9fbfb225e3d3eb"
+   ],
+   "ko": "모든 상태 이상 내성이 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1146",
+   "jp": [
+    "1f9fbfb225e3d3eb"
+   ],
+   "ko": "모든 상태 이상 내성이 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1147",
+   "jp": [
+    "1f9fbfb225e3d3eb"
+   ],
+   "ko": "모든 상태 이상 내성이 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1148",
+   "jp": [
+    "1f9fbfb225e3d3eb"
+   ],
+   "ko": "모든 상태 이상 내성이 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1149",
+   "jp": [
+    "1f9fbfb225e3d3eb"
+   ],
+   "ko": "모든 상태 이상 내성이 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1156",
+   "jp": [
+    "5e4adda6a638aa2a"
+   ],
+   "ko": "입힌 대미지의 @c(10)@Z%g@/Z％@/c만큼 HP를 회복한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1157",
+   "jp": [
+    "5e4adda6a638aa2a"
+   ],
+   "ko": "입힌 대미지의 @c(10)@Z%g@/Z％@/c만큼 HP를 회복한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1158",
+   "jp": [
+    "5e4adda6a638aa2a"
+   ],
+   "ko": "입힌 대미지의 @c(10)@Z%g@/Z％@/c만큼 HP를 회복한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1159",
+   "jp": [
+    "5e4adda6a638aa2a"
+   ],
+   "ko": "입힌 대미지의 @c(10)@Z%g@/Z％@/c만큼 HP를 회복한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1160",
+   "jp": [
+    "5e4adda6a638aa2a"
+   ],
+   "ko": "입힌 대미지의 @c(10)@Z%g@/Z％@/c만큼 HP를 회복한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1161",
+   "jp": [
+    "5e4adda6a638aa2a"
+   ],
+   "ko": "입힌 대미지의 @c(10)@Z%g@/Z％@/c만큼 HP를 회복한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1162",
+   "jp": [
+    "e9ff5217fc97e1d6"
+   ],
+   "ko": "최대 HP가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1163",
+   "jp": [
+    "e9ff5217fc97e1d6"
+   ],
+   "ko": "최대 HP가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1164",
+   "jp": [
+    "e9ff5217fc97e1d6"
+   ],
+   "ko": "최대 HP가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1165",
+   "jp": [
+    "e9ff5217fc97e1d6"
+   ],
+   "ko": "최대 HP가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1166",
+   "jp": [
+    "e9ff5217fc97e1d6"
+   ],
+   "ko": "최대 HP가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1167",
+   "jp": [
+    "e9ff5217fc97e1d6"
+   ],
+   "ko": "최대 HP가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1168",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1169",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1170",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1171",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1172",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1173",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1174",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1175",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1176",
+   "jp": [
+    "216e5a70a464576c"
+   ],
+   "ko": "받는 대미지를 @c(10)@Z%g@/Z％@/c의 확률로 0으로 만든다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1177",
+   "jp": [
+    "216e5a70a464576c"
+   ],
+   "ko": "받는 대미지를 @c(10)@Z%g@/Z％@/c의 확률로 0으로 만든다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1178",
+   "jp": [
+    "216e5a70a464576c"
+   ],
+   "ko": "받는 대미지를 @c(10)@Z%g@/Z％@/c의 확률로 0으로 만든다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1179",
+   "jp": [
+    "216e5a70a464576c"
+   ],
+   "ko": "받는 대미지를 @c(10)@Z%g@/Z％@/c의 확률로 0으로 만든다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1180",
+   "jp": [
+    "216e5a70a464576c"
+   ],
+   "ko": "받는 대미지를 @c(10)@Z%g@/Z％@/c의 확률로 0으로 만든다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1181",
+   "jp": [
+    "216e5a70a464576c"
+   ],
+   "ko": "받는 대미지를 @c(10)@Z%g@/Z％@/c의 확률로 0으로 만든다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1182",
+   "jp": [
+    "16643eab5c67fbc6"
+   ],
+   "ko": "음식의 HP 회복량과 먹는 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1183",
+   "jp": [
+    "16643eab5c67fbc6"
+   ],
+   "ko": "음식의 HP 회복량과 먹는 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1184",
+   "jp": [
+    "16643eab5c67fbc6"
+   ],
+   "ko": "음식의 HP 회복량과 먹는 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1185",
+   "jp": [
+    "16643eab5c67fbc6"
+   ],
+   "ko": "음식의 HP 회복량과 먹는 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1186",
+   "jp": [
+    "16643eab5c67fbc6"
+   ],
+   "ko": "음식의 HP 회복량과 먹는 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1187",
+   "jp": [
+    "16643eab5c67fbc6"
+   ],
+   "ko": "음식의 HP 회복량과 먹는 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1188",
+   "jp": [
+    "0a8e7aeed78f9c8a"
+   ],
+   "ko": "HP 감소에 따라 주는 대미지가 최대 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1189",
+   "jp": [
+    "0a8e7aeed78f9c8a"
+   ],
+   "ko": "HP 감소에 따라 주는 대미지가 최대 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1190",
+   "jp": [
+    "0a8e7aeed78f9c8a"
+   ],
+   "ko": "HP 감소에 따라 주는 대미지가 최대 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1191",
+   "jp": [
+    "0a8e7aeed78f9c8a"
+   ],
+   "ko": "HP 감소에 따라 주는 대미지가 최대 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1192",
+   "jp": [
+    "0a8e7aeed78f9c8a"
+   ],
+   "ko": "HP 감소에 따라 주는 대미지가 최대 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1193",
+   "jp": [
+    "0a8e7aeed78f9c8a"
+   ],
+   "ko": "HP 감소에 따라 주는 대미지가 최대 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1194",
+   "jp": [
+    "7c9ee2013a4e8983"
+   ],
+   "ko": "대신 소모되어 한 번만 HP를 @c(10)@Z%g@/Z@/c 회복하고 부활한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1195",
+   "jp": [
+    "7c9ee2013a4e8983"
+   ],
+   "ko": "대신 소모되어 한 번만 HP를 @c(10)@Z%g@/Z@/c 회복하고 부활한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1196",
+   "jp": [
+    "7c9ee2013a4e8983"
+   ],
+   "ko": "대신 소모되어 한 번만 HP를 @c(10)@Z%g@/Z@/c 회복하고 부활한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1197",
+   "jp": [
+    "7c9ee2013a4e8983"
+   ],
+   "ko": "대신 소모되어 한 번만 HP를 @c(10)@Z%g@/Z@/c 회복하고 부활한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1198",
+   "jp": [
+    "7c9ee2013a4e8983"
+   ],
+   "ko": "대신 소모되어 한 번만 HP를 @c(10)@Z%g@/Z@/c 회복하고 부활한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1199",
+   "jp": [
+    "7c9ee2013a4e8983"
+   ],
+   "ko": "대신 소모되어 한 번만 HP를 @c(10)@Z%g@/Z@/c 회복하고 부활한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1221",
+   "jp": [
+    "123ad641b5e611c4"
+   ],
+   "ko": "일정 시간 독 상태를 막고 HP도 소량 회복한다.\n(지속 시간: @Z%g@/Z초　회복량: @Z%g@/Z) ※독 상태일 땐 회복량 2배"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1222",
+   "jp": [
+    "4e9e4f11b47a6aa6"
+   ],
+   "ko": "긴 시간 동안 지속되는 불꽃을 전방에 발생시킨다.\n(위력: @Z%g@/Z　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1223",
+   "jp": [
+    "765bb38c257f6ed1"
+   ],
+   "ko": "전방을 향해 나아가는 얼음 회오리를 발생시킨다.\n(위력: @Z%g@/Z　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1224",
+   "jp": [
+    "d4564ad10d1d7c8e"
+   ],
+   "ko": "전방의 적에게서 HP를 흡수하고 일정 수의 포존을 발생시킨다.\n(흡수량: @Z%g@/Z　발생 수: @Z%g@/Z)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1225",
+   "jp": [
+    "de2c0e24c034fdc8"
+   ],
+   "ko": "HP를 일정량 회복하고 일정 시간 무적이 된다.\n(회복량: @Z%g@/Z　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1226",
+   "jp": [
+    "a709dee4b9c9789b"
+   ],
+   "ko": "불의 정령을 몸에 둘러 일정 시간 다가오는 적을 공격한다.\n(위력: @Z%g@/Z　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1227",
+   "jp": [
+    "c2070603fc3ca962"
+   ],
+   "ko": "일정 시간, 적을 공격할 때마다 확률적으로 주화를 떨어뜨린다.\n(출현율: @Z%g@/Z％　지속 시간: @Z%g@/Z초　출현 주화: @Z%g@/Z종)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1228",
+   "jp": [
+    "43bae3a7abbf37f2"
+   ],
+   "ko": "HP를 일정량 회복한다.\n(회복량: @Z%g@/Z)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1229",
+   "jp": [
+    "60ce702ea7b6de73"
+   ],
+   "ko": "얼음의 정령을 몸에 둘러 대미지를 일정 횟수 무효화하고 반격한다.\n(위력: @Z%g@/Z　발생 횟수: @Z%g@/Z회)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1230",
+   "jp": [
+    "03667965af0f4e4a"
+   ],
+   "ko": "지면에 떨어진 아이템을 전부 다른 물건으로 변환한다.\n(변환 순위: @Z%g@/Z) ※순위에 따라 변환 결과가 향상"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1231",
+   "jp": [
+    "c278943c7af805c0"
+   ],
+   "ko": "넓은 범위에 독구름을 뿌려 대미지와 맹독 상태를 입힌다.\n(위력: @Z%g@/Z　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1232",
+   "jp": [
+    "5d3fbcb5fbc85b9e"
+   ],
+   "ko": "일정 시간, LUC과 아이템 드롭 확률이 상승한다.\n(LUC: +@Z%g@/Z　드롭률: @Z%g@/Z배　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1233",
+   "jp": [
+    "c8344b02f14b18e5"
+   ],
+   "ko": "피아 상관 없이 개구리로 만드는 안개를 전방에 발생시킨다.\n(효력: @Z%g@/Z％) ※자신이 개구리 상태일 때 맞으면 원래대로 돌아온다"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1234",
+   "jp": [
+    "866305d658a87f19"
+   ],
+   "ko": "지면에 떨어진 무기물 이외의 아이템을 모두 포존으로 변환한다.\n(변환 순위: @Z%g@/Z) ※순위에 따라 포존 수가 증가"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1235",
+   "jp": [
+    "093d64030dcf1914"
+   ],
+   "ko": "일정 시간, 주는 대미지가 상승한다.\n(상승률: @Z%g@/Z％　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1236",
+   "jp": [
+    "0ae5c87b1e1b6a72"
+   ],
+   "ko": "일정 시간, 받는 대미지가 감소하고 넉백을 당하지 않는다.\n(경감률: @Z%g@/Z％　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1237",
+   "jp": [
+    "bc5e6a0d604196e3"
+   ],
+   "ko": "일정 시간 POW 게이지의 회복 속도가 상승하고 POW 소비량도 줄어든다.\n(회복 속도: +@Z%g@/Z％　경감률: @Z%g@/Z％　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1238",
+   "jp": [
+    "518986e6403c6134"
+   ],
+   "ko": "PP를 일정량 회복한다.\n(회복량: @Z%g@/Z)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1239",
+   "jp": [
+    "f428faae24ad5e7a"
+   ],
+   "ko": "강력한 빛으로 적을 현기증 상태로 만들고 일정 시간 광원으로 어둠을 비춘다.\n(지속 시간: @Z%g@/Z초　위력: @Z%g@/Z) ※망령에게는 위력 2배"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1240",
+   "jp": [
+    "bdc02cfc468b38b6"
+   ],
+   "ko": "지면을 기는 독 안개를 좌우로 쏘아 대미지와 독을 입힌다.\n(위력: @Z%g@/Z　범위: @Z%g@/Z％)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1241",
+   "jp": [
+    "2026311d02f76efe"
+   ],
+   "ko": "일정 시간, 이쪽의 통상 공격이 맞지 않지만 무적이 된다.\n(지속 시간: @Z%g@/Z초) ※가드 또는 스킬 발동 시 강제 해제"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1242",
+   "jp": [
+    "092b981d74d45377"
+   ],
+   "ko": "전방을 향해 강력한 폭염을 연속으로 발생시킨다.\n(위력: @Z%g@/Z　거리: @Z%g@/Z％)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1243",
+   "jp": [
+    "311aee095bc7579d"
+   ],
+   "ko": "거대한 소용돌이로 적을 끌어당기고 연속 대미지와 동결 상태를 입힌다.\n(위력: @Z%g@/Z　지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1244",
+   "jp": [
+    "8aef1dc44eb6f89d"
+   ],
+   "ko": "포존을 일정 수 발생시킨다.\n(발생 수: @Z%g@/Z개)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1245",
+   "jp": [
+    "756020bd0706dc6b"
+   ],
+   "ko": "일정 시간 음식의 exp가 상승하고 HP도 소량 회복한다.\n(상승률: @Z%g@/Z％　지속 시간: @Z%g@/Z초　회복량: @Z%g@/Z)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1246",
+   "jp": [
+    "f8fa4c4751198e40"
+   ],
+   "ko": "일정 시간, 스킬의 소비 PP가 0이 된다.\n(지속 시간: @Z%g@/Z초)"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1247",
+   "jp": [
+    "ab93d5c11579dd95"
+   ],
+   "ko": "@Z%g@/Z초간 동결 상태 이상을 막고 동결 공격의 대미지를 반감한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1248",
+   "jp": [
+    "31ea1096bda52217"
+   ],
+   "ko": "@Z%g@/Z초간 화염 상태 이상을 막고 화염 공격의 대미지를 반감한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1251",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1252",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1253",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1254",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1255",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1256",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1257",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1258",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#1259",
+   "jp": [
+    "ed0bb5c81e761e04"
+   ],
+   "ko": "마법약 더미 슬롯"
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2589",
+   "jp": [
+    "88efe02b78647643"
+   ],
+   "ko": "POW 게이지의 회복 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2590",
+   "jp": [
+    "94980bb9648da697"
+   ],
+   "ko": "사이퍼 게이지의 축적량이 @Z%g@/Z％ 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2591",
+   "jp": [
+    "b88b95c6b34fc8ca"
+   ],
+   "ko": "적의 아이템 드롭 확률이 @c(10)@Z%g@/Z@/c배가 된다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2592",
+   "jp": [
+    "b2e43e77a8169ac3"
+   ],
+   "ko": "지상에서의 보행 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2593",
+   "jp": [
+    "d173d07c8c6fbb21"
+   ],
+   "ko": "화염 상태의 해제 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2594",
+   "jp": [
+    "edf0c375d902d420"
+   ],
+   "ko": "동결 상태의 해제 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2595",
+   "jp": [
+    "b434a319d3bef013"
+   ],
+   "ko": "독 상태의 해제 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2596",
+   "jp": [
+    "659c6cb90cf3f1c7"
+   ],
+   "ko": "개구리 상태의 해제 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2597",
+   "jp": [
+    "1f9fbfb225e3d3eb"
+   ],
+   "ko": "모든 상태 이상 내성이 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2599",
+   "jp": [
+    "5e4adda6a638aa2a"
+   ],
+   "ko": "입힌 대미지의 @c(10)@Z%g@/Z％@/c만큼 HP를 회복한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2600",
+   "jp": [
+    "e9ff5217fc97e1d6"
+   ],
+   "ko": "최대 HP가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2601",
+   "jp": [
+    "be9d6b811f7b1f08"
+   ],
+   "ko": "주는 대미지와 받는 대미지가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2602",
+   "jp": [
+    "216e5a70a464576c"
+   ],
+   "ko": "받는 대미지를 @c(10)@Z%g@/Z％@/c의 확률로 0으로 만든다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2603",
+   "jp": [
+    "0a1ef86a01caf412"
+   ],
+   "ko": "음식을 먹는 속도가 @Z%g@/Z％ 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2604",
+   "jp": [
+    "2e0ca7a4b3370a2a"
+   ],
+   "ko": "HP 감소에 따라 STR이 최대 @Z%g@/Z％ 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2605",
+   "jp": [
+    "7c9ee2013a4e8983"
+   ],
+   "ko": "대신 소모되어 한 번만 HP를 @c(10)@Z%g@/Z@/c 회복하고 부활한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2607",
+   "jp": [
+    "85ec088aa1645520"
+   ],
+   "ko": "최대 PP가 @c(10)@Z%g@/Z@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2608",
+   "jp": [
+    "16643eab5c67fbc6"
+   ],
+   "ko": "음식의 HP 회복량과 먹는 속도가 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2609",
+   "jp": [
+    "0a8e7aeed78f9c8a"
+   ],
+   "ko": "HP 감소에 따라 주는 대미지가 최대 @c(10)@Z%g@/Z％@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2610",
+   "jp": [
+    "276e9eb22d4663a5"
+   ],
+   "ko": "STR이 @c(10)@Z%g@/Z@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2611",
+   "jp": [
+    "6458aa60ce317b0d"
+   ],
+   "ko": "CON이 @c(10)@Z%g@/Z@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2612",
+   "jp": [
+    "849f157948c3b471"
+   ],
+   "ko": "LUC이 @c(10)@Z%g@/Z@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2613",
+   "jp": [
+    "48a92bf76fe8fb04"
+   ],
+   "ko": "DEX가 @c(10)@Z%g@/Z@/c 상승한다."
+  },
+  {
+   "at": "msgsheet/ItemList.fms#2617",
+   "jp": [
+    "b41e71a9e15548a5"
+   ],
+   "ko": "모든 상태 이상을 @Z%g@/Z％의 확률로 막는다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#41",
+   "jp": [
+    "3dc3a7db094ce33f"
+   ],
+   "ko": "더미"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#147",
+   "jp": [
+    "6775268b03acf0a4"
+   ],
+   "ko": "@#(4) %s 제@Z%d@/Z장 @#(5)"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#149",
+   "jp": [
+    "002330b49ddc5123"
+   ],
+   "ko": "%s 제@Z%d@/Z장으로 변경하였습니다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#162",
+   "jp": [
+    "d151958aab2e2a70"
+   ],
+   "ko": "캐릭터 보이스의 언어를 선택하여 주십시오.\n(언어 설정은 시작 메뉴의 「OPTION」에서도 변경할 수 있습니다.)"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#163",
+   "jp": [
+    "57b8fc274f106bc6"
+   ],
+   "ko": "영어"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#164",
+   "jp": [
+    "77710aedc74ecfa3"
+   ],
+   "ko": "일본어"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#165",
+   "jp": [
+    "478d6a59301a5f4d"
+   ],
+   "ko": "캐릭터 보이스를 영어로 설정합니다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#166",
+   "jp": [
+    "67f2d6b80ed56e18"
+   ],
+   "ko": "캐릭터 보이스를 일본어로 설정합니다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#167",
+   "jp": [
+    "fd64e54570991d91"
+   ],
+   "ko": "캐릭터 보이스를 영어로 설정했습니다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#168",
+   "jp": [
+    "5200e97c88957da9"
+   ],
+   "ko": "캐릭터 보이스를 일본어로 설정했습니다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#383",
+   "jp": [
+    "dd26f36960078e23"
+   ],
+   "ko": "·아이템 소지 수\n\n가방에는 최대 32개까지 아이템이 들어가며\n모험 중에 새로운 가방을 입수하면 그 최대 수가 증가합니다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#385",
+   "jp": [
+    "ea3fce0c8332d382"
+   ],
+   "ko": "·장비\n\n장비를 입수했습니다.\n@#(22)시작 메뉴에서 「EQUIPMENT」를 선택하거나\n##(ITEMRING)가방에서 선택하면 최대 3개까지 장비할 수 있습니다."
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#525",
+   "jp": [
+    "958bf9ed0bc914ec"
+   ],
+   "ko": "최대 PP@c(10)+@Z%d@/Z@/c"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#526",
+   "jp": [
+    "4d9deb808036224d"
+   ],
+   "ko": "ATK@c(10)+@Z%d@/Z@/c　최대 PP@c(10)+@Z%d@/Z@/c"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#716",
+   "jp": [
+    "e8e7f6e7d1b0196d"
+   ],
+   "ko": "재료·기타"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#858",
+   "jp": [
+    "349479cf80fdc815"
+   ],
+   "ko": "@Z제%d장 %d막@/Z"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#859",
+   "jp": [
+    "ca31b527250865a2"
+   ],
+   "ko": "@Z서장 %d막@/Z"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#860",
+   "jp": [
+    "96ca5162f3ba5418"
+   ],
+   "ko": "@Z종장 %d막@/Z"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#861",
+   "jp": [
+    "e7ccee55846d5f8a"
+   ],
+   "ko": "@Z제%d장@c(6)(제%d장)@/c@/Z"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#862",
+   "jp": [
+    "f9ce25f6f852a338"
+   ],
+   "ko": "@Z종장@c(6)(제%d장)@/c@/Z"
+  },
+  {
+   "at": "msgsheet/SystemMsg.fms#1082",
+   "jp": [
+    "2f965f3f2843e2a1"
+   ],
+   "ko": "저장 데이터를 업로드 중입니다.\n잠시 기다려 주십시오. %3d％"
+  },
+  {
+   "at": "story/d5_2#13",
+   "jp": [
+    "413aff369068644f"
+   ],
+   "ko": "…"
+  },
+  {
+   "at": "story/e2_4#2",
+   "jp": [
+    "413aff369068644f"
+   ],
+   "ko": "…"
+  },
+  {
+   "at": "story/g1_0#0",
+   "jp": [
+    "c7305f097e0bf09e"
+   ],
+   "ko": "야, 일어나"
+  },
+  {
+   "at": "story/g1_0#1",
+   "jp": [
+    "faf8289061e75cba"
+   ],
+   "ko": "나는 곰이란 말이지"
+  },
+  {
+   "at": "story/g1_0#2",
+   "jp": [
+    "1cdd257237d2cc7c"
+   ],
+   "ko": "보면 알아"
+  },
+  {
+   "at": "story/g1_0#3",
+   "jp": [
+    "704e84705bf6c678"
+   ],
+   "ko": "깜짝이야!@w(6)빅 뉴스야"
+  },
+  {
+   "at": "story/g1_0#4",
+   "jp": [
+    "4109e7ebbbd328f7"
+   ],
+   "ko": "낮잠 끝나고 들으면 안 되냐?"
+  },
+  {
+   "at": "story/g1_0#5",
+   "jp": [
+    "7cdac3dc43f4c4f5"
+   ],
+   "ko": "잠깐이면 되니까\r\n들어 줘"
+  },
+  {
+   "at": "story/g1_0#6",
+   "jp": [
+    "b79dc44531171bcc"
+   ],
+   "ko": "뭔데…"
+  },
+  {
+   "at": "story/g1_0#7",
+   "jp": [
+    "8e60888a2a2002d8"
+   ],
+   "ko": "…좋아해…"
+  },
+  {
+   "at": "story/g1_0#8",
+   "jp": [
+    "13f7aa9f38603c03"
+   ],
+   "ko": "@M(1)꿀꺽…@w(12)@M(3)나 수컷인데…"
+  },
+  {
+   "at": "story/g1_0#9",
+   "jp": [
+    "94f7055b937b604b"
+   ],
+   "ko": "그럴 리가 있냐!"
+  },
+  {
+   "at": "story/g1_0#10",
+   "jp": [
+    "a8256104b2f6922e"
+   ],
+   "ko": "뭐야… 소름 돋았잖아"
+  },
+  {
+   "at": "story/g1_0#11",
+   "jp": [
+    "3019fb8af63a1e69"
+   ],
+   "ko": "좋아하는 애가 생겼어"
+  },
+  {
+   "at": "story/g1_0#12",
+   "jp": [
+    "ad3aecb0deab49e6"
+   ],
+   "ko": "@F진짜로!?"
+  },
+  {
+   "at": "story/g1_0#13",
+   "jp": [
+    "abf33e6bcf06d614"
+   ],
+   "ko": "미안, 농담 같은 건 잘 못해\r\n곰이라서"
+  },
+  {
+   "at": "story/g1_0#14",
+   "jp": [
+    "143656ac34a0dc23"
+   ],
+   "ko": "알거든"
+  },
+  {
+   "at": "story/g1_0#15",
+   "jp": [
+    "1e0eee451725d78f"
+   ],
+   "ko": "상대가 누군데? 버그베어냐?"
+  },
+  {
+   "at": "story/g1_0#16",
+   "jp": [
+    "9ca687f8822d9a03"
+   ],
+   "ko": "그건 곰이 아니잖아"
+  },
+  {
+   "at": "story/g1_0#17",
+   "jp": [
+    "70c75681d450c508"
+   ],
+   "ko": "뭐, 들어 봐"
+  },
+  {
+   "at": "story/g1_0#18",
+   "jp": [
+    "8c2aad83210aa4bf"
+   ],
+   "ko": "빨간 후드를 쓴 그 아가씨한테"
+  },
+  {
+   "at": "story/g1_0#19",
+   "jp": [
+    "8cff50d96ce9b96c"
+   ],
+   "ko": "아버지가 노도처럼 당하는 걸\r\n본 뒤로부터"
+  },
+  {
+   "at": "story/g1_0#20",
+   "jp": [
+    "4d1519b4e2e326f2"
+   ],
+   "ko": "이 가슴의 두근거림이 멈추질 않아"
+  },
+  {
+   "at": "story/g1_0#21",
+   "jp": [
+    "a6d6209a3645c377"
+   ],
+   "ko": "그거 공포로 심박수가\r\n올라간 거야, 분명히"
+  },
+  {
+   "at": "story/g1_0#22",
+   "jp": [
+    "a254c85197ab6b7d"
+   ],
+   "ko": "물론 아버지도 곰이지만"
+  },
+  {
+   "at": "story/g1_0#23",
+   "jp": [
+    "7f827fd1242fa0ce"
+   ],
+   "ko": "알고 있다고"
+  },
+  {
+   "at": "story/g1_0#24",
+   "jp": [
+    "bc6d2eb4841b8db5"
+   ],
+   "ko": "숲 속의 곰으로서는\r\n그 아가씨를 쫓아갈 수밖에 없지"
+  },
+  {
+   "at": "story/g1_0#25",
+   "jp": [
+    "5a75dba37d4d5737"
+   ],
+   "ko": "아, 아아… 그 노래 말이구나…"
+  },
+  {
+   "at": "story/g1_0#26",
+   "jp": [
+    "eb247f20451e47bd"
+   ],
+   "ko": "그 전에 스토킹은 범죄잖아"
+  },
+  {
+   "at": "story/g1_0#27",
+   "jp": [
+    "767ded3b4ebcd9a2"
+   ],
+   "ko": "음, 이 괴로움은 곰이 아니면\r\n좀 이해 못 할 테니까"
+  },
+  {
+   "at": "story/g1_0#28",
+   "jp": [
+    "0054e08b8878491c"
+   ],
+   "ko": "어딜 봐도 곰이잖아"
+  },
+  {
+   "at": "story/g1_0#29",
+   "jp": [
+    "c42f5cf5e6b9251e"
+   ],
+   "ko": "당분간 유급 휴가 낸다고\r\n상사한테 보고 좀 해 줘"
+  },
+  {
+   "at": "story/g1_0#30",
+   "jp": [
+    "a5f0349b4def86a8"
+   ],
+   "ko": "우리 월급쟁이였구나…"
+  },
+  {
+   "at": "story/g1_1#0",
+   "jp": [
+    "d829b0f6b18b4539"
+   ],
+   "ko": "냄새가 나"
+  },
+  {
+   "at": "story/g1_1#1",
+   "jp": [
+    "161ee6589f188f6d"
+   ],
+   "ko": "냄새가 난다, 타깃이 가까워…"
+  },
+  {
+   "at": "story/g1_1#2",
+   "jp": [
+    "5a91ad6f97869943"
+   ],
+   "ko": "거기냐! 받아라 내 사랑"
+  },
+  {
+   "at": "story/g1_1#3",
+   "jp": [
+    "6030ebfa1b1e1d0c"
+   ],
+   "ko": "@s(3)@F좋아해~~!"
+  },
+  {
+   "at": "story/g1_1#4",
+   "jp": [
+    "9e4a41ea50805dc5"
+   ],
+   "ko": "흥, 발정기의 야생 동물을\r\n얕보지 마라"
+  },
+  {
+   "at": "story/g1_1#5",
+   "jp": [
+    "f835128892e60bc7"
+   ],
+   "ko": "어라… 누구지 이건…"
+  },
+  {
+   "at": "story/g1_1#6",
+   "jp": [
+    "8a453423f8475a95"
+   ],
+   "ko": "@M(3)…"
+  },
+  {
+   "at": "story/g1_1#7",
+   "jp": [
+    "62a53ac314c0e3b6"
+   ],
+   "ko": "오폭인가… 뭐, 뭐어 흔한 일이지…"
+  },
+  {
+   "at": "story/g1_1#8",
+   "jp": [
+    "756ba075e50f5363"
+   ],
+   "ko": "…음, 이건 뭐야"
+  },
+  {
+   "at": "story/g1_1#9",
+   "jp": [
+    "5c00aaf7f84f6cda"
+   ],
+   "ko": "주섬주섬 주워 둘까\r\nRPG 전투의 기본이니까"
+  },
+  {
+   "at": "story/g1_1#10",
+   "jp": [
+    "e5938e8997441bb0"
+   ],
+   "ko": "@F@s(3)오호~~!"
+  },
+  {
+   "at": "story/g1_1#11",
+   "jp": [
+    "980ffd213e738692"
+   ],
+   "ko": "인간을 연어처럼 매달아\r\n두는 거였다니 몰랐네…"
+  },
+  {
+   "at": "story/g1_1#12",
+   "jp": [
+    "11f8d2027238ba91"
+   ],
+   "ko": "좋아, 아무도 안 보는 지금 포즈다"
+  },
+  {
+   "at": "story/g1_1#13",
+   "jp": [
+    "9b42f383d3e9f846"
+   ],
+   "ko": "아가씨! 겟츠다!!"
+  },
+  {
+   "at": "story/g1_1#14",
+   "jp": [
+    "683247fa69f99516"
+   ],
+   "ko": "…사랑의 어필도 끝났으니\r\n가지고 돌아가 볼까"
+  },
+  {
+   "at": "story/g1_1#15",
+   "jp": [
+    "3ea469bfb6d4b83c"
+   ],
+   "ko": "얼른 식 올려서 엄마 안심시켜야지"
+  },
+  {
+   "at": "story/g1_1#16",
+   "jp": [
+    "e9fe97d87e675fb5"
+   ],
+   "ko": "@s(3)@F헉!"
+  },
+  {
+   "at": "story/g1_1#17",
+   "jp": [
+    "cf7b96398868daf7"
+   ],
+   "ko": "…누가 온다"
+  },
+  {
+   "at": "story/g1_1#18",
+   "jp": [
+    "f776b50a2c10bffb"
+   ],
+   "ko": "이, 이런, 내가 아니라고"
+  },
+  {
+   "at": "story/g1_1#19",
+   "jp": [
+    "112323d9ac0aab21"
+   ],
+   "ko": "묶는다든가 그런 건\r\n좀 취향이 아니야"
+  },
+  {
+   "at": "story/g1_1#20",
+   "jp": [
+    "8dde90caf88acbec"
+   ],
+   "ko": "아… 이런 걸 들켜서\r\n동네에 소문이라도 나면…"
+  },
+  {
+   "at": "story/g1_1#21",
+   "jp": [
+    "e3b12bb2129d28f8"
+   ],
+   "ko": "내가 아니야~"
+  },
+  {
+   "at": "story/g1_2#0",
+   "jp": [
+    "1dca51d839e7e0c8"
+   ],
+   "ko": "으으… 으으으…"
+  },
+  {
+   "at": "story/g1_2#1",
+   "jp": [
+    "82a70b04d12d8d8d"
+   ],
+   "ko": "뭐야, 저거냐? 네 러블리"
+  },
+  {
+   "at": "story/g1_2#2",
+   "jp": [
+    "8a453423f8475a95"
+   ],
+   "ko": "@M(3)…"
+  },
+  {
+   "at": "story/g1_2#3",
+   "jp": [
+    "d6cea172faf1d80e"
+   ],
+   "ko": "…분위기 좋네"
+  },
+  {
+   "at": "story/g1_2#4",
+   "jp": [
+    "a1b020373f93882d"
+   ],
+   "ko": "우오오오오… 엉"
+  },
+  {
+   "at": "story/g1_2#5",
+   "jp": [
+    "0030fe7f5273ed39"
+   ],
+   "ko": "난 세상에서 사랑받는 곰돌이라는\r\n자부심을 갖고 있었는데"
+  },
+  {
+   "at": "story/g1_2#6",
+   "jp": [
+    "8db66be5094cb718"
+   ],
+   "ko": "토끼 따위한테 완패라니…"
+  },
+  {
+   "at": "story/g1_2#7",
+   "jp": [
+    "8056ca036d874983"
+   ],
+   "ko": "…요즘 직장 여성들은 다 그런가?"
+  },
+  {
+   "at": "story/g1_2#8",
+   "jp": [
+    "9f26a04b1bd2083c"
+   ],
+   "ko": "내가 알게 뭐야"
+  },
+  {
+   "at": "story/g1_2#9",
+   "jp": [
+    "f3be1c0ced51fe72"
+   ],
+   "ko": "젠장"
+  },
+  {
+   "at": "story/g1_2#10",
+   "jp": [
+    "073e58ffe32830a9"
+   ],
+   "ko": "솔로 앞에서 꽁냥거리기나 하고"
+  },
+  {
+   "at": "story/g1_2#11",
+   "jp": [
+    "17c5a8510b882edc"
+   ],
+   "ko": "너, 달걀이나 토마토 안 갖고 있냐"
+  },
+  {
+   "at": "story/g1_2#12",
+   "jp": [
+    "0e3b8f6f3ce08c6c"
+   ],
+   "ko": "이거면 되겠다"
+  },
+  {
+   "at": "story/g1_2#13",
+   "jp": [
+    "bae63c4cb3b565ab"
+   ],
+   "ko": "어…"
+  },
+  {
+   "at": "story/g1_2#14",
+   "jp": [
+    "5e98c519099475e2"
+   ],
+   "ko": "@s(3)챠아~!"
+  },
+  {
+   "at": "story/g1_2#15",
+   "jp": [
+    "b5189fa977dbfd85"
+   ],
+   "ko": "히야~!"
+  },
+  {
+   "at": "story/g1_2#16",
+   "jp": [
+    "caba195b90dab5c4"
+   ],
+   "ko": "아이고, 위험했다 위험했어…"
+  },
+  {
+   "at": "story/g1_2#17",
+   "jp": [
+    "368131ab6eb6e781"
+   ],
+   "ko": "하마터면 둘이 나란히\r\n빛 알갱이 같은 거 낼 뻔했네"
+  },
+  {
+   "at": "story/g1_2#18",
+   "jp": [
+    "059978f8c792aac6"
+   ],
+   "ko": "스테이지에 곰 두 마리뿐이면\r\n열매까지 안 자란다고"
+  },
+  {
+   "at": "story/g1_2#19",
+   "jp": [
+    "1ce0a84df96886df"
+   ],
+   "ko": "들어 봐, 새로운 사실"
+  },
+  {
+   "at": "story/g1_2#20",
+   "jp": [
+    "7f0894fcca088ca0"
+   ],
+   "ko": "내가 진짜로 사랑하는 건\r\n놀랍게도 다른 여자인가 봐"
+  },
+  {
+   "at": "story/g1_2#21",
+   "jp": [
+    "118feb46c73c7cda"
+   ],
+   "ko": "…뭐?"
+  },
+  {
+   "at": "story/g1_2#22",
+   "jp": [
+    "4f7694c1a28ce12a"
+   ],
+   "ko": "석궁을 든 요정 여자애한테"
+  },
+  {
+   "at": "story/g1_2#23",
+   "jp": [
+    "d8b58ff7dde9ee26"
+   ],
+   "ko": "형님이 춤춰라 춤춰라 하며 맞는 걸 본 뒤로"
+  },
+  {
+   "at": "story/g1_2#24",
+   "jp": [
+    "82ec168bae7ac625"
+   ],
+   "ko": "이 가슴의 두근거림이 멈추질 않는 거야"
+  },
+  {
+   "at": "story/g1_2#25",
+   "jp": [
+    "8a453423f8475a95"
+   ],
+   "ko": "@M(3)…"
+  },
+  {
+   "at": "story/g1_2#26",
+   "jp": [
+    "642f01bea394c6eb"
+   ],
+   "ko": "물론 형님도 곰이지만…"
+  },
+  {
+   "at": "story/g1_2#27",
+   "jp": [
+    "d2b510b3cde3a435"
+   ],
+   "ko": "알고 있다니까…"
+  },
+  {
+   "at": "story/g1_2#28",
+   "jp": [
+    "81143259cd76ee6d"
+   ],
+   "ko": "곰돌이에 요정 아가씨라니 좋잖아\r\n메르헨틱하고…"
+  },
+  {
+   "at": "story/g1_2#29",
+   "jp": [
+    "baa37d07ca8f0fc0"
+   ],
+   "ko": "메르헨틱이라니… 너 몇 살이었지"
+  },
+  {
+   "at": "story/g1_2#30",
+   "jp": [
+    "1310f11130291c7d"
+   ],
+   "ko": "어… 34살인데…"
+  },
+  {
+   "at": "story/g1_2#31",
+   "jp": [
+    "8a453423f8475a95"
+   ],
+   "ko": "@M(3)…"
+  },
+  {
+   "at": "story/g1_2#32",
+   "jp": [
+    "8a453423f8475a95"
+   ],
+   "ko": "@M(3)…"
+  },
+  {
+   "at": "story/sysmsg#1",
+   "jp": [
+    "98a71b1bad80b537"
+   ],
+   "ko": "설치하시겠습니까?"
+  },
+  {
+   "at": "story/sysmsg#6",
+   "jp": [
+    "3ed4001cf1527d78"
+   ],
+   "ko": "파이프를 발판 삼아 올라갈 수 있습니다"
+  },
+  {
+   "at": "story/sysmsg#8",
+   "jp": [
+    "6f9163bf186c5eb9"
+   ],
+   "ko": "@#(2) 버튼으로 대화"
+  },
+  {
+   "at": "story/sysmsg#1141",
+   "jp": [
+    "56b70c7333375c03"
+   ],
+   "ko": "이 스테이지에 들어오기 전 상태로 돌아갑니다"
+  },
+  {
+   "at": "story/sysmsg#1142",
+   "jp": [
+    "7d79f12388a0e0ff"
+   ],
+   "ko": "홈 포인트로 돌아갑니다　※현재 레벨·아이템 유지"
+  },
+  {
+   "at": "story/sysmsg#1143",
+   "jp": [
+    "06229b9df9529803"
+   ],
+   "ko": "텍스트 아카이브를 봅니다"
+  },
+  {
+   "at": "story/sysmsg#1144",
+   "jp": [
+    "ec21b91302fc2dd7"
+   ],
+   "ko": "지금까지의 스토리를 되돌아봅니다"
+  },
+  {
+   "at": "story/sysmsg#1145",
+   "jp": [
+    "ea30a3fc161a8395"
+   ],
+   "ko": "현재 상태를 메모리 카드(PS2)에 저장합니다"
+  },
+  {
+   "at": "story/sysmsg#1146",
+   "jp": [
+    "6c842e53c2875bab"
+   ],
+   "ko": "옵션을 설정합니다"
+  },
+  {
+   "at": "story/sysmsg#1883",
+   "jp": [
+    "e6157da23af391cc"
+   ],
+   "ko": "가드하고 있는 적은 @#(43)+@#(2)으로 가드를 튕겨낼 수 있습니다. (미사용 메시지)"
+  },
+  {
+   "at": "story/sysmsg#1884",
+   "jp": [
+    "2885090ada16727b"
+   ],
+   "ko": "영체인 적에게는 공격이 맞지 않습니다. @#(143)포존을 흡수하면 실체화되어 공격할 수 있습니다. (미사용 메시지)"
+  },
+  {
+   "at": "story/sysmsg#1888",
+   "jp": [
+    "00755f9b52998512"
+   ],
+   "ko": "라운드 맵 클리어 시 받을 수 있는 아이템과 스테이지의 난이도를 ★의 수로 표시합니다(미사용 메시지)"
+  },
+  {
+   "at": "story/sysmsg#1899",
+   "jp": [
+    "8d622965de0503d2"
+   ],
+   "ko": "@#(2)으로 아이템 정렬, 다른 가방에 넣으면 내용물을 지면에 버립니다."
+  },
+  {
+   "at": "story/sysmsg#1900",
+   "jp": [
+    "d772a299f209ecf5"
+   ],
+   "ko": "@#(6)@#(4)으로 가방 변경, @#(42) 혹은 @#(43)+@#(100)으로 아이템을 버립니다."
+  }
+ ]
+}

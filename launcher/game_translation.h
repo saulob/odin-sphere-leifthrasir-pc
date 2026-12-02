@@ -60,6 +60,28 @@ struct TextCorpus {
     std::unordered_map<std::string, std::vector<std::string>> english;           // resource -> units
     std::unordered_map<std::string, std::string> portuguese;                     // English SHA-256 -> text
     std::map<std::pair<std::string, size_t>, std::pair<std::string, std::string>> portuguese_only; // record -> hash, text
+    // ko/sheets: Japanese record -> the 16-hex SHA-256 prefixes of its stored bytes it was made for, and the Korean
+    // (several alternatives at one index: an older copy of the resource holds other records there)
+    std::map<std::pair<std::string, size_t>, std::vector<std::pair<std::vector<std::string>, std::string>>> korean;
+    std::unordered_map<std::string, std::string> korean_titles; // archive page @TITLE( ... ): Japanese -> Korean
+    std::optional<HangulGlyphs> hangul; // ko/font/hangul.glyphs.z
+    // ko/font/kanji.json: per Japanese executable, the kanji its text fonts share: code, atlas cell, Shift-JIS code,
+    // dialogue font cell
+    std::map<std::string, std::vector<std::array<uint32_t, 4>>> kanji;
+    // ...and its dialogue font: a grid of cell_w x cell_h cells, one per face (faces: the x of each), page_rows rows to
+    // each page of page_height pixels, in these files
+    struct DialogueFont {
+        int cell_w = 0, cell_h = 0, cols = 0, rows = 0;
+        int page_rows = 0, page_height = 0;
+        std::vector<int> faces;
+        struct File {
+            std::string archive, entry;
+            size_t size = 0;
+            uint32_t crc32 = 0;
+        };
+        std::vector<File> files;
+    };
+    std::map<std::string, DialogueFont> dialogue;
     // slot file (JP, CN) -> resource -> index -> accepted 16-hex prefixes of the slot record's stored bytes
     std::unordered_map<std::string, std::unordered_map<std::string, std::unordered_map<size_t, std::vector<std::string>>>> maps;
     // slot file -> resource -> slot index -> English index, where they differ
@@ -94,6 +116,7 @@ struct TextGlyphs {
     std::map<uint32_t, std::pair<uint8_t, uint8_t>> sjis; // letter -> its Shift-JIS surrogate
     std::vector<GlyphPatch> patches;
     std::vector<SjisPatch> sjis_patches;
+    std::map<uint32_t, uint32_t> substitutes; // Korean: syllable -> the kanji whose cell draws it
     std::vector<std::pair<std::string, std::pair<std::string, std::vector<uint8_t>>>> atlases; // archive, entry, bytes
     size_t drawn = 0;                    // letters drawn into atlases
     std::vector<std::string> notes;      // why a family or atlas was left as it is
@@ -120,6 +143,7 @@ struct TextTranslation {
     size_t served = 0;   // records shown in the language
     size_t kept = 0;     // records left in the slot's own text
     size_t pages = 0;    // ArchiveViewer blocks served
+    size_t titles = 0;  // Korean: archive page titles served
     size_t visuals = 0;  // texture and layout entries replaced by localization/pt-BR/visual
     size_t visual_targets = 0; // entries of the slot that some visual patch names
     size_t prologue_pages = 0; // chapter prologue layouts (Classic, HD) served with their atlas
@@ -155,6 +179,8 @@ std::optional<std::vector<VisualDeltaTarget>> ParseVisualDelta(std::span<const u
 // The rebuilt entry, or nothing when `source` is not the target's exact source or the result's CRC32 differs.
 std::optional<std::vector<uint8_t>> ApplyVisualDelta(const VisualDeltaTarget& target, std::span<const uint8_t> source);
 std::vector<VisualDeltaTarget> PortugueseVisualDeltas();
+// The visual deltas embedded under a localization folder ("pt-BR/visual/", "ko/visual/").
+std::vector<VisualDeltaTarget> VisualDeltasUnder(std::string_view folder);
 // The chapter prologue pages (Installation layouts and atlas) of the European Spanish slot, laid on per archive whole.
 inline constexpr std::string_view kPrologueVisuals = "pt-BR/visual/prologues-ptbr.oslv";
 

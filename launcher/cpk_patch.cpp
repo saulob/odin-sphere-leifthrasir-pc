@@ -331,54 +331,64 @@ std::vector<uint8_t> CrilaylaDecompress(std::span<const uint8_t> data, std::stri
     std::memcpy(out.data(), data.data() + 16 + header_off, 0x100); // the file's first 0x100 bytes, stored raw
     const uint8_t* src = data.data() + 16;
     int64_t in_pos = int64_t(header_off) - 1;
-    uint32_t bit_buf = 0;
-    int bits_left = 0;
+    // The stream is read backwards, most significant bit first: up to 64 bits of it are kept left-aligned in `acc`.
+    // Each token is at most 1 + 13 + 2 + 3 + 5 + 8 = 32 bits before its rare extra length bytes, so one refill to at
+    // least 57 bits serves a whole token without further checks while 8 or more input bytes remain.
+    uint64_t acc = 0;
+    int avail = 0;
     bool underflow = false;
-    const auto get_bits = [&](int n) -> uint32_t {
-        uint32_t value = 0;
-        while (n > 0) {
-            if (bits_left == 0) {
-                if (in_pos < 0) {
-                    underflow = true;
-                    return 0;
-                }
-                bit_buf = src[in_pos--];
-                bits_left = 8;
-            }
-            const int take = bits_left < n ? bits_left : n;
-            value = (value << take) | ((bit_buf >> (bits_left - take)) & ((1u << take) - 1));
-            bits_left -= take;
-            n -= take;
+    const auto refill = [&] {
+        while (avail <= 56 && in_pos >= 0) {
+            acc |= uint64_t(src[in_pos--]) << (56 - avail);
+            avail += 8;
         }
+    };
+    const auto take = [&](int n) -> uint32_t {
+        if (avail < n) {
+            refill();
+            if (avail < n) {
+                underflow = true;
+                return 0;
+            }
+        }
+        const uint32_t value = uint32_t(acc >> (64 - n));
+        acc <<= n;
+        avail -= n;
         return value;
     };
-    int64_t out_pos = int64_t(out.size()) - 1;
+    uint8_t* const o = out.data();
+    const int64_t end = int64_t(out.size());
+    int64_t out_pos = end - 1;
     uint64_t written = 0;
     static constexpr int kLevels[] = {2, 3, 5, 8};
     while (written < out_size) {
-        if (get_bits(1)) {
-            const int64_t offset = int64_t(get_bits(13)) + 3;
+        if (avail < 32) refill();
+        if (take(1)) {
+            const int64_t offset = int64_t(take(13)) + 3;
             int64_t length = 3;
             int level = 0;
             for (;;) {
                 const int nbits = level < 4 ? kLevels[level] : 8;
-                const uint32_t more = get_bits(nbits);
+                const uint32_t more = take(nbits);
                 length += more;
                 if (more != (1u << nbits) - 1) break;
                 if (level < 4) ++level;
             }
-            if (underflow || out_pos - length + 1 < 0 || out_pos + offset >= int64_t(out.size())) {
-                return fail("CRILAYLA corrupt");
-            }
-            for (int64_t i = 0; i < length; ++i) {
-                out[size_t(out_pos)] = out[size_t(out_pos + offset)];
-                --out_pos;
+            if (underflow || out_pos - length + 1 < 0 || out_pos + offset >= end) return fail("CRILAYLA corrupt");
+            // The copy runs downwards from out_pos and its source lies `offset` bytes above, so blocks of at most
+            // `offset` bytes never read what the same block writes; shorter offsets repeat the run just written.
+            int64_t left = length;
+            while (left > 0) {
+                const int64_t n = left < offset ? left : offset;
+                std::memcpy(o + out_pos - n + 1, o + out_pos - n + 1 + offset, size_t(n));
+                out_pos -= n;
+                left -= n;
             }
             written += uint64_t(length);
         } else {
-            const uint32_t byte = get_bits(8);
+            const uint32_t byte = take(8);
             if (underflow || out_pos < 0x100) return fail("CRILAYLA corrupt");
-            out[size_t(out_pos--)] = uint8_t(byte);
+            o[out_pos--] = uint8_t(byte);
             ++written;
         }
     }

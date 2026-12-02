@@ -36,6 +36,8 @@ Noto Sans 2.015 (embedded font; stands in for the PS4 system font set)
                             SIL Open Font License 1.1. Copyright 2022 The Noto Project Authors.  licenses\NotoSans
 Noto Sans TC 2.004 (embedded font; stands in for the PS4 Chinese system font set)
                             SIL Open Font License 1.1. Copyright 2014-2021 Adobe.                licenses\NotoSansTC
+Noto Sans CJK KR, Noto Serif CJK KR (Korean glyphs rendered into the game's own font atlases and title art; no font
+                            file is embedded) SIL Open Font License 1.1. Copyright 2014-2021 Adobe. licenses\NotoSansTC
 Dear ImGui 1.92.9b          MIT. Copyright (c) 2014-2025 Omar Cornut.                            licenses\imgui
 magic_enum                  MIT. Copyright (c) 2019 - 2024 Daniil Goncharov.                     licenses\magic_enum
 miniz                       MIT. Copyright 2013-2014 RAD Game Tools and Valve Software;

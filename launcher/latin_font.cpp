@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstring>
+
+#include <zlib.h>
 
 namespace osl {
 namespace {
@@ -16,6 +19,7 @@ uint32_t ReadU32(const uint8_t* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8
 struct Texture {
     size_t data = 0; // of the texels in the pack
     int width = 0;
+    int height = 0;
 };
 
 std::vector<Texture> Textures(const std::vector<uint8_t>& pack) {
@@ -32,11 +36,11 @@ std::vector<Texture> Textures(const std::vector<uint8_t>& pack) {
         const uint32_t dfmt = ReadU32(t + 4) >> 20 & 0x3f, dims = ReadU32(t + 8), tiling = ReadU32(t + 12) >> 20 & 0x1f;
         const int width = int(dims & 0x3fff) + 1, height = int(dims >> 14 & 0x3fff) + 1;
         const int pitch = int(ReadU32(t + 16) >> 13 & 0x3fff) + 1;
-        if (dfmt != kDfmtBc3 || tiling != kTilingThin1d || width != height || pitch != width ||
-            gnf + 0x100 + size_t(width) * width > pack.size()) {
+        if (dfmt != kDfmtBc3 || tiling != kTilingThin1d || height < width || pitch != width ||
+            gnf + 0x100 + size_t(width) * height > pack.size()) {
             return {};
         }
-        out.push_back({gnf + 0x100, width});
+        out.push_back({gnf + 0x100, width, height});
         pos += header + size;
     }
     return out;
@@ -143,8 +147,8 @@ std::optional<Place> PlaceOf(const AtlasGeometry& g, const std::vector<Texture>&
     const int per = g.cols * g.rows;
     if (cell < 0 || per <= 0 || cell >= per * g.textures || size_t(cell / per) >= textures.size()) return std::nullopt;
     const int local = cell % per;
-    const Place p{cell / per, (local % g.cols) * g.cell, (local / g.cols) * g.cell};
-    if (p.x + g.cell > textures[size_t(p.texture)].width || p.y + g.cell > textures[size_t(p.texture)].width) return std::nullopt;
+    const Place p{cell / per, g.origin_x + (local % g.cols) * g.cell, g.RowY(local / g.cols)};
+    if (p.x + g.cell > textures[size_t(p.texture)].width || p.y + g.height() > textures[size_t(p.texture)].height) return std::nullopt;
     return p;
 }
 
@@ -382,6 +386,165 @@ bool ComposeGlyphs(std::vector<uint8_t>& pack, const AtlasGeometry& g, const std
                 for (int i = 0; i < 16; ++i) {
                     const int x = bx * 4 + (i & 3) - p.x, y = by * 4 + (i >> 2) - p.y;
                     if (x >= 0 && y >= 0 && x < g.cell && y < g.cell) std::memcpy(texels[i].data(), &letter.rgba[(size_t(y) * g.cell + x) * 4], 4);
+                }
+                EncodeBlock(texels, block);
+            }
+        }
+    }
+    pack = std::move(work);
+    return true;
+}
+
+std::optional<HangulGlyphs> ParseHangulGlyphs(std::span<const uint8_t> file, std::string* error) {
+    const auto fail = [&](const char* why) -> std::optional<HangulGlyphs> {
+        if (error) *error = why;
+        return std::nullopt;
+    };
+    if (file.size() < 8) return fail("too short");
+    const uint32_t size = ReadU32(file.data());
+    if (size < 16 || size > (64u << 20)) return fail("bad size");
+    std::vector<uint8_t> raw(size);
+    uLongf length = size;
+    if (uncompress(raw.data(), &length, file.data() + 4, uLong(file.size() - 4)) != Z_OK || length != size) return fail("not zlib");
+    if (std::memcmp(raw.data(), "OSLKOR1\0", 8)) return fail("not a Hangul glyph file");
+    HangulGlyphs out;
+    const size_t count = size_t(raw[8] | raw[9] << 8);
+    out.cell = raw[10] | raw[11] << 8;
+    out.em_top = raw[12];
+    out.em_bottom = raw[13];
+    const size_t plane = size_t(out.cell) * out.cell, stride = 4 + 2 * plane;
+    if (!count || out.cell < 16 || out.cell > 128 || out.em_top >= out.em_bottom || out.em_bottom > out.cell ||
+        raw.size() != 16 + count * stride) {
+        return fail("bad header");
+    }
+    out.glyphs.resize(count);
+    out.fill.resize(count * plane);
+    out.outline.resize(count * plane);
+    for (size_t i = 0; i < count; ++i) {
+        const uint8_t* at = &raw[16 + i * stride];
+        HangulGlyphs::Glyph& g = out.glyphs[i];
+        g = {uint32_t(at[0] | at[1] << 8), at[2], at[3]};
+        if (g.code < 0xAC00 || g.code > 0xD7A3 || (i && g.code <= out.glyphs[i - 1].code) || !g.width ||
+            g.left + g.width > out.cell) {
+            return fail("bad syllable record");
+        }
+        std::memcpy(&out.fill[i * plane], at + 4, plane);
+        std::memcpy(&out.outline[i * plane], at + 4 + plane, plane);
+    }
+    return out;
+}
+
+namespace {
+
+} // namespace
+
+bool ComposeHangul(std::vector<uint8_t>& pack, const AtlasGeometry& g, const std::vector<int>& cells,
+                   const HangulGlyphs& glyphs, std::string* error) {
+    const auto fail = [&](std::string why) {
+        if (error) *error = std::move(why);
+        return false;
+    };
+    const int count = int(cells.size());
+    if (!count || count > int(glyphs.glyphs.size()) || glyphs.cell <= 0) return fail("nothing to draw");
+    std::vector<uint8_t> work = pack;
+    const std::vector<Texture> textures = Textures(work);
+    if (textures.empty() || int(textures.size()) != g.textures) return fail("not a BC3 font pack of the expected layout");
+    const int w = g.cell, h = g.height();
+    // A cell's texels, w x h RGBA.
+    const auto read = [&](const Place& p) {
+        std::vector<uint8_t> rgba(size_t(w) * h * 4);
+        const Texture& t = textures[size_t(p.texture)];
+        Texels texels;
+        for (int by = p.y / 4; by * 4 < p.y + h; ++by) {
+            for (int bx = p.x / 4; bx * 4 < p.x + w; ++bx) {
+                DecodeBlock(Block(work, t, bx, by), texels);
+                for (int q = 0; q < 16; ++q) {
+                    const int x = bx * 4 + (q & 3) - p.x, y = by * 4 + (q >> 2) - p.y;
+                    if (x >= 0 && y >= 0 && x < w && y < h) std::memcpy(&rgba[(size_t(y) * w + x) * 4], texels[q].data(), 4);
+                }
+            }
+        }
+        return rgba;
+    };
+    // The kanji the syllables replace set their size and place: the median ink box of the cells, and their style (a
+    // white fill with a dark outline, or a white glyph in alpha alone).
+    std::vector<int> x0s, x1s, y0s, y1s;
+    bool outlined = false;
+    int peak = 0;
+    for (int i = 0; i < count; i += std::max(1, count / 64)) {
+        const std::optional<Place> p = PlaceOf(g, textures, cells[size_t(i)]);
+        if (!p) return fail("cell " + std::to_string(cells[size_t(i)]) + " is outside the atlas");
+        const std::vector<uint8_t> c = read(*p);
+        int bx0 = w, by0 = h, bx1 = -1, by1 = -1;
+        for (int y = 0; y < h; ++y) {
+            for (int x = 0; x < w; ++x) {
+                const uint8_t* px = &c[(size_t(y) * w + x) * 4];
+                if (px[3] > kInk) bx0 = std::min(bx0, x), bx1 = std::max(bx1, x), by0 = std::min(by0, y), by1 = std::max(by1, y);
+                peak = std::max<int>(peak, px[3]);
+                if (px[3] > 200 && px[0] < 64) outlined = true;
+            }
+        }
+        if (bx1 < 0) continue;
+        x0s.push_back(bx0), x1s.push_back(bx1), y0s.push_back(by0), y1s.push_back(by1);
+    }
+    if (y0s.empty()) return fail("the target cells are blank");
+    const auto median = [](std::vector<int> v) {
+        std::nth_element(v.begin(), v.begin() + std::ptrdiff_t(v.size() / 2), v.end());
+        return v[v.size() / 2];
+    };
+    const int margin = outlined ? 3 : 1;
+    // The kanji's box includes its outline; the syllable's fill keeps inside it by the margin.
+    const int top = median(y0s) + (outlined ? 2 : 0), bottom = median(y1s) - (outlined ? 2 : 0);
+    const int left = median(x0s) + (outlined ? 2 : 0), right = median(x1s) - (outlined ? 2 : 0);
+    const double em = double(glyphs.em_bottom - glyphs.em_top);
+    int widest = 0;
+    for (const HangulGlyphs::Glyph& s : glyphs.glyphs) widest = std::max(widest, s.width);
+    const double k = std::min(double(bottom - top + 1) / em, double(right - left + 1) / widest);
+    if (k <= 0) return fail("the kanji cells have no room");
+    const int height = int(std::lround(k * em));
+    const int y_top = bottom - height + 1;
+    const int src = glyphs.cell;
+    const size_t plane = size_t(src) * src;
+    for (int i = 0; i < count; ++i) {
+        const HangulGlyphs::Glyph& s = glyphs.glyphs[size_t(i)];
+        const std::optional<Place> p = PlaceOf(g, textures, cells[size_t(i)]);
+        if (!p) return fail("cell " + std::to_string(cells[size_t(i)]) + " is outside the atlas");
+        const int out_w = std::max(1, int(std::lround(s.width * k)));
+        const int x_left = left + (right - left + 1 - out_w) / 2;
+        const auto sample = [&](const std::vector<uint8_t>& data, double sx, double sy) {
+            const int x0 = int(std::floor(sx)), y0 = int(std::floor(sy));
+            const double fx = sx - x0, fy = sy - y0;
+            const auto at = [&](int x, int y) -> double {
+                if (x < 0 || y < 0 || x >= src || y >= src) return 0;
+                return data[size_t(i) * plane + size_t(y) * src + x];
+            };
+            return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+        };
+        std::vector<uint8_t> glyph(size_t(w) * h * 4, 0);
+        for (int y = std::max(0, y_top - margin); y <= std::min(h - 1, bottom + margin); ++y) {
+            for (int x = std::max(0, x_left - margin); x < std::min(w, x_left + out_w + margin); ++x) {
+                const double sx = s.left + (x - x_left + 0.5) / k - 0.5, sy = glyphs.em_top + (y - y_top + 0.5) / k - 0.5;
+                const double f = sample(glyphs.fill, sx, sy), o = sample(glyphs.outline, sx, sy);
+                uint8_t* px = &glyph[(size_t(y) * w + x) * 4];
+                if (outlined) {
+                    px[0] = px[1] = px[2] = uint8_t(std::clamp(f, 0.0, 255.0));
+                    px[3] = uint8_t(std::clamp(std::max(o, f), 0.0, 255.0));
+                } else {
+                    px[0] = px[1] = px[2] = 255;
+                    px[3] = uint8_t(std::clamp(f * peak / 255.0, 0.0, 255.0));
+                }
+            }
+        }
+        // The kanji's whole cell is replaced; a block it shares with a neighbouring cell keeps the neighbour's texels.
+        const Texture& t = textures[size_t(p->texture)];
+        for (int by = p->y / 4; by * 4 < p->y + h; ++by) {
+            for (int bx = p->x / 4; bx * 4 < p->x + w; ++bx) {
+                uint8_t* block = Block(work, t, bx, by);
+                Texels texels;
+                DecodeBlock(block, texels);
+                for (int q = 0; q < 16; ++q) {
+                    const int x = bx * 4 + (q & 3) - p->x, y = by * 4 + (q >> 2) - p->y;
+                    if (x >= 0 && y >= 0 && x < w && y < h) std::memcpy(texels[q].data(), &glyph[(size_t(y) * w + x) * 4], 4);
                 }
                 EncodeBlock(texels, block);
             }

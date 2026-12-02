@@ -24,6 +24,7 @@
 #include "game_profile.h"
 #include "game_text.h"
 #include "game_translation.h"
+#include "latin_font.h"
 #include "prologue_translation.h"
 #include "settings.h"
 #include "text_glyphs.h"
@@ -137,8 +138,10 @@ void TestLanguageLists() {
         }
         if (std::string_view(build.region) == "Japan") {
             CHECK(ResolveTextLanguage(&build, "japanese").key == "japanese");
-            CHECK(ResolveTextLanguage(&build, "korean").key == "japanese");
-            CHECK(TextLanguagesOf(&build).size() == 3);
+            // Korean is a port language of the Japanese build, served over the Japanese slot.
+            CHECK(ResolveTextLanguage(&build, "korean").key == "korean");
+            CHECK(IsPortLanguage(ResolveTextLanguage(&build, "korean")));
+            CHECK(TextLanguagesOf(&build).size() == 4);
         }
         if (std::string_view(build.region) == "HK" || std::string_view(build.region) == "Asia") {
             CHECK(ResolveTextLanguage(&build, "korean").ps4_id == 9);
@@ -1043,7 +1046,9 @@ void TestProloguePages() {
         for (const TextLanguage& language : TextLanguagesOf(&build)) {
             const TextTranslation t = TranslateGameText(app0, build, language, EmbeddedTextCorpus());
             const bool wanted = is_europe && language.key == kPortugueseBrazilKey;
-            CHECK(t.prologue_pages == (wanted ? 2u : 0u));
+            // Korean lays its own pages on the Japanese 1.02 build (Refined and Classic), whose fonts take the Hangul.
+            const bool korean = language.key == "korean" && std::string_view(build.folder) == "CUSA01290-1.02";
+            CHECK(t.prologue_pages == (wanted || korean ? 2u : 0u));
             if (!wanted) continue;
             ++europe;
             for (const auto& pair : kPairs) {
@@ -1224,6 +1229,79 @@ void TestVisualTelemetry() {
                 "reported once, refused prologue reported as missed\n", t.visual_watches.size(), served, untranslated);
 }
 
+// Korean over the Japanese build: the embedded sheets, Hangul glyphs and kanji table agree, the dialogue font's cells
+// are placed page by page, and (with the game files) the Japanese 1.02 build serves the text, fonts and art.
+void TestKorean(bool real) {
+    const TextCorpus& corpus = EmbeddedTextCorpus();
+    CHECK(corpus.hangul.has_value());
+    if (!corpus.hangul) return;
+    const HangulGlyphs& hangul = *corpus.hangul;
+    CHECK(hangul.glyphs.size() > 1000 && hangul.cell == 66);
+    std::set<uint32_t> letters;
+    for (const HangulGlyphs::Glyph& g : hangul.glyphs) letters.insert(g.code);
+    CHECK(corpus.korean.size() > 15000);
+    size_t missing = 0;
+    const auto scan = [&](const std::string& k) {
+        for (size_t i = 0; i < k.size(); ++i) {
+            // Hangul syllables are three-byte UTF-8 (EA B0 80 .. ED 9E A3).
+            const uint8_t b = uint8_t(k[i]);
+            if ((b & 0xF0) != 0xE0 || i + 2 >= k.size()) continue;
+            const uint32_t cp = (b & 0x0F) << 12 | (uint8_t(k[i + 1]) & 0x3F) << 6 | (uint8_t(k[i + 2]) & 0x3F);
+            missing += cp >= 0xAC00 && cp <= 0xD7A3 && !letters.count(cp);
+            i += 2;
+        }
+    };
+    for (const auto& [at, rows] : corpus.korean) {
+        for (const auto& row : rows) {
+            CHECK(!row.first.empty() && !row.second.empty());
+            scan(row.second);
+        }
+    }
+    CHECK(corpus.korean_titles.size() >= 29);
+    for (const auto& [jp, ko] : corpus.korean_titles) {
+        CHECK(!jp.empty() && !ko.empty());
+        scan(ko);
+    }
+    CHECK(missing == 0);
+    const std::string eboot = "db96b839fe31adba4b3eb3547202f761d34881325c2fea650c4c020eded5d071";
+    const auto kanji = corpus.kanji.find(eboot);
+    CHECK(kanji != corpus.kanji.end() && kanji->second.size() >= hangul.glyphs.size());
+    const auto dialogue = corpus.dialogue.find(eboot);
+    CHECK(dialogue != corpus.dialogue.end());
+    if (dialogue != corpus.dialogue.end()) {
+        const TextCorpus::DialogueFont& f = dialogue->second;
+        CHECK(f.faces.size() == 2 && f.files.size() == 2 && f.page_rows == 39 && f.page_height == 2048);
+        AtlasGeometry g;
+        g.cell = f.cell_w, g.cell_h = f.cell_h, g.cols = f.cols, g.rows = f.rows, g.page_rows = f.page_rows,
+        g.page_height = f.page_height;
+        CHECK(g.RowY(0) == 0 && g.RowY(38) == 38 * 52 && g.RowY(39) == 2048 && g.RowY(40) == 2048 + 52);
+    }
+    CHECK(VisualDeltasUnder("ko/visual/").size() > 120);
+    std::printf("Korean corpus: %zu records, %zu syllables, %zu kanji cells\n", corpus.korean.size(), hangul.glyphs.size(),
+                kanji == corpus.kanji.end() ? size_t(0) : kanji->second.size());
+    if (!real) return;
+    const std::filesystem::path app0 = std::filesystem::path(OSL_SOURCE_DIR) / "game" / "prepared" / "CUSA01290-1.02";
+    const GameBuild* build = nullptr;
+    for (const GameBuild& b : SupportedBuilds()) {
+        if (std::string_view(b.folder) == "CUSA01290-1.02") build = &b;
+    }
+    if (!build || !std::filesystem::is_regular_file(app0 / "eboot.bin")) {
+        std::printf("Korean on Japan 1.02: DATA UNAVAILABLE\n");
+        return;
+    }
+    const TextTranslation t = TranslateGameText(app0, *build, ResolveTextLanguage(build, "korean"), corpus);
+    CHECK(t.glyphs.drawn == hangul.glyphs.size());
+    CHECK(t.glyphs.atlases.size() == 4); // HD_font_a, HD_font_b and the dialogue font of Refined and Classic
+    CHECK(t.served > 27000 && t.served * 10 > t.corpus * 9);
+    CHECK(t.prologue_pages == 2);
+    CHECK(t.titles >= 34); // every document's @TITLE, its copies too
+    // The title rows are made over the Exit Game layer; game files without it keep their title art.
+    for (const std::string& skipped : t.visual_skipped) CHECK(skipped.find("title-ko") != std::string::npos);
+    CHECK(t.visuals >= 128);
+    std::printf("Korean on Japan 1.02: %zu/%zu records, %zu page titles, %zu syllables drawn, %zu visual entries\n", t.served,
+                t.corpus, t.titles, t.glyphs.drawn, t.visuals);
+}
+
 int main(int argc, char** argv) {
     if (argc == 3 && std::string_view(argv[1]) == "--glyph-sheet") return GlyphSheets(argv[2]);
     const bool real = argc < 2 || std::string_view(argv[1]) != "--static";
@@ -1238,6 +1316,7 @@ int main(int argc, char** argv) {
     TestVisualDeltaMalformed();
     TestChunkPool();
     TestPrologueMap();
+    TestKorean(real);
     if (real) {
         TestRealBuilds();
         TestProloguePages();
