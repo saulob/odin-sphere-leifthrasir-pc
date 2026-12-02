@@ -1,6 +1,7 @@
 #include "game_translation.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -8,6 +9,7 @@
 #include <cstring>
 #include <deque>
 #include <memory>
+#include <thread>
 #include <tuple>
 
 #include <zlib.h>
@@ -1081,19 +1083,44 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
                 std::string refused;
             };
             std::map<std::string_view, Group> groups;
-            for (const CpkEntry& entry : archive.entries()) {
-                std::vector<uint8_t> data;
-                bool read = false;
+            // The entries the deltas name are read, unpacked and rebuilt on every core: the stage card packs are 122
+            // compressed entries of 13 MB, and unpacking them one after the other takes seconds.
+            struct Job {
+                const CpkEntry* entry = nullptr;
+                size_t size = 0;
+                uint32_t crc32 = 0; // of the installed entry, kept for the log when a delta refuses it
                 std::map<std::string_view, std::optional<std::vector<uint8_t>>> by_file;
-                for (const VisualDeltaTarget& t : korean_art) {
-                    if (t.name != entry.path) continue;
-                    if (!read) {
-                        read = true;
-                        data = archive.Read(entry, &error);
-                    }
-                    auto& slot = by_file[t.file];
-                    if (!slot) slot = ApplyVisualDelta(t, data);
+            };
+            std::vector<Job> jobs;
+            for (const CpkEntry& entry : archive.entries()) {
+                if (std::any_of(korean_art.begin(), korean_art.end(), [&](const VisualDeltaTarget& t) { return t.name == entry.path; })) {
+                    jobs.push_back({&entry, {}, {}});
                 }
+            }
+            std::atomic<size_t> next{0};
+            const auto work = [&] {
+                for (size_t i; (i = next++) < jobs.size();) {
+                    Job& job = jobs[i];
+                    const std::vector<uint8_t> data = archive.Read(*job.entry);
+                    bool refused = false;
+                    for (const VisualDeltaTarget& t : korean_art) {
+                        if (t.name != job.entry->path) continue;
+                        auto& slot = job.by_file[t.file];
+                        if (!slot) slot = ApplyVisualDelta(t, data);
+                        refused = refused || !slot;
+                    }
+                    job.size = data.size();
+                    if (refused) job.crc32 = Crc32(data);
+                }
+            };
+            const size_t workers = std::min<size_t>(jobs.size(), std::max(1u, std::thread::hardware_concurrency()));
+            std::vector<std::thread> threads;
+            for (size_t w = 1; w < workers; ++w) threads.emplace_back(work);
+            work();
+            for (std::thread& t : threads) t.join();
+            for (Job& job : jobs) {
+                const CpkEntry& entry = *job.entry;
+                auto& by_file = job.by_file;
                 for (auto& [file, rebuilt] : by_file) {
                     Group& g = groups[file];
                     ++g.named;
@@ -1103,7 +1130,7 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
                     } else if (g.refused.empty()) {
                         char seen[200];
                         std::snprintf(seen, sizeof(seen), "%s: %s: %zu bytes, CRC32 %08x", name.c_str(), entry.path.c_str(),
-                                      data.size(), Crc32(data));
+                                      job.size, job.crc32);
                         g.refused = seen;
                     }
                 }
