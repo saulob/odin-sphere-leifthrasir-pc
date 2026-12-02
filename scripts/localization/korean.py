@@ -63,6 +63,13 @@ def korean_slot(folder):
     return out
 
 
+def korean_pages_of(folder):
+    """{resource: Page} of the Korean release's archive pages."""
+    build = dict(ot.build_profile('CUSA03873-1.00-Asia'), slot='KO')
+    return {r: ot.parse_page(ot.read_resource(c)) for r, c in ot.slot_resources(build, Path(folder)).items()
+            if ot.kind_of(r) == 'archive'}
+
+
 def check(english, korean):
     korean = C.match_line_breaks(english, korean)
     se, sk = ot.signature(english), ot.signature(korean)
@@ -120,11 +127,91 @@ def reconcile(jp, ko):
 
 MIN_SQUEEZE = 0.7
 SQUEEZE_MARGIN = 0.5
+_SCALE = re.compile(r'@s\(\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)|@/s|@[A-Za-z]+\([^)]*\)|@/?[A-Za-z]|##\([^)]*\)|\$\$\([^)]*\)')
+_PAGE_SETTING = re.compile(r'@(FONT_[A-Z_]+|ANNOTATION|PAGE_BEGIN)(?:\(\s*([^)]*?)\s*\))?')
+_TITLE = re.compile(r'@TITLE\(\s*([^)\r\n]*?)\s*\)')
 
 
 def line_width(line):
     """A line's width in full-width cells: ASCII (spaces too) takes half a cell."""
     return sum(0.5 if ord(ch) < 0x80 else 1 for ch in ot.visible(line) if ch != '\r')
+
+
+def line_widths(text):
+    """Each line's drawn width in full-width cells (ASCII half a cell), under the text's own @s(x, y) scales (which
+    carry over line ends until @/s); blanks at the end of a line are not counted."""
+    sx, out = 1.0, []
+    for line in text.replace('\r', '').split('\n'):
+        w = last = 0.0
+        at = 0
+        for m in list(_SCALE.finditer(line)) + [None]:
+            for ch in line[at:m.start() if m else len(line)]:
+                w += (0.5 if ord(ch) < 0x80 else 1) * sx
+                if ch not in ' \u3000':
+                    last = w
+            if m is None:
+                break
+            if m.group(0).startswith('@s('):
+                sx = float(m.group(1))
+            elif m.group(0) == '@/s':
+                sx = 1.0
+            at = m.end()
+        out.append(last)
+    return out
+
+
+def page_settings(page):
+    """Per text unit of an archive page, the @FONT_* settings in force where it is drawn (a frame may change them, as
+    the annotation notes do) and whether it is on an annotation note."""
+    cur, out = {}, []
+    for i in range(len(page.kinds)):
+        for m in _PAGE_SETTING.finditer(ot._strip_comments(page.parts[2 * i])):
+            if m.group(1) == 'ANNOTATION':
+                cur['ANNOTATION'] = True
+            elif m.group(1) == 'PAGE_BEGIN':
+                cur.pop('ANNOTATION', None)
+            else:
+                try:
+                    cur[m.group(1)] = float(m.group(2))
+                except (TypeError, ValueError):
+                    pass
+        out.append(dict(cur))
+    return out
+
+
+def squeezed(text, cells, japanese):
+    """The archive text drawn narrower, when a line is wider than the frame's @FONT_NUM_X cells (or than the widest line
+    of the Japanese, which some pages let run a little over): the whole text under @s(k, 1) ... @/s, the text's own
+    scales multiplied by k. A line indented with blanks loses them first."""
+    room = max(cells - SQUEEZE_MARGIN, max(line_widths(japanese)))
+    # A line too wide gives up the blanks it is indented with (centred or right-aligned lines) before the text shrinks.
+    lines = text.split('\n')
+    for n in range(len(lines)):
+        while line_widths('\n'.join(lines))[n] > room:
+            m = re.match(r'(?:@/?[A-Za-z]+(?:\([^)]*\))?|\r)*', lines[n])
+            at = m.end()
+            if at >= len(lines[n]) or lines[n][at] not in ' \u3000':
+                break
+            lines[n] = lines[n][:at] + lines[n][at + 1:]
+    text = '\n'.join(lines)
+    widest = max(line_widths(text))
+    if widest <= room:
+        return text
+    k = max(MIN_SQUEEZE, room / widest)
+    def scale(m):
+        if m.group(0) == '@/s':
+            return f'@s( {k:.3f}, 1 )'
+        x, y = float(m.group(1)), m.group(2) or m.group(1)
+        return f'@s( {x * k:.3f}, {y} )'
+    inner = re.sub(r'@s\(\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)|@/s', scale, text)
+    return f'@s( {k:.3f}, 1 )' + inner + '@/s'
+
+
+def page_title(page):
+    """The text of the page's @TITLE( ... ) (not a quoted one), or None."""
+    m = _TITLE.search(ot._strip_comments(page.parts[0]))
+    title = m.group(1).strip() if m else ''
+    return title if title and not title.startswith('"') else None
 
 
 def cmd_sheets(args):
@@ -218,32 +305,38 @@ def cmd_sheets(args):
                         continue
                     alts = extra.setdefault((resource, j), [])
                     if not any(h in a['jp'] for a in alts):
-                        alts.append({'jp': [h], 'ko': e['ko']})
+                        alts.append({'jp': [h], 'ko': e['ko'], 'from': k})
                         stats['older copies of a resource'] += 1
-    # Archive pages lay text out in a fixed number of full-width cells per line (@FONT_NUM_X); the Vita's Korean lines
-    # are written for its narrower Hangul. A page with a line too wide is drawn narrower with the page's own horizontal
-    # text scale (@s(x, y), as the official pages use it), never below MIN_SQUEEZE.
-    numx = {}
-    for build in builds:
+    # Archive pages lay text out in a fixed number of full-width cells per line (@FONT_NUM_X, which a frame such as an
+    # annotation note may change); the Vita's Korean lines are written for its narrower Hangul. A text with a line too
+    # wide is drawn narrower with the page's own horizontal text scale (@s(x, y), as the official pages use it).
+    layout = {}  # (resource, index) -> (cells, Japanese text), from the copy the game reads
+    titles = {}  # Japanese @TITLE -> Korean, from the Korean release's own pages
+    korean_pages = korean_pages_of(args.folder)
+    for build in reversed(builds):  # the latest build's pages first
         for resource, copies in ot.slot_resources(build, C.PREPARED / build['folder']).items():
-            if ot.kind_of(resource) == 'archive' and resource not in numx:
-                m = re.search(r'@FONT_NUM_X\(\s*(\d+)', ot.read_resource(copies[-1:]).decode('utf-8', 'replace'))
-                numx[resource] = int(m.group(1)) if m else None
-    def squeeze(resource, text):
-        n = numx.get(resource)
-        if not n or '@s(' in text.replace(' ', ''):
+            if ot.kind_of(resource) != 'archive':
+                continue
+            page = ot.parse_page(ot.read_resource(copies[-1:]))
+            for i, st in enumerate(page_settings(page)):
+                if page.kinds[i] == 'text' and st.get('FONT_NUM_X'):
+                    layout.setdefault((resource, i), (st['FONT_NUM_X'], page.texts[i]))
+            jp, ko = page_title(page), korean_pages.get(resource) and page_title(korean_pages[resource])
+            if jp and ko and ko != jp and not any('\u3040' <= c <= '\u30ff' for c in ko):
+                titles.setdefault(jp, ko)
+    def squeeze(key, text):
+        if key not in layout:
             return text
-        widest = max(line_width(line) for line in text.split('\n'))
-        if widest <= n - SQUEEZE_MARGIN:
-            return text
-        k = max(MIN_SQUEEZE, (n - SQUEEZE_MARGIN) / widest)
-        stats['archive pages drawn narrower'] += 1
-        return f'@s( {k:.3f}, 1 )' + text
-    for (resource, i), e in entries.items():
-        e['ko'] = squeeze(resource, e['ko'])
-    for (resource, i), alts in extra.items():
+        out = squeezed(text, *layout[key])
+        if out != text:
+            stats['archive texts narrower' if out.endswith('@/s') else 'archive texts with less indent'] += 1
+        return out
+    for key, e in entries.items():
+        e['ko'] = squeeze(key, e['ko'])
+    for (resource, j), alts in extra.items():
         for e in alts:
-            e['ko'] = squeeze(resource, e['ko'])
+            e['ko'] = squeeze((resource, e.pop('from')), e['ko'])
+    stats['archive titles'] = len(titles)
     sheets = {kind: [] for kind in ot.KINDS}
     for key in sorted(set(entries) | set(extra)):
         resource, i = key
@@ -251,7 +344,11 @@ def cmd_sheets(args):
         for e in rows:
             sheets[ot.kind_of(resource)].append({'at': f'{resource}#{i}', 'jp': e['jp'], 'ko': e['ko']})
     for kind, rows in sheets.items():
-        C.write_json(KO_DIR / 'sheets' / f'{kind}.json', {'kind': kind, 'language': 'ko', 'slot': 'JP', 'entries': rows})
+        sheet = {'kind': kind, 'language': 'ko', 'slot': 'JP', 'entries': rows}
+        if kind == 'archive':
+            # The page titles (@TITLE( 「...」 ) of the script, not a text unit), by the Japanese title.
+            sheet['titles'] = [{'jp': jp, 'ko': ko} for jp, ko in sorted(titles.items())]
+        C.write_json(KO_DIR / 'sheets' / f'{kind}.json', sheet)
     for k, v in sorted(stats.items()):
         print(f'{v:6} {k}')
     return 0
@@ -263,6 +360,8 @@ def syllables():
         path = KO_DIR / 'sheets' / f'{kind}.json'
         if path.is_file():
             for e in C.read_json(path)['entries']:
+                out |= {c for c in e['ko'] if '가' <= c <= '힣'}
+            for e in C.read_json(path).get('titles', []):
                 out |= {c for c in e['ko'] if '가' <= c <= '힣'}
     return sorted(out)
 

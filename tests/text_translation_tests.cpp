@@ -1241,10 +1241,7 @@ void TestKorean(bool real) {
     for (const HangulGlyphs::Glyph& g : hangul.glyphs) letters.insert(g.code);
     CHECK(corpus.korean.size() > 15000);
     size_t missing = 0;
-    for (const auto& [at, rows] : corpus.korean) {
-      for (const auto& row : rows) {
-        CHECK(!row.first.empty() && !row.second.empty());
-        const std::string& k = row.second;
+    const auto scan = [&](const std::string& k) {
         for (size_t i = 0; i < k.size(); ++i) {
             // Hangul syllables are three-byte UTF-8 (EA B0 80 .. ED 9E A3).
             const uint8_t b = uint8_t(k[i]);
@@ -1253,7 +1250,17 @@ void TestKorean(bool real) {
             missing += cp >= 0xAC00 && cp <= 0xD7A3 && !letters.count(cp);
             i += 2;
         }
-      }
+    };
+    for (const auto& [at, rows] : corpus.korean) {
+        for (const auto& row : rows) {
+            CHECK(!row.first.empty() && !row.second.empty());
+            scan(row.second);
+        }
+    }
+    CHECK(corpus.korean_titles.size() >= 29);
+    for (const auto& [jp, ko] : corpus.korean_titles) {
+        CHECK(!jp.empty() && !ko.empty());
+        scan(ko);
     }
     CHECK(missing == 0);
     const std::string eboot = "db96b839fe31adba4b3eb3547202f761d34881325c2fea650c4c020eded5d071";
@@ -1287,11 +1294,12 @@ void TestKorean(bool real) {
     CHECK(t.glyphs.atlases.size() == 4); // HD_font_a, HD_font_b and the dialogue font of Refined and Classic
     CHECK(t.served > 27000 && t.served * 10 > t.corpus * 9);
     CHECK(t.prologue_pages == 2);
+    CHECK(t.titles >= 34); // every document's @TITLE, its copies too
     // The title rows are made over the Exit Game layer; game files without it keep their title art.
     for (const std::string& skipped : t.visual_skipped) CHECK(skipped.find("title-ko") != std::string::npos);
     CHECK(t.visuals >= 128);
-    std::printf("Korean on Japan 1.02: %zu/%zu records, %zu syllables drawn, %zu visual entries\n", t.served, t.corpus,
-                t.glyphs.drawn, t.visuals);
+    std::printf("Korean on Japan 1.02: %zu/%zu records, %zu page titles, %zu syllables drawn, %zu visual entries\n", t.served,
+                t.corpus, t.titles, t.glyphs.drawn, t.visuals);
 }
 
 int main(int argc, char** argv) {

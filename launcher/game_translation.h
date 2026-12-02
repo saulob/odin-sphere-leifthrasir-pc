@@ -63,6 +63,7 @@ struct TextCorpus {
     // ko/sheets: Japanese record -> the 16-hex SHA-256 prefixes of its stored bytes it was made for, and the Korean
     // (several alternatives at one index: an older copy of the resource holds other records there)
     std::map<std::pair<std::string, size_t>, std::vector<std::pair<std::vector<std::string>, std::string>>> korean;
+    std::unordered_map<std::string, std::string> korean_titles; // archive page @TITLE( ... ): Japanese -> Korean
     std::optional<HangulGlyphs> hangul; // ko/font/hangul.glyphs.z
     // ko/font/kanji.json: per Japanese executable, the kanji its text fonts share: code, atlas cell, Shift-JIS code,
     // dialogue font cell
@@ -142,6 +143,7 @@ struct TextTranslation {
     size_t served = 0;   // records shown in the language
     size_t kept = 0;     // records left in the slot's own text
     size_t pages = 0;    // ArchiveViewer blocks served
+    size_t titles = 0;  // Korean: archive page titles served
     size_t visuals = 0;  // texture and layout entries replaced by localization/pt-BR/visual
     size_t visual_targets = 0; // entries of the slot that some visual patch names
     size_t prologue_pages = 0; // chapter prologue layouts (Classic, HD) served with their atlas

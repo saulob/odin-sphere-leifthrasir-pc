@@ -296,6 +296,9 @@ TextCorpus LoadTextCorpus(std::span<const EmbeddedFile> files) {
                     row.second = e.StringOr("ko");
                 }
             }
+            if (const json::Value* titles = root->Find("titles")) {
+                for (const json::Value& t : titles->array) corpus.korean_titles[t.StringOr("jp")] = t.StringOr("ko");
+            }
         } else if (name == "pt-BR/font/glyphs.json") {
             LoadGlyphs(corpus, *root);
         } else if (name == "pt-BR/visual/untranslated.json") {
@@ -560,6 +563,35 @@ TextGlyphs PrepareGlyphs(const std::filesystem::path& app0, const GameBuild& bui
         }
     }
     return out;
+}
+
+// Korean: the page title of an archive script, @TITLE( 「...」 ) in the layout before the first text (the Japanese
+// scripts do not quote it, so it is no text unit), with the syllables in their kanji's place. False when unchanged.
+bool ServeKoreanTitle(std::string& layout, const TextCorpus& corpus, const TextGlyphs& glyphs) {
+    size_t line = 0;
+    while (line < layout.size()) {
+        const size_t end = std::min(layout.find('\n', line), layout.size());
+        const size_t comment = layout.find("//", line);
+        const size_t at = layout.find("@TITLE(", line);
+        if (at < end && (comment >= end || at < comment)) {
+            const size_t close = layout.find(')', at);
+            if (close == std::string::npos || close > end) return false;
+            size_t a = at + 7, b = close;
+            while (a < b && (layout[a] == ' ' || layout[a] == '\t')) ++a;
+            while (b > a && (layout[b - 1] == ' ' || layout[b - 1] == '\t')) --b;
+            const auto it = corpus.korean_titles.find(layout.substr(a, b - a));
+            if (it == corpus.korean_titles.end() || !MissingLetter(it->second, glyphs).empty()) return false;
+            std::string swapped;
+            for (const uint32_t cp : CodePoints(it->second)) {
+                const auto sub = glyphs.substitutes.find(cp);
+                swapped += Utf8Of(sub == glyphs.substitutes.end() ? cp : sub->second);
+            }
+            layout.replace(a, b - a, swapped);
+            return true;
+        }
+        line = end + 1;
+    }
+    return false;
 }
 
 std::vector<std::string> ServedUnits(const std::string& resource, const TextContainer& slot, const TextLanguage& language,
@@ -1277,7 +1309,11 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
             result.served += served;
             result.kept += candidates - served;
             if (container->kind == TextKind::kArchivePage) result.pages += served;
-            if (!served) continue;
+            const bool titled = language.key == kKoreanKey && container->kind == TextKind::kArchivePage &&
+                                !container->layout.empty() &&
+                                ServeKoreanTitle(container->layout.front(), corpus, result.glyphs);
+            result.titles += titled;
+            if (!served && !titled) continue;
             container->units = std::move(units);
             replaced.emplace_back(entry.path, pool.Add(BuildTextContainer(*container)));
         }
