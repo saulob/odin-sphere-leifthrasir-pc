@@ -1073,44 +1073,53 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
         }
         art.erase(name);
         if (!korean_art.empty()) {
-            // A prologue layout is served with its atlas or not at all: every entry of the archive the deltas name.
-            std::vector<std::pair<std::string, std::vector<uint8_t>>> pages;
-            size_t named = 0;
-            std::string refused;
+            // Each delta file (prologues, stage cards, title) is laid on whole or not at all within an archive: a layout
+            // is never served without its atlas.
+            struct Group {
+                std::vector<std::pair<std::string, std::vector<uint8_t>>> entries;
+                size_t named = 0;
+                std::string refused;
+            };
+            std::map<std::string_view, Group> groups;
             for (const CpkEntry& entry : archive.entries()) {
-                std::optional<std::vector<uint8_t>> rebuilt;
-                bool listed = false;
                 std::vector<uint8_t> data;
+                bool read = false;
+                std::map<std::string_view, std::optional<std::vector<uint8_t>>> by_file;
                 for (const VisualDeltaTarget& t : korean_art) {
                     if (t.name != entry.path) continue;
-                    if (!listed) {
-                        listed = true;
+                    if (!read) {
+                        read = true;
                         data = archive.Read(entry, &error);
                     }
-                    if ((rebuilt = ApplyVisualDelta(t, data))) break;
+                    auto& slot = by_file[t.file];
+                    if (!slot) slot = ApplyVisualDelta(t, data);
                 }
-                if (!listed) continue;
-                ++named;
-                ++result.visual_targets;
-                if (rebuilt) {
-                    pages.emplace_back(entry.path, std::move(*rebuilt));
-                } else if (refused.empty()) {
-                    char seen[160];
-                    std::snprintf(seen, sizeof(seen), "%s: %s: %zu bytes, CRC32 %08x", name.c_str(), entry.path.c_str(),
-                                  data.size(), Crc32(data));
-                    refused = seen;
+                for (auto& [file, rebuilt] : by_file) {
+                    Group& g = groups[file];
+                    ++g.named;
+                    ++result.visual_targets;
+                    if (rebuilt) {
+                        g.entries.emplace_back(entry.path, std::move(*rebuilt));
+                    } else if (g.refused.empty()) {
+                        char seen[200];
+                        std::snprintf(seen, sizeof(seen), "%s: %s: %zu bytes, CRC32 %08x", name.c_str(), entry.path.c_str(),
+                                      data.size(), Crc32(data));
+                        g.refused = seen;
+                    }
                 }
             }
-            if (named && pages.size() == named) {
-                for (auto& [path, bytes] : pages) {
-                    visual_kind[path] = VisualWatchKind::kServed;
-                    replaced.emplace_back(path, pool.Add(std::move(bytes)));
+            for (auto& [file, g] : groups) {
+                if (g.entries.size() == g.named) {
+                    for (auto& [path, bytes] : g.entries) {
+                        visual_kind[path] = VisualWatchKind::kServed;
+                        replaced.emplace_back(path, pool.Add(std::move(bytes)));
+                    }
+                    result.visuals += g.named;
+                    if (file.find("prologues") != std::string_view::npos) ++result.prologue_pages;
+                } else {
+                    result.visual_skipped.push_back(std::string(file) + " left as shipped: " + g.refused +
+                                                    " is no source of the Korean art");
                 }
-                result.visuals += named;
-                ++result.prologue_pages;
-            } else if (named) {
-                result.visual_skipped.push_back("chapter prologues left in Japanese: " + refused +
-                                                " is no source of the Korean pages");
             }
         }
         CpkArchive* english = es_base ? paired(name) : nullptr;
