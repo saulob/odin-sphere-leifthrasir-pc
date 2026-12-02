@@ -128,7 +128,7 @@ def reconcile(jp, ko):
 MIN_SQUEEZE = 0.7
 SQUEEZE_MARGIN = 0.5
 _SCALE = re.compile(r'@s\(\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)|@/s|@[A-Za-z]+\([^)]*\)|@/?[A-Za-z]|##\([^)]*\)|\$\$\([^)]*\)')
-_PAGE_SETTING = re.compile(r'@(FONT_[A-Z_]+|ANNOTATION|PAGE_BEGIN)(?:\(\s*([^)]*?)\s*\))?')
+_PAGE_SETTING = re.compile(r'@(FONT_[A-Z_]+|ANNOTATION|PAGE_BEGIN|ALIGN)(?:\(\s*([^)]*?)\s*\))?')
 _TITLE = re.compile(r'@TITLE\(\s*([^)\r\n]*?)\s*\)')
 
 
@@ -137,18 +137,21 @@ def line_width(line):
     return sum(0.5 if ord(ch) < 0x80 else 1 for ch in ot.visible(line) if ch != '\r')
 
 
-def line_widths(text):
+def line_widths(text, scaled=False):
     """Each line's drawn width in full-width cells (ASCII half a cell), under the text's own @s(x, y) scales (which
-    carry over line ends until @/s); blanks at the end of a line are not counted."""
+    carry over line ends until @/s); blanks at the end of a line are not counted. With scaled, (width, whether the line
+    draws anything under a scale other than 1) per line."""
     sx, out = 1.0, []
     for line in text.replace('\r', '').split('\n'):
         w = last = 0.0
+        big = False
         at = 0
         for m in list(_SCALE.finditer(line)) + [None]:
             for ch in line[at:m.start() if m else len(line)]:
                 w += (0.5 if ord(ch) < 0x80 else 1) * sx
                 if ch not in ' \u3000':
                     last = w
+                    big |= sx != 1.0
             if m is None:
                 break
             if m.group(0).startswith('@s('):
@@ -156,8 +159,19 @@ def line_widths(text):
             elif m.group(0) == '@/s':
                 sx = 1.0
             at = m.end()
-        out.append(last)
+        out.append((last, big) if scaled else last)
     return out
+
+
+def _lead(line):
+    """(where the line's text starts after its leading tags, its indent in cells, whether it shows anything)."""
+    m = re.match(r'(?:@/?[A-Za-z]+(?:\([^)]*\))?|\r)*', line)
+    at = m.end()
+    rest = line[at:]
+    blanks = len(rest) - len(rest.lstrip(' \u3000'))
+    indent = sum(0.5 if c == ' ' else 1 for c in rest[:blanks])
+    shown = bool(_SCALE.sub('', rest).strip(' \u3000\r'))
+    return at, indent, shown
 
 
 def page_settings(page):
@@ -170,6 +184,8 @@ def page_settings(page):
                 cur['ANNOTATION'] = True
             elif m.group(1) == 'PAGE_BEGIN':
                 cur.pop('ANNOTATION', None)
+            elif m.group(1) == 'ALIGN':
+                cur['ALIGN'] = (m.group(2) or '').strip().upper()
             else:
                 try:
                     cur[m.group(1)] = float(m.group(2))
@@ -179,25 +195,43 @@ def page_settings(page):
     return out
 
 
-def squeezed(text, cells, japanese):
-    """The archive text drawn narrower, when a line is wider than the frame's @FONT_NUM_X cells (or than the widest line
-    of the Japanese, which some pages let run a little over): the whole text under @s(k, 1) ... @/s, the text's own
-    scales multiplied by k. A line indented with blanks loses them first."""
-    room = max(cells - SQUEEZE_MARGIN, max(line_widths(japanese)))
-    # A line too wide gives up the blanks it is indented with (centred or right-aligned lines) before the text shrinks.
+def squeezed(text, cells, japanese, centred=False):
+    """The archive text fitted to its frame of @FONT_NUM_X cells. The Japanese indents every line of some pages by a
+    full-width blank that keeps the text off the frame's border; the Korean lines get it too. A line wider than the
+    frame (or than the widest line of the Japanese, which some pages let run a little over) on a poem page first gives up
+    the blanks it is indented with beyond the other lines', then the whole text is drawn narrower under @s(k, 1) ... @/s, its own scales
+    multiplied by k. Centred lines (@ALIGN( CENTER )) run over both edges and keep a cell clear of each. Lines drawn larger (the prophecy poems, italic) keep two and a half cells clear of the frame's edge."""
     lines = text.split('\n')
-    for n in range(len(lines)):
-        while line_widths('\n'.join(lines))[n] > room:
-            m = re.match(r'(?:@/?[A-Za-z]+(?:\([^)]*\))?|\r)*', lines[n])
-            at = m.end()
-            if at >= len(lines[n]) or lines[n][at] not in ' \u3000':
+    base = min((ind for _, ind, shown in map(_lead, japanese.split('\n')) if shown), default=0)
+    for n, line in enumerate(lines):
+        at, ind, shown = _lead(line)
+        if shown and ind < base:
+            pad = base - ind
+            lines[n] = line[:at] + '\u3000' * int(pad) + ' ' * int((pad % 1) * 2) + line[at:]
+    # Only the indent beyond the one every line has is given up: the text keeps its left edge.
+    keep = min((ind for _, ind, shown in map(_lead, lines) if shown), default=0)
+    # A Japanese line that runs over the frame mostly ends in punctuation drawn in the left half of its cell.
+    japanese = re.sub(r'[、。，．」』）](?=[ \u3000]*\r?$)', '.', japanese, flags=re.M)
+    jp = line_widths(japanese, scaled=True)
+    margin = 2 if centred else SQUEEZE_MARGIN
+    room = max(cells, max((w for w, big in jp if not big), default=0)) - margin
+    room_big = min(room, max(cells - 2.5, max((w for w, big in jp if big), default=0)))
+    def over(n):
+        w, big = line_widths('\n'.join(lines), scaled=True)[n]
+        return w > (room_big if big else room)
+    # Only the poems drawn larger give up indent; elsewhere a deep indent keeps the text clear of a picture.
+    poem = any(big for _, big in jp)
+    for n in range(len(lines) if poem else 0):
+        while over(n):
+            at, ind, _ = _lead(lines[n])
+            if ind - (0.5 if lines[n][at] == ' ' else 1) < max(base, keep):
                 break
             lines[n] = lines[n][:at] + lines[n][at + 1:]
     text = '\n'.join(lines)
-    widest = max(line_widths(text))
-    if widest <= room:
+    k = min([1.0] + [(room_big if big else room) / w for w, big in line_widths(text, scaled=True) if w])
+    if k >= 1.0:
         return text
-    k = max(MIN_SQUEEZE, room / widest)
+    k = max(MIN_SQUEEZE, k)
     def scale(m):
         if m.group(0) == '@/s':
             return f'@s( {k:.3f}, 1 )'
@@ -320,10 +354,11 @@ def cmd_sheets(args):
             page = ot.parse_page(ot.read_resource(copies[-1:]))
             for i, st in enumerate(page_settings(page)):
                 if page.kinds[i] == 'text' and st.get('FONT_NUM_X'):
-                    layout.setdefault((resource, i), (st['FONT_NUM_X'], page.texts[i]))
+                    layout.setdefault((resource, i), (st['FONT_NUM_X'], page.texts[i], st.get('ALIGN') == 'CENTER'))
             jp, ko = page_title(page), korean_pages.get(resource) and page_title(korean_pages[resource])
             if jp and ko and ko != jp and not any('\u3040' <= c <= '\u30ff' for c in ko):
-                titles.setdefault(jp, ko)
+                # The viewer draws the title without ASCII blanks; a full-width one keeps the words apart.
+                titles.setdefault(jp, ko.replace(' ', '\u3000'))
     def squeeze(key, text):
         if key not in layout:
             return text
