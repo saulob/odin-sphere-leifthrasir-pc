@@ -57,6 +57,21 @@ so the saved card is kept.
 `dxgi.dll`. `Launcher telemetry:` lines report the effective VSync, the selected renderer and, once, the frame rate, frame
 times and UI thread CPU use.
 
+## Window size
+
+**Window size** (Display) is the size of the game window in Windowed mode, in pixels: 1280 × 720, 1600 × 900,
+1920 × 1080 (the game's own size), 2560 × 1440 or 3840 × 2160 at 16:9, with the widths following the Aspect Ratio. All are
+listed whatever the monitor, and the saved value is exactly the one chosen. It is separate from **Render resolution**.
+
+A size that fits the monitor opens unchanged. One that does not fit opens smaller, keeping its shape, until the whole
+window, title bar included, fits the monitor's usable area. The window opens centred there. The invisible side borders
+Windows adds may overhang the screen edges and do not reduce the size. This is applied at start only: the saved Window size
+is not changed, and a window you resize afterwards is left alone.
+
+The log's `Window fit:` line gives the monitor and usable area, the display scale, the window borders (reported by the
+system, or estimated when it cannot report them), the requested and fitted sizes and why the size was reduced, if it was.
+The `Window: display ...` line that follows gives the size the window actually has.
+
 ## Frame rate
 
 The **Frame rate** row is on the Gameplay page, directly above Frame rate in title. It is not a renderer setting: the same

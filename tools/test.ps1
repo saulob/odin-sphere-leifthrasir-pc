@@ -283,7 +283,7 @@ $steps = @(
     (Step 'Launcher' 'worker.ps1 (stand-in npx): placeholders, missing files, dry run, failures; nothing deployed' 'worker-script' -Block { Invoke-PowerShellScript 'worker-script' 'tests\worker_script_tests.ps1' }),
     (Step 'Launcher' 'launcher window renderer and pacing: Direct3D 11 order and module pins, software fallback, recovery file, startup failure, 60 FPS cap, minimized, VSync, telemetry, existing settings' -Target 'osl-launcher-frame-tests'),
     (Step 'Launcher' 'sidebar page icons and header art' -Target 'osl-launcher-asset-tests'),
-    (Step 'Launcher' 'window fit' -Target 'osl-window-tests'),
+    (Step 'Launcher' 'game window size: reported 1920x1080 on 1920x1200, monitors, display scales, real and estimated borders, one proportional reduction, centring' -Target 'osl-window-tests'),
     (Step 'Launcher' 'Portuguese (Brazil) launcher and in-game UI text: table, language switch, composed text, rows for every drawn literal' -Target 'osl-ui-text-tests' -Expect @(
         '(?m)^  source scan: \d+ files \(\+\d+ TRG\), \d+ UI literals, 0 without a row, 0 drawn without Tr', '(?m)^  data tables: 0 without a row')),
     (Step 'Updater' 'versions, release JSON, SHA-256, ZIP safety, staging, protected game and user data, jobs, install, rollback, address policy' -Target 'osl-update-tests'),

@@ -891,8 +891,6 @@ private:
         launcher_->SetStatus(TrValue("Install failed: " + Tr(install_failure_)), 8.0);
     }
 
-    const Display* SelectedDisplay() const { return DisplayForSetting(displays_, settings_.GetInt(kMonitorKey, 1)); }
-
     const OslAspectRatio& SavedAspectRatio() const {
         return osl_aspect_ratios[osl_aspect_index(settings_.Get(kAspectRatioKey, kDefaultAspectRatio).c_str())];
     }
@@ -958,13 +956,9 @@ private:
             height = kDefaultWindowHeight;
         }
         const WindowSize current{width, height};
-        const Display* display = SelectedDisplay();
         if (ImGui::BeginCombo("##window_size", WindowSizeLabel(current).c_str())) {
             for (const WindowSize size : WindowSizesFor(SavedAspectRatio())) {
                 const bool selected = size == current;
-                if (!selected && display && !WindowSizeFits(size, *display)) {
-                    continue;
-                }
                 if (ImGui::Selectable(WindowSizeLabel(size).c_str(), selected) && !selected) {
                     settings_.SetInt(kWindowWidthKey, size.width);
                     settings_.SetInt(kWindowHeightKey, size.height);

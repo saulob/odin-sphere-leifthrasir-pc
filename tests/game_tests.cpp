@@ -50,6 +50,7 @@
 #include "osl_settings.h"
 #include "osl_launcher.h"
 #include "osl_title.h"
+#include "osl_window_fit.h"
 #include "placement.h"
 #include "runtime_log.h"
 #include "settings.h"
@@ -641,6 +642,57 @@ void TestRenderer() {
         std::ofstream(file, std::ios::trunc) << "renderer = bogus\n";
         OslSettings::Values values;
         CHECK(OslSettings::Read(file.string(), values) && values.renderer.load() == OslRenderer::Vulkan);
+    }
+}
+
+// Window size from the launcher's list, through osl.ini, to the fit the game window applies.
+void TestWindowSize() {
+    const std::vector<WindowSize> standard = {{1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3840, 2160}};
+    CHECK(WindowSizesFor(osl_aspect_ratios[0]) == standard);
+    for (const OslAspectRatio& aspect : osl_aspect_ratios) {
+        CHECK(WindowSizesFor(aspect).size() == std::size(kWindowHeights));
+    }
+
+    const std::filesystem::path file = TempDir("window-size") / "osl.ini";
+    LauncherSettings settings(file);
+    for (const WindowSize size : standard) {
+        settings.SetInt(kWindowWidthKey, size.width);
+        settings.SetInt(kWindowHeightKey, size.height);
+        CHECK(settings.Save());
+        OslSettings::Values values;
+        CHECK(OslSettings::Read(file.string(), values));
+        CHECK(values.requested_width.load() == size.width && values.requested_height.load() == size.height);
+    }
+
+    settings.SetInt(kWindowWidthKey, 1920);
+    settings.SetInt(kWindowHeightKey, 1080);
+    CHECK(settings.Save());
+    const std::string saved = ReadFile(file);
+    OslSettings::Values values;
+    CHECK(OslSettings::Read(file.string(), values));
+    const auto fit = [&values](int area_w, int area_h) {
+        return FitWindowToArea(values.requested_width, values.requested_height, {31, 8, 8, 8}, 0, 0, area_w, area_h);
+    };
+    const WindowFit reported = fit(1920, 1160);
+    CHECK(reported.width == 1920 && reported.height == 1080);
+    const WindowFit small = fit(1366, 728);
+    CHECK(small.width < 1366 && small.height < 728);
+    CHECK(values.requested_width.load() == 1920 && values.requested_height.load() == 1080);
+    CHECK(ReadFile(file) == saved);
+
+    const std::filesystem::path root(OSL_SOURCE_DIR);
+    const std::string launcher = ReadFile(root / "launcher" / "launcher.cpp");
+    const size_t combo = launcher.find("void WindowSizeCombo()");
+    const size_t combo_end = launcher.find("\n    }\n", combo);
+    CHECK(combo != std::string::npos && combo_end != std::string::npos);
+    CHECK(launcher.substr(combo, combo_end - combo).find("Display") == std::string::npos);
+
+    // The window is fitted once, when it is created: resizing, F11 and a monitor change never reduce it again.
+    const std::string window = ReadFile(root / "gpu" / "shim" / "window.cpp");
+    const size_t constructed = window.find("void WindowSDL::ApplyDisplayMode");
+    for (const char* call : {"FitWindowToArea(", "SDL_SetWindowSize(", "EstimatedBorders("}) {
+        const size_t at = window.find(call);
+        CHECK(at != std::string::npos && at < constructed && window.find(call, at + 1) == std::string::npos);
     }
 }
 
@@ -6482,6 +6534,7 @@ int main(int argc, char** argv) {
     TestPadWiring();
     TestPresentation();
     TestRenderer();
+    TestWindowSize();
     TestWindowTitle();
     TestFrameCounterAndNotices();
     TestNoRuntimeOverlay();

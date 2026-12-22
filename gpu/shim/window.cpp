@@ -80,7 +80,6 @@ WindowSDL::WindowSDL(s32 width_, s32 height_, const char* title, GraphicsApi api
     int window_height = settings.requested_height > 0 ? settings.requested_height.load() : height_;
     int window_x = SDL_WINDOWPOS_CENTERED, window_y = SDL_WINDOWPOS_CENTERED;
     if (display) {
-        osl::FitToDisplay(window_width, window_height, *display);
         window_x = window_y = SDL_WINDOWPOS_CENTERED_DISPLAY(display->id);
     }
     SDL_PropertiesID props = SDL_CreateProperties();
@@ -146,11 +145,18 @@ WindowSDL::WindowSDL(s32 width_, s32 height_, const char* title, GraphicsApi api
     if (display) {
         // Hidden until the real title bar and frame are known, so the decorated window is fitted and centred once.
         osl::WindowBorders borders;
-        SDL_GetWindowBordersSize(window, &borders.top, &borders.left, &borders.bottom, &borders.right);
+        const bool reported =
+            SDL_GetWindowBordersSize(window, &borders.top, &borders.left, &borders.bottom, &borders.right);
+        if (!reported) {
+            borders = osl::EstimatedBorders(display->scale);
+        }
         const osl::WindowFit fit = osl::FitWindowToArea(window_width, window_height, borders, display->usable.x,
                                                         display->usable.y, display->usable.w, display->usable.h);
-        window_width = fit.width;
-        window_height = fit.height;
+        std::printf("Window fit: bounds %dx%d, usable %dx%d, scale %.2f, %s borders top %d left %d bottom %d right %d, "
+                    "requested %dx%d, fitted %dx%d, reduction: %s\n",
+                    display->bounds.w, display->bounds.h, display->usable.w, display->usable.h, display->scale,
+                    reported ? "reported" : "estimated", borders.top, borders.left, borders.bottom, borders.right,
+                    window_width, window_height, fit.width, fit.height, osl::WindowLimitReason(fit.limit));
         SDL_SetWindowSize(window, fit.width, fit.height);
         SDL_SetWindowPosition(window, fit.x, fit.y);
     }
@@ -165,10 +171,10 @@ WindowSDL::WindowSDL(s32 width_, s32 height_, const char* title, GraphicsApi api
     height = h;
     LOG_INFO(Frontend, "Window {}x{} on {}", w, h, driver);
     const std::string display_name = display && !display->name.empty() ? " (" + display->name + ")" : "";
-    std::printf("Window: display %d of %zu%s, requested %dx%d, VSync %s, frame rate in title %s, "
+    std::printf("Window: display %d of %zu%s, size %dx%d, VSync %s, frame rate in title %s, "
                 "resolution in title %s\n",
-                display ? int(display - displays.data()) + 1 : 0, displays.size(), display_name.c_str(),
-                window_width, window_height, settings.vsync ? "on" : "off", settings.show_fps_title ? "on" : "off",
+                display ? int(display - displays.data()) + 1 : 0, displays.size(), display_name.c_str(), w, h,
+                settings.vsync ? "on" : "off", settings.show_fps_title ? "on" : "off",
                 settings.show_resolution_title ? "on" : "off");
 }
 

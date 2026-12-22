@@ -190,7 +190,7 @@ Everything is kept next to the program (next to the AppImage on Linux):
 ## The launcher
 
 - **Play**: install or reinstall the game from your `.pkg`, the **Ready to play** status and **Show this launcher**
-- **Display**: display mode, window size, monitor, Aspect Ratio, Renderer (Auto, Vulkan, OpenGL, and on Windows Direct3D 11), graphics card, VSync, Presentation, FSR 1 upscaling and RCAS sharpening
+- **Display**: display mode, window size, monitor, Aspect Ratio, Renderer (Auto, Vulkan, OpenGL, and on Windows Direct3D 11), graphics card, VSync, Presentation, FSR 1 upscaling and RCAS sharpening. A window size that fits the monitor opens unchanged; one that would not fit opens smaller and centred, within its usable area, and your saved size is not changed
 - **Graphics**: Render resolution, SMAA anti-aliasing and anisotropic texture filtering
 - **Gameplay**: Menu & Subtitles language (every build), **Skip intro**, **Unlock Bookshelf**, **Frame rate**, frame rate and render resolution in the title, and the in-game frame counter
 - **Saves**: the saves of every supported region, with **Create backup**, **Export PS4 save**, **Import PS4 save** (also a decrypted PS Vita save), **Import backup** and the list of backups to restore, import or delete
