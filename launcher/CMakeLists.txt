@@ -254,6 +254,13 @@ target_link_libraries(osl-shop-tests PRIVATE osl_launcher_core)
 set_target_properties(osl-shop-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_compile_options(osl-shop-tests PRIVATE -Wall -Wextra -Werror)
 
+# The key door prompt: the local prepared builds' own routine and C library over the text served; no window, no game.
+add_executable(osl-key-door-tests EXCLUDE_FROM_ALL ../tests/key_door_tests.cpp)
+target_compile_definitions(osl-key-door-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-key-door-tests PRIVATE osl_launcher_core)
+set_target_properties(osl-key-door-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-key-door-tests PRIVATE -Wall -Wextra -Werror)
+
 # The Saves page's logic on synthetic saves in a temporary folder; no window, no game (tools\test.ps1).
 add_executable(osl-save-page-tests EXCLUDE_FROM_ALL ../tests/save_page_tests.cpp)
 target_compile_definitions(osl-save-page-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")

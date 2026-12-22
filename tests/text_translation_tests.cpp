@@ -25,6 +25,7 @@
 #include "game_text.h"
 #include "game_translation.h"
 #include "prologue_translation.h"
+#include "served_archive.h"
 #include "settings.h"
 #include "text_glyphs.h"
 #include "test_support.h"
@@ -69,6 +70,8 @@ uintptr_t runtime_lookup(const RuntimeExport *, size_t, const char *) { return 0
 int runtime_savedata_protects(const char *) { return 0; }
 
 using namespace osl;
+using osl_test::OverlayBuf;
+using osl_test::ServedContainer;
 
 namespace {
 
@@ -203,6 +206,9 @@ void TestControlSyntax() {
     CHECK(!CheckTranslation(en, "Pressione @#(106) para @c(6)atacar, %d vezes. ##(JUMP)").empty());
     CHECK(!CheckTranslation("Max Chain (%d)", "Combo máx. (%d) 10%").empty());
     CHECK(CheckTranslation("Recover 20% HP", "Recupera 20% de HP").empty());
+    CHECK(!CheckTranslation("Use %d %s", "Usar %s x%d").empty() && CheckTranslation("Use %d %s", "Usar %s x%d", true).empty());
+    CHECK(!CheckTranslation("Use %d %s", "Usar %s", true).empty() && !CheckTranslation("Use %d %s", "Usar %s x%s", true).empty());
+    CHECK(ValueConversions("%g%% %02d") == (std::vector<std::string>{"%g", "%02d"}));
     CHECK(!CheckTranslation("Recover 20% HP", "Recupera %d de HP").empty());
     CHECK(!CheckTranslation("Text", "").empty());
     CHECK(!CheckTranslation("Text", "Ã©").empty());
@@ -608,48 +614,6 @@ void TestRealGlyphs(const std::filesystem::path& prepared) {
     }
 }
 
-// The bytes a reader of the archive gets through its overlay.
-class OverlayBuf : public std::streambuf {
-public:
-    OverlayBuf(const std::filesystem::path& file, const ArchiveOverlay& overlay) : file_(file, std::ios::binary), overlay_(overlay) {}
-
-    bool Read(uint64_t offset, size_t size, std::vector<uint8_t>& out) {
-        out.assign(size, 0);
-        file_.clear();
-        file_.seekg(int64_t(offset));
-        file_.read(reinterpret_cast<char*>(out.data()), std::streamsize(size));
-        for (const auto& [at, bytes] : overlay_.patches) {
-            const uint64_t lo = std::max(at, offset), hi = std::min(at + bytes->size(), offset + size);
-            if (lo < hi) std::memcpy(out.data() + (lo - offset), bytes->data() + (lo - at), hi - lo);
-        }
-        return offset + size <= overlay_.length;
-    }
-
-protected:
-    pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode) override {
-        pos_ = dir == std::ios_base::beg ? uint64_t(off) : dir == std::ios_base::cur ? pos_ + off : overlay_.length + off;
-        setg(nullptr, nullptr, nullptr);
-        return pos_type(off_type(pos_));
-    }
-    pos_type seekpos(pos_type p, std::ios_base::openmode m) override { return seekoff(off_type(p), std::ios_base::beg, m); }
-    int_type underflow() override {
-        if (pos_ >= overlay_.length) return traits_type::eof();
-        const size_t n = size_t(std::min<uint64_t>(sizeof(chunk_), overlay_.length - pos_));
-        std::vector<uint8_t> bytes;
-        Read(pos_, n, bytes);
-        std::memcpy(chunk_, bytes.data(), n);
-        setg(chunk_, chunk_, chunk_ + n);
-        pos_ += n;
-        return traits_type::to_int_type(chunk_[0]);
-    }
-
-private:
-    std::ifstream file_;
-    const ArchiveOverlay& overlay_;
-    uint64_t pos_ = 0;
-    char chunk_[65536];
-};
-
 struct FileState {
     uintmax_t size = 0;
     std::filesystem::file_time_type time;
@@ -666,21 +630,6 @@ FileState StateOf(const std::filesystem::path& file) {
     in.read(s.head.data(), std::streamsize(s.head.size()));
     s.head.resize(size_t(in.gcount()));
     return s;
-}
-
-// A text container read back through the overlay, or nothing.
-std::optional<TextContainer> ServedContainer(const std::filesystem::path& app0, const ServedArchive& served, std::string_view entry_path) {
-    OverlayBuf buf(app0 / served.archive, served.overlay);
-    std::istream in(&buf);
-    CpkArchive archive;
-    if (!archive.OpenStream(in)) return std::nullopt;
-    const CpkEntry* entry = archive.Find(entry_path);
-    if (!entry) return std::nullopt;
-    std::vector<uint8_t> data;
-    if (!buf.Read(entry->offset, entry->size, data)) return std::nullopt;
-    if (entry->compressed()) data = CrilaylaDecompress(data);
-    const std::optional<std::string> resource = TextResourceOf(entry_path);
-    return resource ? ParseTextContainer(*resource, data) : std::nullopt;
 }
 
 // The served unit of a resource read back through the overlay, or nothing.
@@ -862,7 +811,7 @@ void TestRealBuilds() {
             size_t served = 0, candidates = 0;
             std::map<std::string, size_t> why;
             std::vector<std::string> units = ServedUnits(*resource, *was, pt, corpus, &source->units, nullptr, nullptr,
-                                                         true, full.glyphs, served, candidates, why);
+                                                         true, full.glyphs, served, candidates, why, eu->folder);
             es_candidates += candidates;
             es_served += served;
             if (!served) continue;

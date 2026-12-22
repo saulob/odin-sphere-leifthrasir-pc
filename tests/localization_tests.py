@@ -53,6 +53,8 @@ for bad, why in [('Pressione para @c(6)atacar@/c %d vezes.', 'missing button'),
                  ('Pressione @#(106) para @c(6)atacar@/c %d vezes �.', 'replacement character'),
                  ('TODO', 'placeholder'), ('', 'empty')]:
     check(bool(C.check_translation(en, bad)), why)
+check(bool(C.check_translation('Use %d %s', 'Usar %s x%d')) and not C.check_translation('Use %d %s', 'Usar %s x%d', reordered=True)
+      and bool(C.check_translation('Use %d %s', 'Usar %s', reordered=True)), 'reordered conversions')
 check(bool(C.check_translation('One line', 'Uma\nlinha', {'max_lines': 1, 'max_line': 8})), 'too many lines')
 check(not C.check_translation('Text', 'não informações opções coração ÃÕÇ ãõç'), 'Portuguese letters')
 check(not hasattr(C, 'fold') and C.needs_glyph('ã') and C.needs_glyph('º') and not C.needs_glyph('×'), 'no folding, glyph letters')

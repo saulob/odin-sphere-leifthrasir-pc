@@ -312,6 +312,7 @@ $steps = @(
     (Step 'Features' 'Menu & Subtitles: English and Portuguese (Brazil) on every build, saved choice across builds, text containers, control tokens, Portuguese letters, embedded corpus, real archives through the overlay (known fingerprint served, changed one refused, no game file written)' -Target 'osl-text-tests' -Expect @('(?m)^text translation: OK', '(?m)^fingerprint check: ', '(?m)^visual telemetry: \d+ watched',
         '(?m)^Localization visual: PT-BR served prologue asset archive=Odin2_RE_ES\.CPK entry=GUI/REHD_Installation\.mbs',
         '(?m)^Localization visual WARNING: untranslated localized asset archive=Odin2_RE_ES\.CPK entry=Other/HD_M00\.ftx source=ES')),
+    (Step 'Features' 'key door prompt (OSL-PKF7C9) through the game''s own routine and C library on every prepared build and language: one or several keys, missing keys, the reported fault reproduced with the old text' -Target 'osl-key-door-tests' -Expect '(?m)^Key door: [1-9]\d* of \d+ builds run on real files'),
     (Step 'Features' 'localized visual telemetry: an entry reported on its first read only, PT-BR hit, replacement miss, untranslated asset, unwatched file silent, session summary' 'osl-runtime-overlay-tests-telemetry' 'osl-runtime-overlay-tests' -Expect @(
         '(?m)^runtime file overlay: OK',
         '(?m)^Localization visual: PT-BR served prologue asset archive=Odin2_RE_ES\.CPK entry=GUI/REHD_Installation\.mbs',

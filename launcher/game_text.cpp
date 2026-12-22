@@ -386,6 +386,12 @@ std::vector<std::string> Arguments(std::string_view text) {
     return out;
 }
 
+std::vector<std::string> ValueConversions(std::string_view text) {
+    std::vector<std::string> out = Conversions(text);
+    std::erase(out, "%%");
+    return out;
+}
+
 std::string VisibleText(std::string_view text) {
     std::string out;
     for (size_t i = 0; i < text.size();) {
@@ -450,7 +456,7 @@ bool Translatable(std::string_view text) {
     return std::any_of(seen.begin(), seen.end(), IsAlpha) && seen != "---" && seen != "DUMMY" && seen != "dummy";
 }
 
-std::vector<std::string> CheckTranslation(std::string_view english, std::string_view pt) {
+std::vector<std::string> CheckTranslation(std::string_view english, std::string_view pt, bool reordered) {
     std::vector<std::string> problems;
     if (Strip(pt).empty()) return {"empty translation"};
     if (!ValidUtf8(pt)) return {"not UTF-8"};
@@ -471,7 +477,12 @@ std::vector<std::string> CheckTranslation(std::string_view english, std::string_
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     if (a != b) problems.emplace_back("control tokens differ");
-    if (Conversions(english) != Conversions(pt)) problems.emplace_back("printf conversions differ");
+    std::vector<std::string> wanted = Conversions(english), given = Conversions(pt);
+    if (reordered) {
+        std::sort(wanted.begin(), wanted.end());
+        std::sort(given.begin(), given.end());
+    }
+    if (wanted != given) problems.emplace_back("printf conversions differ");
     if (IsFormat(english) && LonePercents(english) != LonePercents(pt)) problems.emplace_back("lone % count differs");
     return problems;
 }

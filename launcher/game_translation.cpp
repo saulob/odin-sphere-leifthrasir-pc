@@ -86,6 +86,11 @@ void LoadPortuguese(TextCorpus& corpus, const json::Value& root) {
         } else {
             corpus.portuguese[hash] = text;
         }
+        const json::Value* reordered = e.Find("reordered");
+        const json::Value* builds = reordered ? reordered->Find("builds") : nullptr;
+        for (const json::Value& build : builds ? builds->array : std::vector<json::Value>{}) {
+            corpus.portuguese_reordered[{build.string, hash}] = reordered->StringOr("pt_br");
+        }
     }
 }
 
@@ -362,7 +367,7 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
                                      const std::unordered_map<size_t, std::vector<std::string>>* map,
                                      const std::unordered_map<size_t, size_t>* from, bool index_aligned,
                                      const TextGlyphs& glyphs, size_t& served, size_t& candidates,
-                                     std::map<std::string, size_t>& reasons) {
+                                     std::map<std::string, size_t>& reasons, std::string_view build) {
     std::vector<std::string> out = slot.units;
     const bool native_english = english == nullptr;
     const std::vector<std::string>& source = native_english ? slot.units : *english;
@@ -406,12 +411,16 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
             }
         }
         std::string text;
+        bool reordered = false;
         if (language.source == TextSource::kPortEnglish) {
             text = en;
         } else {
             const std::string hash = TextSha256(en);
             const auto only = corpus.portuguese_only.find({resource, j});
-            if (only != corpus.portuguese_only.end() && only->second.first == hash) {
+            if (const auto it = corpus.portuguese_reordered.find({std::string(build), hash}); it != corpus.portuguese_reordered.end()) {
+                text = it->second;
+                reordered = true;
+            } else if (only != corpus.portuguese_only.end() && only->second.first == hash) {
                 text = only->second.second;
             } else if (const auto it = corpus.portuguese.find(hash); it != corpus.portuguese.end()) {
                 text = it->second;
@@ -422,12 +431,14 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
                               : "not translated"];
                 continue;
             }
-            if (!CheckTranslation(en, text).empty()) {
+            if (!CheckTranslation(en, text, reordered).empty()) {
                 ++reasons["translation refused by validation"];
                 continue;
             }
         }
-        if (!native_english && !index_aligned && Arguments(text) != Arguments(native)) {
+        const std::vector<std::string> slot_values = ValueConversions(native);
+        const bool order_differs = !reordered && !slot_values.empty() && ValueConversions(text) != slot_values;
+        if (!native_english && (index_aligned ? order_differs : Arguments(text) != Arguments(native))) {
             ++reasons["arguments differ from the slot's record"];
             continue;
         }
@@ -924,7 +935,7 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
             size_t served = 0, candidates = 0;
             std::vector<std::string> units =
                 ServedUnits(*resource, *container, language, corpus, source, map, from, index_aligned, result.glyphs,
-                            served, candidates, result.reasons);
+                            served, candidates, result.reasons, build.folder);
             result.corpus += candidates;
             result.served += served;
             result.kept += candidates - served;

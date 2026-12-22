@@ -101,8 +101,9 @@ def needs_glyph(ch):
     return (0xC0 <= ord(ch) <= 0x24F and ch not in '×÷') or ch in 'ªº'
 
 
-def check_translation(english, pt, limits=None):
-    """Problems of `pt` as the translation of `english`; empty when it may be served."""
+def check_translation(english, pt, limits=None, reordered=False):
+    """Problems of `pt` as the translation of `english`; empty when it may be served. `reordered` lets its conversions
+    change places."""
     problems = []
     if not pt or not pt.strip():
         return ['empty translation']
@@ -125,7 +126,7 @@ def check_translation(english, pt, limits=None):
     se, sp = ot.signature(english), ot.signature(pt)
     if se[0] != sp[0]:
         problems.append(f'control tokens differ: {list(se[0])} vs {list(sp[0])}')
-    if se[1] != sp[1]:
+    if (sorted(se[1]) != sorted(sp[1])) if reordered else (se[1] != sp[1]):
         problems.append(f'printf conversions differ: {list(se[1])} vs {list(sp[1])}')
     if not ot.is_format(english) and ot.conversions(pt):
         problems.append('adds a printf conversion')

@@ -84,5 +84,8 @@ python scripts/localization/visual_parity.py check        # every officially loc
 - Translate the English; other languages are context only.
 - Keep every control sequence (`@#(N)`, `##(KEY)`, `$$(N)`, `@c(..)…@/c`, `@s`, `@y`, `@w(N)`, `@b`, `@i`, `@C`, `@F`)
   and the printf conversions of a format record in order. `20% or` is prose.
+- The Spanish slot's executable passes some arguments in another order than the English one (`Usar %s x%d`). Such an
+  entry carries `reordered`: the text in that order and the builds it is for. Any other text whose arguments are not in
+  the order of the slot's record is not served.
 - Never use more lines than any shipped language uses for the record; ArchiveViewer pages keep CRLF.
 - Letters: ASCII and `á à â ã é ê í ó ô õ ú ü ç` with capitals (no `ª º`: no font draws them).
