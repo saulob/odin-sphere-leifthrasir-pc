@@ -36,7 +36,7 @@ add_library(osl_launcher_core STATIC bookshelf.c boot_image.cpp build_diagnostic
     page_icons.cpp pad_capture.cpp paths.cpp pkg_extract.cpp prompt_layouts.cpp prompt_text.cpp report_history.cpp resolution.c settings.cpp skip_intro.c title_exit_assets.cpp title_menu_exit.c
     save_backup.cpp save_data.cpp save_discovery.cpp save_file_io.cpp save_import.cpp save_page_model.cpp save_sfo.cpp save_zip.cpp
     trophy_content.cpp ${PROJECT_SOURCE_DIR}/src/lzcnt_compat.c ${PROJECT_SOURCE_DIR}/src/cheats.c
-    ${PROJECT_SOURCE_DIR}/src/button_config.c
+    ${PROJECT_SOURCE_DIR}/src/button_config.c ${PROJECT_SOURCE_DIR}/src/shop_watch.c
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_data.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_key.cpp
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_pack.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_runtime.cpp
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_service.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_store.cpp
@@ -246,6 +246,13 @@ target_include_directories(osl-cheats-tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_link_libraries(osl-cheats-tests PRIVATE osl_launcher_core)
 set_target_properties(osl-cheats-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_compile_options(osl-cheats-tests PRIVATE -Wall -Wextra -Werror)
+
+# Refined's shop sale: the local prepared builds' own routines run in memory, and the sale watch; no window, no game.
+add_executable(osl-shop-tests EXCLUDE_FROM_ALL ../tests/shop_sale_tests.cpp)
+target_compile_definitions(osl-shop-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-shop-tests PRIVATE osl_launcher_core)
+set_target_properties(osl-shop-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-shop-tests PRIVATE -Wall -Wextra -Werror)
 
 # The Saves page's logic on synthetic saves in a temporary folder; no window, no game (tools\test.ps1).
 add_executable(osl-save-page-tests EXCLUDE_FROM_ALL ../tests/save_page_tests.cpp)

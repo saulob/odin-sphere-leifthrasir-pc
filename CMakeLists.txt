@@ -65,6 +65,7 @@ set(OSL_RUNTIME_SOURCES
     src/runtime_memory.c
     src/runtime_mutex.c
     src/runtime_pad.c
+    src/runtime_shop.c
     src/runtime_platform.c
 
     src/runtime_redzone.c

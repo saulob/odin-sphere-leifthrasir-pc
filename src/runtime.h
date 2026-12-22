@@ -57,6 +57,8 @@ uintptr_t runtime_eventflag_resolve(const char *name);
 void runtime_pad_set_settings(const char *settings_file);
 uintptr_t runtime_pad_resolve(const char *name);
 void runtime_pad_report(void);
+void runtime_shop_start(const unsigned char *image, uint64_t size);
+void runtime_shop_pad_read(uint32_t buttons);
 void runtime_sema_report(void);
 unsigned runtime_sema_waiters(uint32_t id);
 uintptr_t runtime_time_resolve(const char *name);

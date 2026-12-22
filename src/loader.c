@@ -1134,6 +1134,7 @@ int main(int argc, char **argv) {
     install_text_glyphs(image,size);
     install_prompt_word(image,size);
     apply_evade_buttons(known_build,size);
+    if (known_build) runtime_shop_start(image,size);
     unsigned char *cheat_stubs=image+round_page(size)+lzcnt_stub_bytes+bookshelf_stub_bytes+title_exit_stub_bytes;
     if (install_cheats(settings_file,known_build,segments,ns,size,cheat_stubs,cheat_stubs+cheat_stub_bytes)) protect(cheat_stubs,cheat_stub_bytes,5);
 #ifdef _WIN32

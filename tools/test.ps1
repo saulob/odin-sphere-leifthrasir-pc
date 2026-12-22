@@ -27,7 +27,7 @@
   built (build\cmake\clang64\bin\bug-report-request.json); that file is deleted before the Launcher group runs, so a
   request left by an earlier run is never used.
 .PARAMETER Group
-  Runtime, RuntimeStability, SaveData, CPU, Packages, Controls, Launcher, Updater, Features, Graphics, or All (the default). Several can be given.
+  Runtime, RuntimeStability, SaveData, CPU, Packages, Controls, Shop, Launcher, Updater, Features, Graphics, or All (the default). Several can be given.
 .PARAMETER TimeoutSeconds
   Fails a test that runs longer than this.
 .PARAMETER Verbose
@@ -50,7 +50,7 @@ $showVerbose = [bool]($PSBoundParameters.ContainsKey('Verbose') -and $PSBoundPar
 $VerbosePreference = 'SilentlyContinue'
 $root = $script:RepoRoot
 $buildDir = Join-Path $root 'build\cmake\clang64'
-$groupOrder = @('Runtime', 'RuntimeStability', 'SaveData', 'CPU', 'Packages', 'Controls', 'Launcher', 'Updater', 'Features', 'Graphics')
+$groupOrder = @('Runtime', 'RuntimeStability', 'SaveData', 'CPU', 'Packages', 'Controls', 'Shop', 'Launcher', 'Updater', 'Features', 'Graphics')
 # powershell -File passes "-Group A,B" as one string.
 $Group = @($Group | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($name in $Group) {
@@ -278,6 +278,7 @@ $steps = @(
     (Step 'Packages' 'scripts\game_profiles.py: releases that share a package identity, told apart by eboot.bin' 'game-profiles' -Block { Invoke-ProfileTests }),
     (Step 'Packages' 'patch workflow (cmake script, synthetic files)' 'patch-workflow' -Block { Invoke-PatchWorkflow }),
     (Step 'Controls' 'controller bindings, persistence, invalid values, reset and shared buttons; Evade on every face, shoulder and trigger button through the game''s own Button Config and conflict check; prompts of both engines after a rebinding, PlayStation and Xbox art, Portuguese (Brazil), every supported build' 'osl-tests-controls' 'osl-tests' -Block { Invoke-TestExe 'osl-tests-controls' 'osl-tests' @('(?m)^controls: OK \(', '(?m)^Controller remapping: \d+ of \d+ builds verified on real files') @('--controls') }),
+    (Step 'Shop' 'Refined shop sales through the game''s own routines on every prepared build: single, bulk, stacks, full counter, last item, Yes and No, consecutive sales, gold and items kept, commands back; the sale log' -Target 'osl-shop-tests' -Expect '(?m)^Shop sale: [1-9]\d* of \d+ builds run on real files'),
     (Step 'Launcher' 'Bug Report: JSON, service address, log choice, privacy filter, report and preview, client against a stand-in transport, My Reports, nothing sent on its own' -Target 'osl-bug-report-tests'),
     (Step 'Launcher' 'Bug Report service (Node, disposable database): submission, receipts, limits, retention, admin, dashboard, and the launcher''s own request' 'bug-report-service' -Block { Invoke-BugReportService }),
     (Step 'Launcher' 'worker.ps1 (stand-in npx): placeholders, missing files, dry run, failures; nothing deployed' 'worker-script' -Block { Invoke-PowerShellScript 'worker-script' 'tests\worker_script_tests.ps1' }),
