@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <system_error>
 
+#include "game_profile.h"
 #include "save_backup.h"
 #include "utf8.h"
 
@@ -10,13 +11,6 @@ namespace fs = std::filesystem;
 
 namespace osl {
 namespace {
-
-constexpr SaveTitle kTitles[] = {
-    {"CUSA05083", "USA"},
-    {"CUSA01290", "Japan"},
-    {"CUSA05262", "Europe"},
-    {"CUSA03873", "Asia/Hong Kong"},
-};
 
 constexpr std::string_view kDefaultUser = "1"; // the user src/runtime_services.c signs in
 constexpr std::string_view kDefaultFolder = "SAVEDATA00";
@@ -43,12 +37,26 @@ DiscoveredSave PlaceOf(const SaveTitle& title, const fs::path& folder, std::stri
     return save;
 }
 
+std::vector<SaveTitle> TitlesOfBuilds() {
+    std::vector<SaveTitle> titles;
+    for (const GameBuild& build : SupportedBuilds()) {
+        const auto listed = [&](const SaveTitle& title) { return title.title_id == build.title_id; };
+        if (std::none_of(titles.begin(), titles.end(), listed)) {
+            titles.push_back({build.title_id, build.save_region ? build.save_region : build.region});
+        }
+    }
+    return titles;
+}
+
 } // namespace
 
-std::span<const SaveTitle> SaveTitles() { return kTitles; }
+std::span<const SaveTitle> SaveTitles() {
+    static const std::vector<SaveTitle> titles = TitlesOfBuilds();
+    return titles;
+}
 
 const SaveTitle* FindSaveTitle(std::string_view title_id) {
-    for (const SaveTitle& title : kTitles) {
+    for (const SaveTitle& title : SaveTitles()) {
         if (title.title_id == title_id) return &title;
     }
     return nullptr;
@@ -58,7 +66,7 @@ std::vector<DiscoveredSave> DiscoverSaves(const fs::path& user_dir, std::string_
     const fs::path root = user_dir / kSavedataFolder;
     const std::vector<fs::path> users = Folders(root);
     std::vector<DiscoveredSave> saves;
-    for (const SaveTitle& title : kTitles) {
+    for (const SaveTitle& title : SaveTitles()) {
         const size_t before = saves.size();
         for (const fs::path& user : users) {
             for (const fs::path& folder : Folders(user / title.title_id)) {

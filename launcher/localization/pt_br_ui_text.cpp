@@ -243,6 +243,8 @@ Reset	Restaurar
 Controller bindings reset to defaults.	Mapeamento do controle restaurado para o padrão.
 Controller bindings	Mapeamento do controle
 Click a row, then press a controller button or pull a trigger. Esc cancels. Each row is a PlayStation button, which is what the game receives; the controller button shown presses it. The bindings apply to every connected controller, and a controller button can be used for more than one row.	Clique em uma linha e depois pressione um botão do controle ou puxe um gatilho. Esc cancela. Cada linha é um botão de PlayStation, que é o que o jogo recebe; o botão do controle mostrado o pressiona. O mapeamento vale para todos os controles conectados, e um botão do controle pode ser usado em mais de uma linha.
+The game's prompts show the controller button of each row. To choose which button an action uses, such as Evade on B, open Button Config in the game's own options: the prompts follow it too.	Os ícones do jogo mostram o botão do controle de cada linha. Para escolher qual botão uma ação usa, como Esquivar no B, abra Configurar Botões nas opções do próprio jogo: os ícones também acompanham.
+Another row uses the same controller button: one press sends both.	Outra linha usa o mesmo botão do controle: um toque envia os dois.
 Keyboard	Teclado
 Always on, together with the controller.	Sempre ativo, junto com o controle.
 Keyboard defaults	Padrões do teclado

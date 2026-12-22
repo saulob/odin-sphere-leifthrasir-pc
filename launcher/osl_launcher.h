@@ -82,8 +82,8 @@ typedef struct {
     size_t count;
 } OslArchiveOverlay;
 
-/* The archive overlays of the saved Menu & Subtitles language (game_translation.h); *count is 0 for a native language.
- * The data stays valid for the life of the process. Logs a summary. */
+/* The archive overlays of the saved Menu & Subtitles language (game_translation.h) and of the button prompts
+ * (prompt_layouts.h); *count is 0 when nothing changes. The data stays valid for the life of the process. Logs a summary. */
 const OslArchiveOverlay *osl_text_translation(const char *settings_file, const char *image_dir, const char *app0,
                                               size_t *count);
 

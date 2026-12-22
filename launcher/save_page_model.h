@@ -17,7 +17,7 @@
 
 namespace osl {
 
-// "CUSA05083 / SAVEDATA00 (USA)", the region in the launcher's language.
+// Title ID, folder and region, the region in the launcher's language.
 std::string SaveIdentity(const DiscoveredSave& save);
 
 struct SaveGuards {

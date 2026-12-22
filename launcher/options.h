@@ -63,6 +63,8 @@ void ResetKeys(trg::SettingsStore& settings);
 // The saved source of a PS4 button; the default when the setting is missing or names no bindable button or trigger.
 int SavedPadSource(const trg::SettingsStore& settings, OslPadAction action);
 void SetPadSource(trg::SettingsStore& settings, OslPadAction action, int source);
+// Whether another row is bound to the same controller button.
+bool PadSourceShared(const trg::SettingsStore& settings, OslPadAction action);
 // Puts every controller binding back to its default and nothing else.
 void ResetPads(trg::SettingsStore& settings);
 

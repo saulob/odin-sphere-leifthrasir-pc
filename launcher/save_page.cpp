@@ -70,7 +70,7 @@ std::string SourceName(const ImportPlan& plan) {
     return Utf8(named_by_folder ? file.parent_path().filename() / file.filename() : file.filename());
 }
 
-// "Europe · CUSA05262", as far as anything says where a save came from.
+// Region and Title ID, as far as anything says where a save came from.
 std::string OriginText(const std::string& region, const std::string& title_id) {
     if (region.empty() && title_id.empty()) return Tr("Unknown origin");
     std::string text = region.empty() ? Tr("Unknown region") : Tr(region.c_str());

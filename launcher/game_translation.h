@@ -27,6 +27,7 @@
 #include "game_profile.h"
 #include "game_text.h"
 #include "latin_font.h"
+#include "prompt_layouts.h"
 
 namespace osl {
 
@@ -159,9 +160,12 @@ std::vector<VisualDeltaTarget> PortugueseVisualDeltas();
 inline constexpr std::string_view kPrologueVisuals = "pt-BR/visual/prologues-ptbr.oslv";
 
 // The slot's archives in `app0` with every record the language can take replaced. Nothing to serve for a native
-// language. Never writes to `app0`.
+// language. Never writes to `app0`. With `prompts`, the button prompts of those archives change with it.
 TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
-                                  const TextCorpus& corpus = EmbeddedTextCorpus());
+                                  const TextCorpus& corpus = EmbeddedTextCorpus(), ButtonPrompts* prompts = nullptr);
+// Adds the other archives of the language's slot whose button prompts change.
+void ServeButtonPrompts(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
+                        ButtonPrompts& prompts, std::vector<ServedArchive>& archives);
 
 // The units to serve for one resource of the slot, and the count served; `reasons` gets why the others are kept.
 // `english` is the corpus English of the resource (nullptr when the slot is the English one); `map` the slot's source

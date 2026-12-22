@@ -167,6 +167,10 @@ constexpr char kControllerBindingsHelp[] =
     "Click a row, then press a controller button or pull a trigger. Esc cancels. Each row is a PlayStation button, "
     "which is what the game receives; the controller button shown presses it. The bindings apply to every connected "
     "controller, and a controller button can be used for more than one row.";
+constexpr char kActionBindingsHelp[] =
+    "The game's prompts show the controller button of each row. To choose which button an action uses, such as Evade on "
+    "B, open Button Config in the game's own options: the prompts follow it too.";
+constexpr char kSharedPadHelp[] = "Another row uses the same controller button: one press sends both.";
 
 std::string RequestedRenderer(const OslLauncherConfig& config) {
     return config.launcher_renderer && *config.launcher_renderer ? config.launcher_renderer : std::string(kLauncherRendererAuto);
@@ -1093,6 +1097,7 @@ private:
         }
         if (ui.Section("Controller bindings", true)) {
             ui.Help(kControllerBindingsHelp);
+            ui.Help(kActionBindingsHelp);
             for (int action = 0; action < OSL_PAD_COUNT; ++action) {
                 PadRow(ui, static_cast<OslPadAction>(action));
             }
@@ -1133,7 +1138,7 @@ private:
     }
 
     void PadRow(trg::Ui& ui, OslPadAction action) {
-        ui.Row(osl_pad_actions[action].label, nullptr);
+        ui.Row(osl_pad_actions[action].label, PadSourceShared(settings_, action) ? kSharedPadHelp : nullptr);
         ImGui::PushID(osl_pad_actions[action].ini_key);
         if (pad_capture_.active() && pad_capture_.action() == action) {
             pad_capture_drawn_ = true;

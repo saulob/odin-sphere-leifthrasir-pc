@@ -31,6 +31,7 @@
 #include <SDL3/SDL_scancode.h>
 
 #include "build_diagnostics.h"
+#include "button_remap_tests.h"
 #include "controller_prompts.h"
 #include "cpk_patch.h"
 #include "crash_report.h"
@@ -6437,6 +6438,19 @@ int main(int argc, char** argv) {
         TestFrameRate();
         std::printf("frame rate: %s (%d checks, %d failures)\n", g_failures ? "FAILED" : "OK", g_checks, g_failures);
         return g_failures ? 1 : 0;
+    }
+    if (argc >= 2 && std::strcmp(argv[1], "--controls") == 0) {
+        TestPadDefaults();
+        TestPadRebinding();
+        TestPadSettingsFile();
+        TestPadSettings();
+        TestPadCapture();
+        TestPadWiring();
+        int checks = 0;
+        const bool remapped = RunButtonRemapTests(TempDir("button_remap"), &checks);
+        const bool ok = remapped && !g_failures;
+        std::printf("controls: %s (%d checks)\n", ok ? "OK" : "FAILED", g_checks + checks);
+        return ok ? 0 : 1;
     }
     if (argc >= 2 && std::strcmp(argv[1], "--title-exit") == 0) {
         TestTitleMenuExit();

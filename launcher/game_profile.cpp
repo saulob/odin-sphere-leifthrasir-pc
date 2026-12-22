@@ -338,6 +338,7 @@ constexpr GameBuild kGameBuilds[] = {
         TextLanguageMode::kSelectable,
         nullptr,
         kHkPromptProfiles,
+        "Asia/Hong Kong",
     },
     // Another Asian release of the same package identity, with Korean archives: told apart from HK by its eboot.bin.
     {
@@ -360,6 +361,7 @@ constexpr GameBuild kGameBuilds[] = {
         TextLanguageMode::kSelectable,
         nullptr,
         kAsiaPromptProfiles,
+        "Asia/Hong Kong",
     },
 };
 

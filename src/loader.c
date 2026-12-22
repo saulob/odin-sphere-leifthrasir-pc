@@ -9,6 +9,7 @@
 #include "runtime.h"
 #include "trophies/trophy_runtime.h"
 #include "oslgpu.h"
+#include "osl_button_config.h"
 #include "osl_cheats.h"
 #include "runtime_cheats.h"
 #include "osl_launcher.h"
@@ -458,6 +459,13 @@ static void apply_title_menu_exit(const char *app0, const char *image_dir, unsig
     protect(stubs,stub_bytes,5);
     puts("Title menu Exit Game: installed");
 }
+static void apply_evade_buttons(int known_build, uint64_t size) {
+    char error[160]="not a supported game build";
+    if (known_build && osl_apply_evade_buttons(image,size,error,sizeof(error)))
+        puts("Button Config: Refined's Evade also takes the face buttons");
+    else
+        printf("Button Config: Refined's Evade keeps L1, R1, L2 and R2 only: %s\n",error);
+}
 /* Only the eboot's own code is searched: the bundled modules are linked after it. */
 static unsigned install_cheats(const char *settings_file, int known_build, const Segment *segments, uint64_t count,
                                uint64_t size, unsigned char *stubs, unsigned char *flags) {
@@ -705,7 +713,7 @@ static void install_text_translation(const char *settings_file, const char *imag
         for (size_t k=0;table && k<overlays[i].count;++k)
             table[k]=(RuntimeFilePatch){overlays[i].patches[k].offset,overlays[i].patches[k].size,overlays[i].patches[k].data};
         if (!table || runtime_file_overlay(guest,overlays[i].length,table,overlays[i].count))
-            printf("Menu & Subtitles: %s could not be overlaid, it keeps its own text\n",overlays[i].archive);
+            printf("Menu & Subtitles: %s could not be overlaid, it keeps its own text and button prompts\n",overlays[i].archive);
         free(table);
     }
     install_visual_watches();
@@ -1125,6 +1133,7 @@ int main(int argc, char **argv) {
                           round_page(size)+lzcnt_stub_bytes+bookshelf_stub_bytes,title_exit_stub_bytes,size);
     install_text_glyphs(image,size);
     install_prompt_word(image,size);
+    apply_evade_buttons(known_build,size);
     unsigned char *cheat_stubs=image+round_page(size)+lzcnt_stub_bytes+bookshelf_stub_bytes+title_exit_stub_bytes;
     if (install_cheats(settings_file,known_build,segments,ns,size,cheat_stubs,cheat_stubs+cheat_stub_bytes)) protect(cheat_stubs,cheat_stub_bytes,5);
 #ifdef _WIN32

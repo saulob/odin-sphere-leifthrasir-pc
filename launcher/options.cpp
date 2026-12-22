@@ -125,6 +125,14 @@ void SetPadSource(trg::SettingsStore& settings, OslPadAction action, int source)
     }
 }
 
+bool PadSourceShared(const trg::SettingsStore& settings, OslPadAction action) {
+    OslPadMap map;
+    for (int i = 0; i < OSL_PAD_COUNT; ++i) {
+        map.source[i] = SavedPadSource(settings, static_cast<OslPadAction>(i));
+    }
+    return osl_pad_shared(&map, action) != 0;
+}
+
 void ResetPads(trg::SettingsStore& settings) {
     for (int action = 0; action < OSL_PAD_COUNT; ++action) {
         SetPadSource(settings, static_cast<OslPadAction>(action), osl_pad_actions[action].default_source);

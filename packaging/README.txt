@@ -82,7 +82,9 @@ PLAYING
 - Xbox controllers work without setup.
 - The keyboard works too; the launcher's Controls page lists the keys.
 - The Controls page also chooses the button prompts the game shows: PlayStation
-  (the original) or Xbox, and rebinds every controller button.
+  (the original) or Xbox, and rebinds every controller button; the prompts
+  follow. To choose the button of an action (Evade on B, for example), use
+  System > Button Config in the game.
 - F10 opens the in-game Cheats menu (optional cheats and an Experience
   Multiplier, all off by default; the Cheats page of the launcher sets how the
   game starts).

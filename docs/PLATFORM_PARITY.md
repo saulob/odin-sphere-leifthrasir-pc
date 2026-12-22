@@ -24,6 +24,7 @@ that build, on either platform).
 | Bug Report | PARITY VERIFIED | PARITY VERIFIED | n/a | n/a | `osl-bug-report-tests` on both; Linux also proves the "needs curl" error |
 | Updater | PARITY VERIFIED | PARITY VERIFIED | n/a | n/a | `osl-update-tests` 394/0, `osl-update-network-tests` 184/0 on both |
 | Controller rebinding, prompts, keyboard, hotkeys (F2, F10, F11) | PARITY VERIFIED | PARITY VERIFIED | yes | yes | `osl-tests` 8 builds PASS on both |
+| Evade on the face buttons (Refined), button prompts that follow Controller bindings | same code, `Controls` group passes | same code, not run yet | prompts only (Classic has no Evade) | yes | `osl-tests --controls`: menu, glyph and text rules; 5 of 8 builds on real files, the other 3 DATA UNAVAILABLE |
 | Build scanner and supported builds | PARITY VERIFIED | PARITY VERIFIED | yes | yes | same 8 builds PASS in `osl-tests`; `osl-build-diagnostics-tests` on both |
 | Skip Intro, Unlock Bookshelf, Exit Game title row | PARITY VERIFIED | PARITY VERIFIED | yes | yes | `osl-tests` build parity rows |
 | Render resolution, aspect ratio, VSync, frame rate, frame counter | PARITY VERIFIED | PARITY VERIFIED | yes | yes | `osl-tests`, `osl-frame-pacing-tests` on both |

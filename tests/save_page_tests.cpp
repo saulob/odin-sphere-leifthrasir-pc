@@ -303,6 +303,13 @@ void TestTitles() {
     }
     CHECK(SupportedBuilds().size() == 8);
     CHECK(supported == listed);
+    CHECK(SaveTitles().size() == supported.size());
+    for (const GameBuild& a : SupportedBuilds()) {
+        for (const GameBuild& b : SupportedBuilds()) {
+            if (std::string_view(a.title_id) != b.title_id || std::string_view(a.region) == b.region) continue;
+            CHECK(a.save_region && b.save_region && std::string_view(a.save_region) == b.save_region);
+        }
+    }
     for (const GameBuild& build : SupportedBuilds()) {
         const SaveTitle* title = FindSaveTitle(build.title_id);
         CHECK(title && (title->region == build.region || (std::string_view(build.title_id) == kAsia && title->region == "Asia/Hong Kong")));
