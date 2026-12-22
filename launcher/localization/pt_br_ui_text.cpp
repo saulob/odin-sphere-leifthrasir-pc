@@ -548,6 +548,20 @@ The update download could not start.	Não foi possível iniciar o download da at
 The update download failed.	O download da atualização falhou.
 The update helper is missing from this installation.	O auxiliar de atualização não está presente nesta instalação.
 The update helper is only used on Windows.	O auxiliar de atualização só é usado no Windows.
+Your account cannot write to the game folder. Move the whole folder to one you own, such as a folder in Documents, then update.	Sua conta não pode gravar na pasta do jogo. Mova a pasta inteira para um local seu, como uma pasta em Documentos, e atualize.
+A program file in the game folder is read-only. Clear its Read-only property, then try again.	Um arquivo do programa na pasta do jogo é somente leitura. Desmarque a propriedade Somente leitura e tente novamente.
+Windows asked for administrator rights to start the update helper (error 740). Nothing was changed. Download the new release and copy the files from its folder into the game folder.	O Windows exigiu direitos de administrador para iniciar o auxiliar de atualização (erro 740). Nada foi alterado. Baixe a nova versão e copie os arquivos da pasta dela para dentro da pasta do jogo.
+Windows or security software blocked the update helper. Nothing was changed. Check your antivirus history, then try again.	O Windows ou um programa de segurança bloqueou o auxiliar de atualização. Nada foi alterado. Verifique o histórico do antivírus e tente novamente.
+The last update was undone: a program file was in use or protected. Close every copy of the game, then update again.	A última atualização foi desfeita: um arquivo do programa estava em uso ou protegido. Feche todas as cópias do jogo e atualize novamente.
+The last update was undone: security software blocked a program file. Check your antivirus history, then update again.	A última atualização foi desfeita: um programa de segurança bloqueou um arquivo. Verifique o histórico do antivírus e atualize novamente.
+The last update was undone: the disk is full. Free some space, then update again.	A última atualização foi desfeita: o disco está cheio. Libere espaço e atualize novamente.
+The last update was undone: Windows asked for administrator rights to start the new version (error 740). Download it and copy the files from its folder into the game folder.	A última atualização foi desfeita: o Windows exigiu direitos de administrador para iniciar a nova versão (erro 740). Baixe-a e copie os arquivos da pasta dela para dentro da pasta do jogo.
+The last update was undone: the new version could not be started. The previous version was kept.	A última atualização foi desfeita: não foi possível iniciar a nova versão. A versão anterior foi mantida.
+The last update failed and the previous files could not be restored. Download the current release and copy the files from its folder into the game folder.	A última atualização falhou e não foi possível restaurar os arquivos anteriores. Baixe a versão atual e copie os arquivos da pasta dela para dentro da pasta do jogo.
+The last update did not start: the launcher did not close in time. Nothing was changed.	A última atualização não começou: o launcher não fechou a tempo. Nada foi alterado.
+An update was interrupted and some files may be mixed. Download the current release and copy the files from its folder into the game folder.	Uma atualização foi interrompida e pode haver arquivos misturados. Baixe a versão atual e copie os arquivos da pasta dela para dentro da pasta do jogo.
+The last update did not finish. Nothing was changed.	A última atualização não terminou. Nada foi alterado.
+The last update failed. About > Diagnostics > Open logs folder has the details.	A última atualização falhou. Os detalhes estão em Sobre > Diagnóstico > Abrir pasta de logs.
 Cannot find a temporary folder for the update.	Não foi possível encontrar uma pasta temporária para a atualização.
 Cannot find a free temporary folder for the update.	Não foi possível encontrar uma pasta temporária livre para a atualização.
 The update workspace cannot be inside the installation.	A área de trabalho da atualização não pode ficar dentro da instalação.

@@ -136,11 +136,13 @@ target_link_libraries(osl_launcher PUBLIC osl_launcher_core trg_launcher osl_img
 if (WIN32)
     set(OSL_UPDATER_HELPER_SOURCES updater/helper_main.cpp updater/install_transaction.cpp updater/sha256.cpp
         updater/update_job.cpp updater/update_paths.cpp updater/update_platform.cpp)
-    add_executable(trg-updater WIN32 ${OSL_UPDATER_HELPER_SOURCES})
+    set_source_files_properties(updater/trg-updater.rc PROPERTIES OBJECT_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/updater/trg-updater.manifest")
+    add_executable(trg-updater WIN32 ${OSL_UPDATER_HELPER_SOURCES} updater/trg-updater.rc)
     target_include_directories(trg-updater PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_compile_definitions(trg-updater PRIVATE OSL_UPDATER_HELPER_BUILD=1)
     target_compile_options(trg-updater PRIVATE -Wall -Wextra)
-    target_link_libraries(trg-updater PRIVATE shell32)
+    target_link_libraries(trg-updater PRIVATE shell32 user32)
     target_link_options(trg-updater PRIVATE -static)
     set_target_properties(trg-updater PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 endif()
@@ -186,6 +188,29 @@ if (WIN32)
         OSL_MARKER_EXE="$<TARGET_FILE:osl-update-restart-marker>")
     target_link_libraries(osl-update-helper-tests PRIVATE shell32)
     add_dependencies(osl-update-helper-tests trg-updater osl-update-restart-marker)
+
+    # A program that requires elevation: CreateProcess fails with error 740 without showing a prompt.
+    add_executable(osl-update-elevated-marker EXCLUDE_FROM_ALL WIN32 ../tests/update_restart_marker.cpp
+        ../tests/update_elevated_marker.rc)
+    set_source_files_properties(../tests/update_elevated_marker.rc PROPERTIES OBJECT_DEPENDS
+        "${PROJECT_SOURCE_DIR}/tests/update_elevated_marker.manifest")
+    target_link_libraries(osl-update-elevated-marker PRIVATE shell32)
+    target_link_options(osl-update-elevated-marker PRIVATE -static)
+    set_target_properties(osl-update-elevated-marker PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF)
+    target_compile_options(osl-update-elevated-marker PRIVATE -Wall -Wextra)
+
+    # asInvoker manifests keep Windows' elevation heuristics away from test programs that provoke error 740.
+    foreach (test osl-update-tests osl-update-network-tests osl-update-helper-tests)
+        target_sources(${test} PRIVATE updater/trg-updater.rc)
+        target_compile_definitions(${test} PRIVATE OSL_ELEVATED_EXE="$<TARGET_FILE:osl-update-elevated-marker>")
+        add_dependencies(${test} osl-update-elevated-marker)
+    endforeach()
+    target_compile_definitions(osl-update-tests PRIVATE OSL_MARKER_EXE="$<TARGET_FILE:osl-update-restart-marker>")
+    target_compile_definitions(osl-update-network-tests PRIVATE OSL_MARKER_EXE="$<TARGET_FILE:osl-update-restart-marker>")
+    add_dependencies(osl-update-tests osl-update-restart-marker)
+    add_dependencies(osl-update-network-tests osl-update-restart-marker)
+    target_link_libraries(osl-update-network-tests PRIVATE advapi32)
     set_target_properties(osl-update-helper-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
     target_compile_options(osl-update-helper-tests PRIVATE -Wall -Wextra)
 endif()

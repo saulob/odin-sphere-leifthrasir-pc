@@ -115,10 +115,14 @@ UpdateUiAction DrawUpdateBanner(const UpdateSnapshot& snapshot, const trg::Theme
       title = snapshot.retry_check ? "Update check failed" : "Update failed";
       break;
     default:
+      title = snapshot.notice.empty() ? "" : "Update failed";
       break;
   }
 
-  if (snapshot.state == UpdateState::kAvailable && !snapshot.release_url.empty()) {
+  // A failed install is often fixed by downloading the release by hand, so it keeps the link.
+  const bool offers_release = snapshot.state == UpdateState::kAvailable ||
+                              (snapshot.state == UpdateState::kFailed && !snapshot.retry_check);
+  if (offers_release && !snapshot.release_url.empty()) {
     ImGui::PushFont(semibold, title_size);
     ImGui::TextUnformatted(Tr(title.c_str()));
     ImGui::PopFont();
@@ -132,6 +136,11 @@ UpdateUiAction DrawUpdateBanner(const UpdateSnapshot& snapshot, const trg::Theme
     ImGui::PopFont();
   } else {
     Text(Tr(title.c_str()), title_size, semibold, theme.text);
+  }
+
+  if (!snapshot.notice.empty() && snapshot.state != UpdateState::kFailed) {
+    WrappedText(TrValue(snapshot.notice), body_size, regular, theme.dim, wrap_width);
+    ImGui::Dummy(ImVec2(0.0f, 4.0f * s));
   }
 
   if (snapshot.state == UpdateState::kChecking) {

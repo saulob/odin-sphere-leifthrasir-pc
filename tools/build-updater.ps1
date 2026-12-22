@@ -26,7 +26,8 @@ $tc = Resolve-Toolchain 'auto'
 $cxx = Join-Path $tc.Bin 'clang++.exe'
 $objcopy = Join-Path $tc.Bin 'llvm-objcopy.exe'
 $objdump = Join-Path $tc.Bin 'llvm-objdump.exe'
-foreach ($tool in $cxx, $objcopy, $objdump, (Join-Path $tc.Bin 'ld.lld.exe')) {
+$windres = Join-Path $tc.Bin 'windres.exe'
+foreach ($tool in $cxx, $objcopy, $objdump, $windres, (Join-Path $tc.Bin 'ld.lld.exe')) {
     if (-not (Test-Path -LiteralPath $tool)) { Stop-Tool "Missing $tool (pacman -S mingw-w64-clang-x86_64-toolchain)" }
 }
 
@@ -55,7 +56,9 @@ try {
         if ($LASTEXITCODE -ne 0) { Stop-Tool "Compiling $source failed" }
         $object
     }
-    & $cxx @linkFlags @objects -o obj/trg-updater.exe @libraries
+    & $windres -I "$rootForward/launcher/updater" -i "$rootForward/launcher/updater/trg-updater.rc" -o obj/trg-updater.res.obj -O coff
+    if ($LASTEXITCODE -ne 0) { Stop-Tool 'Compiling the helper manifest failed' }
+    & $cxx @linkFlags @objects obj/trg-updater.res.obj -o obj/trg-updater.exe @libraries
     if ($LASTEXITCODE -ne 0) { Stop-Tool 'Linking trg-updater.exe failed' }
     & $objcopy --only-keep-debug obj/trg-updater.exe trg-updater.debug
     if ($LASTEXITCODE -ne 0) { Stop-Tool 'llvm-objcopy --only-keep-debug failed' }

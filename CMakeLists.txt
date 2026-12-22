@@ -49,6 +49,9 @@ target_link_libraries(osl_keys PUBLIC SDL3::SDL3)
 target_compile_options(osl_keys PRIVATE -Wall -Wextra -Werror)
 
 add_subdirectory(gpu)
+if (WIN32)
+    enable_language(RC)
+endif()
 add_subdirectory(launcher)
 
 set(OSL_RUNTIME_SOURCES
@@ -81,7 +84,6 @@ set_source_files_properties(src/runtime_font.c PROPERTIES
     OBJECT_DEPENDS "${OSL_NOTO_SANS};${OSL_NOTO_SANS_TC}")
 
 if (WIN32)
-    enable_language(RC)
     # Relink when the application icon, the manifest or the version changes.
     set_source_files_properties(src/odin_sphere_leifthrasir.rc PROPERTIES OBJECT_DEPENDS
         "${CMAKE_SOURCE_DIR}/packaging/icons/app-icon.ico;${CMAKE_SOURCE_DIR}/src/odin_sphere_leifthrasir.manifest;${CMAKE_BINARY_DIR}/generated/osl_version.h")

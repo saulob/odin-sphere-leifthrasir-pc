@@ -45,6 +45,7 @@
 #include "placement.h"
 #include "play_gate.h"
 #include "problem_dialog.h"
+#include "runtime_log.h"
 #include "prompts_patch.h"
 #include "save_page.h"
 #include "title_exit_assets.h"
@@ -364,7 +365,9 @@ public:
         trg::SetTranslator(&localization::TranslateLauncherText);
         UseTextLanguageOf(settings_);
         launcher_ = std::make_unique<trg::Launcher>(MakeConfig());
-        updater_ = std::make_unique<trg::update::UpdateController>(MakeUpdateConfig(InstallDir(), OSL_PORT_VERSION));
+        trg::update::UpdateConfig update_config = MakeUpdateConfig(InstallDir(), OSL_PORT_VERSION);
+        update_config.keep_log = runtime_log_keep;
+        updater_ = std::make_unique<trg::update::UpdateController>(std::move(update_config));
         updater_->StartCheck();
         ApplySavedPrompts();
 

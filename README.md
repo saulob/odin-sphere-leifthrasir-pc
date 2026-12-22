@@ -342,7 +342,9 @@ cancelled and can be retried.
 
 - **Windows**: the release ZIP's one folder is unpacked into a temporary workspace, and the small helper
   `trg-updater.exe`, run from that workspace, waits for the launcher to close, backs up and replaces the program files,
-  rolls them back if anything fails, and starts the new version with the launcher shown.
+  rolls them back if anything fails, and starts the new version with the launcher shown. It never asks for
+  administrator rights, so the port's folder must be one your account can write to. A failed update is explained in the
+  launcher, and the helper's log is copied into that session's log.
 - **Linux**: the AppImage you started (not a mounted or unpacked copy) is replaced next to itself and started again.
 
 ## Logs, crash reports and freezes

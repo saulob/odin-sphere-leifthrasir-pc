@@ -18,6 +18,16 @@
 
 #include <miniz.h>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 #include "update_config.h"
 #include "updater/github_release.h"
 #include "updater/install_transaction.h"
@@ -574,6 +584,205 @@ void TestRollback() {
     CHECK(log.find("replacement complete") == std::string::npos);
 }
 
+void TestRollbackFailure() {
+    std::printf("install transaction: a failed rollback keeps the backup and is never treated as consistent\n");
+    TempDir temp("rollback failure");
+    const Installation installation(temp.path);
+    installation.Stage();
+    int replacements = 0;
+    InstallOptions failing;
+    failing.replace = [&replacements](const std::filesystem::path& from, const std::filesystem::path& to) {
+        if (++replacements >= 3) {
+            return false;
+        }
+        std::error_code ec;
+        std::filesystem::rename(from, to, ec);
+        return !ec;
+    };
+    std::string log;
+    failing.log = [&log](std::string_view text) { log += std::string(text) + "\n"; };
+    const InstallOutcome outcome = InstallFiles(installation.Job(), failing, false);
+    CHECK(outcome.status == InstallStatus::kInstallFailedRollbackFailed);
+    CHECK(!InstallationIsConsistent(outcome.status));
+    CHECK(std::string(FailureReason(outcome)) == kFailureRollback);
+    CHECK(ReadFile(installation.install / "odin_sphere_leifthrasir.exe") == "PUBLIC_RELEASE");
+    CHECK(ReadFile(installation.backup / "odin_sphere_leifthrasir.exe") == "DEVELOPMENT_BUILD");
+    CHECK(log.find("rollback could not restore odin_sphere_leifthrasir.exe") != std::string::npos);
+    CHECK(log.find("rollback failed\n") != std::string::npos);
+    installation.CheckPlayerFiles();
+}
+
+#ifdef _WIN32
+// Others may read the file but not replace it, as with a virus scanner or a running copy.
+class HeldFile {
+public:
+    explicit HeldFile(const std::filesystem::path& path)
+        : handle_(CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr)) {}
+    ~HeldFile() { Release(); }
+    bool held() const { return handle_ != INVALID_HANDLE_VALUE; }
+    void Release() {
+        if (held()) {
+            CloseHandle(handle_);
+            handle_ = INVALID_HANDLE_VALUE;
+        }
+    }
+
+private:
+    HANDLE handle_;
+};
+
+bool Elevated() {
+    HANDLE token = nullptr;
+    TOKEN_ELEVATION elevation{};
+    DWORD size = 0;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+        return false;
+    }
+    const BOOL read = GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size);
+    CloseHandle(token);
+    return read && elevation.TokenIsElevated != 0;
+}
+
+void TestLockedFiles() {
+    std::printf("install transaction: a file held for a moment is retried, one held for good rolls back\n");
+    TempDir temp("locked");
+    const Installation brief(temp.path / "brief");
+    brief.Stage();
+    InstallOptions options;
+    options.busy_delay_ms = 50;
+    options.busy_retries = 100;
+    {
+        HeldFile held(brief.install / "SDL3.dll");
+        CHECK(held.held());
+        std::thread releaser([&held] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
+            held.Release();
+        });
+        const InstallOutcome outcome = InstallFiles(brief.Job(), options, false);
+        releaser.join();
+        CHECK(outcome.status == InstallStatus::kSuccess);
+        CHECK(outcome.system_error == 0);
+        CHECK(ReadFile(brief.install / "SDL3.dll") == "new sdl");
+    }
+
+    const Installation stuck(temp.path / "stuck");
+    stuck.Stage();
+    options.busy_delay_ms = 10;
+    options.busy_retries = 3;
+    std::string log;
+    options.log = [&log](std::string_view text) { log += std::string(text) + "\n"; };
+    HeldFile held(stuck.install / "SDL3.dll");
+    const InstallOutcome outcome = InstallFiles(stuck.Job(), options, false);
+    CHECK(outcome.status == InstallStatus::kInstallFailedRolledBack);
+    CHECK(IsFileBusyError(outcome.system_error));
+    CHECK(outcome.file == "SDL3.dll");
+    CHECK(std::string(FailureReason(outcome)) == kFailureInUse);
+    CHECK(log.find("install failed: Cannot replace SDL3.dll. (Win32 error ") != std::string::npos);
+    CHECK(ReadFile(stuck.install / "odin_sphere_leifthrasir.exe") == "DEVELOPMENT_BUILD");
+    CHECK(ReadFile(stuck.install / "trg-updater.exe") == "old helper");
+    CHECK(ReadFile(stuck.install / "SDL3.dll") == "old sdl");
+    CHECK(!std::filesystem::exists(stuck.install / "assets" / "launcher" / "header-art.png"));
+    stuck.CheckPlayerFiles();
+}
+
+void TestElevationRequired() {
+    std::printf("error 740: a program that requires elevation is reported and rolled back\n");
+    if (Elevated()) {
+        std::printf("not covered: error 740, because the tests run elevated\n");
+        return;
+    }
+    TempDir temp("elevation");
+    std::string error;
+    unsigned long code = 0;
+    CHECK(!LaunchApplication(OSL_ELEVATED_EXE, {}, temp.path, error, &code));
+    CHECK(code == kErrorElevationRequired);
+    CHECK(error == "Could not start the program (740).");
+    CHECK(SystemErrorText(code).starts_with("Win32 error 740: "));
+
+    const Installation installation(temp.path / "files");
+    installation.Stage();
+    std::error_code ec;
+    std::filesystem::copy_file(OSL_ELEVATED_EXE, installation.staging / "odin_sphere_leifthrasir.exe",
+                               std::filesystem::copy_options::overwrite_existing, ec);
+    CHECK(!ec);
+    const InstallOutcome outcome = InstallFiles(installation.Job(), {}, true);
+    CHECK(outcome.status == InstallStatus::kRestartFailedRolledBack);
+    CHECK(outcome.system_error == kErrorElevationRequired);
+    CHECK(std::string(FailureReason(outcome)) == kFailureElevation);
+    CHECK(ReadFile(installation.install / "odin_sphere_leifthrasir.exe") == "DEVELOPMENT_BUILD");
+    CHECK(ReadFile(installation.install / "SDL3.dll") == "old sdl");
+    CHECK(!std::filesystem::exists(installation.install / "assets" / "launcher" / "header-art.png"));
+    installation.CheckPlayerFiles();
+}
+
+void TestPreviousUpdateReport() {
+    std::printf("the next start reports how the previous update ended and keeps an unrestored backup\n");
+    TempDir temp("report");
+    const std::filesystem::path install = temp.path / "install";
+    WriteFile(install / "odin_sphere_leifthrasir.exe", "program");
+    WriteFile(install / "trg-updater.exe", "helper");
+    const std::string header = "trg-updater starting\ninstall root: " + Utf8Path(install) + "\n";
+
+    std::string log;
+    int kept = 0;
+    const auto start = [&](const std::filesystem::path& root) {
+        UpdateConfig config = osl::MakeUpdateConfig(install, "0.1.0");
+        config.workspace_root = root;
+        config.log = [&log](std::string_view text) { log += std::string(text) + "\n"; };
+        config.keep_log = [&kept] { ++kept; };
+        UpdateController controller(config);
+        return controller.snapshot();
+    };
+    const auto workspace = [&](const char* root, const std::string& text) {
+        const std::filesystem::path path = temp.path / root / "trg-update-1-1";
+        WriteFile(path / "trg-updater.log", text);
+        return path;
+    };
+
+    const std::filesystem::path failed =
+        workspace("failed", header + "replacing 4 files\nfailure: in-use SDL3.dll\nexit code: 6\n");
+    UpdateSnapshot snapshot = start(failed.parent_path());
+    CHECK(snapshot.notice.find("in use") != std::string::npos);
+    CHECK(ShowsUpdateBanner(snapshot));
+    CHECK(log.find("previous update: failure: in-use SDL3.dll\n") != std::string::npos);
+    CHECK(kept == 1);
+    CHECK(std::filesystem::exists(failed / "reported"));
+    CHECK(start(failed.parent_path()).notice.empty());
+
+    const std::filesystem::path interrupted = workspace("interrupted", header + "replacing 4 files\n");
+    WriteFile(interrupted / "backup" / "odin_sphere_leifthrasir.exe", "previous program");
+    std::filesystem::last_write_time(interrupted,
+                                     std::filesystem::file_time_type::clock::now() - std::chrono::hours(72));
+    CHECK(start(interrupted.parent_path()).notice.find("interrupted") != std::string::npos);
+    CHECK(ReadFile(interrupted / "backup" / "odin_sphere_leifthrasir.exe") == "previous program");
+
+    const std::filesystem::path older = workspace("older helper", header + "install result: x\nexit code: 6\n");
+    CHECK(start(older.parent_path()).notice.find("Open logs folder") != std::string::npos);
+
+    const std::filesystem::path succeeded = workspace("succeeded", header + "install result: success\nexit code: 0\n");
+    CHECK(start(succeeded.parent_path()).notice.empty());
+    CHECK(!std::filesystem::exists(succeeded));
+
+    const std::filesystem::path other =
+        workspace("other", "install root: " + Utf8Path(temp.path / "elsewhere") + "\nexit code: 6\n");
+    CHECK(start(other.parent_path()).notice.empty());
+    CHECK(!std::filesystem::exists(other / "reported"));
+
+    const std::filesystem::path running = workspace("running", header + "replacing 4 files\n");
+    std::error_code ec;
+    std::filesystem::copy_file(OSL_MARKER_EXE, running / "trg-updater.exe", ec);
+    CHECK(!ec);
+    std::string error;
+    CHECK(LaunchApplication(running / "trg-updater.exe", {"--hold", "1500", Utf8Path(running / "marker.txt")}, running,
+                            error));
+    CHECK(start(running.parent_path()).notice.empty());
+    for (int i = 0; i < 200 && IsProgramRunning(running / "trg-updater.exe"); ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    CHECK(!start(running.parent_path()).notice.empty());
+}
+#endif
+
 // Polls a check to its end, as the launcher does every frame.
 const UpdateSnapshot& Settle(UpdateController& controller) {
     for (int i = 0; i < 500 && (controller.Busy() || controller.snapshot().state == UpdateState::kChecking); ++i) {
@@ -874,6 +1083,12 @@ TestUrlPolicy();
     TestJobs();
     TestInstallTransaction();
     TestRollback();
+    TestRollbackFailure();
+#ifdef _WIN32
+    TestLockedFiles();
+    TestElevationRequired();
+    TestPreviousUpdateReport();
+#endif
     TestUpdateCheck();
     TestSameVersionDeveloperTransaction();
     TestConfig();
