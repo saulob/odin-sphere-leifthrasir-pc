@@ -18,24 +18,41 @@ constexpr char kExtension[] = ".pkg";
 constexpr char kPopupId[] = "###osl_package_browser";
 
 // The popup keeps one id whatever language its title is shown in.
-std::string PopupName() { return std::string(Tr(kTitle)) + kPopupId; }
+std::string PopupName(const std::string& title) { return Tr(title) + kPopupId; }
 
 } // namespace
 
 void PackageBrowser::Open(const fs::path& program_folder) {
-    places_ = StandardPlaces(program_folder);
+    Begin(StandardPlaces(program_folder), {kExtension}, false, kTitle);
     std::error_code ec;
+    Go(!folder_.empty() && fs::is_directory(folder_, ec) ? folder_ : StartingFolder(places_, kExtension));
+}
+
+void PackageBrowser::OpenFiles(const fs::path& start, std::vector<std::string> extensions, std::string title) {
+    Begin(StandardPlaces(start), std::move(extensions), false, std::move(title));
+    Go(start);
+}
+
+void PackageBrowser::OpenFolders(const fs::path& start, std::string title) {
+    Begin(StandardPlaces(start), {}, true, std::move(title));
+    Go(start);
+}
+
+void PackageBrowser::Begin(std::vector<Place> places, std::vector<std::string> extensions, bool folders, std::string title) {
+    places_ = std::move(places);
+    extensions_ = std::move(extensions);
+    folders_ = folders;
+    title_ = std::move(title);
     show_all_ = false;
     active_ = true;
     popup_open_ = false;
-    Go(!folder_.empty() && fs::is_directory(folder_, ec) ? folder_ : StartingFolder(places_, kExtension));
 }
 
 void PackageBrowser::Go(const fs::path& folder) {
     std::error_code ec;
     const fs::path resolved = fs::weakly_canonical(folder, ec);
     folder_ = ec ? folder : resolved;
-    listing_ = ListFolder(folder_, show_all_ ? std::string_view() : std::string_view(kExtension), false);
+    listing_ = ListFolder(folder_, show_all_ ? std::span<const std::string>() : std::span<const std::string>(extensions_), false);
     focus_list_ = true;
 }
 
@@ -44,7 +61,7 @@ std::optional<fs::path> PackageBrowser::Draw(ImFont* font, float font_size, cons
         return std::nullopt;
     }
     if (!popup_open_) {
-        ImGui::OpenPopup(PopupName().c_str());
+        ImGui::OpenPopup(PopupName(title_).c_str());
         popup_open_ = true;
     }
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
@@ -69,7 +86,7 @@ std::optional<fs::path> PackageBrowser::Draw(ImFont* font, float font_size, cons
     }
     const int pushed = static_cast<int>(std::size(colors));
     std::optional<fs::path> picked;
-    if (!ImGui::BeginPopupModal(PopupName().c_str(), &keep, kFlags)) {
+    if (!ImGui::BeginPopupModal(PopupName(title_).c_str(), &keep, kFlags)) {
         active_ = false;
         ImGui::PopStyleColor(pushed);
         ImGui::PopFont();
@@ -82,9 +99,11 @@ std::optional<fs::path> PackageBrowser::Draw(ImFont* font, float font_size, cons
         Go(parent);
     }
     ImGui::EndDisabled();
-    ImGui::SameLine();
-    if (ImGui::Checkbox(Tr("Show all files"), &show_all_)) {
-        Go(folder_);
+    if (!folders_) {
+        ImGui::SameLine();
+        if (ImGui::Checkbox(Tr("Show all files"), &show_all_)) {
+            Go(folder_);
+        }
     }
     ImGui::SameLine();
     ImGui::TextDisabled("%s", Utf8(folder_).c_str());
@@ -107,7 +126,9 @@ std::optional<fs::path> PackageBrowser::Draw(ImFont* font, float font_size, cons
         if (!listing_.readable) {
             ImGui::TextDisabled("%s", Tr("This folder cannot be read."));
         } else if (listing_.entries.empty()) {
-            ImGui::TextDisabled("%s", Tr(show_all_ ? "This folder is empty." : "No .pkg files or folders here."));
+            ImGui::TextDisabled("%s", Tr(show_all_ || folders_ ? "This folder is empty."
+                                         : title_ == kTitle     ? "No .pkg files or folders here."
+                                                                : "No matching files or folders here."));
         }
         const float right_edge = ImGui::GetContentRegionAvail().x;
         if (!parent.empty() && parent != folder_ && ImGui::Selectable(Tr("../  (parent folder)"))) {
@@ -121,14 +142,16 @@ std::optional<fs::path> PackageBrowser::Draw(ImFont* font, float font_size, cons
             }
             ImGui::PushID(static_cast<int>(i));
             const std::string label = entry.directory ? entry.name + "/" : entry.name;
-            if (ImGui::Selectable(label.c_str())) {
+            if (folders_ && !entry.directory) {
+                ImGui::TextDisabled("%s", label.c_str());
+            } else if (ImGui::Selectable(label.c_str())) {
                 if (entry.directory) {
                     enter = folder_ / PathFromUtf8(entry.name);
                 } else {
                     picked = folder_ / PathFromUtf8(entry.name);
                 }
             }
-            if (!entry.directory) {
+            if (!entry.directory && !folders_) {
                 const std::string size = FormatSize(entry.size);
                 ImGui::SameLine(right_edge - ImGui::CalcTextSize(size.c_str()).x);
                 ImGui::TextDisabled("%s", size.c_str());
@@ -142,7 +165,16 @@ std::optional<fs::path> PackageBrowser::Draw(ImFont* font, float font_size, cons
         keep = false;
     }
     ImGui::SameLine();
-    ImGui::TextDisabled("%s", Tr("Choose the .pkg file. Controller: D-pad to move, A to choose, B to cancel."));
+    if (folders_) {
+        if (ImGui::Button(Tr("Select this folder"))) {
+            picked = folder_;
+        }
+        ImGui::SameLine();
+        ImGui::TextDisabled("%s", Tr("Open the folder, then select it. Controller: D-pad to move, A to open, B to cancel."));
+    } else {
+        ImGui::TextDisabled("%s", Tr(title_ == kTitle ? "Choose the .pkg file. Controller: D-pad to move, A to choose, B to cancel."
+                                                      : "Choose the file. Controller: D-pad to move, A to choose, B to cancel."));
+    }
 
     if (!enter.empty()) {
         Go(enter);

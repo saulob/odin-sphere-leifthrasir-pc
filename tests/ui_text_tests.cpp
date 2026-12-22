@@ -29,6 +29,7 @@
 #include "osl_resolution.h"
 #include "osl_ui_text.h"
 #include "report_history.h"
+#include "save_page_model.h"
 #include "settings.h"
 #include "trophies/trophy_data.h"
 
@@ -354,6 +355,14 @@ void TestDataTables() {
     ExpectCovered(osl_experience_multiplier.description, "cheat", missing);
     ExpectCovered(osl_experience_label(OSL_EXPERIENCE_OFF), "cheat", missing);
     ExpectCovered(kExperienceSection, "cheat section", missing);
+    for (const SaveTitle& title : SaveTitles()) {
+        ExpectCovered(std::string(title.region), "save region", missing);
+    }
+    for (const ImportMode mode : {ImportMode::kSave, ImportMode::kBackup}) {
+        for (const auto& [filter, patterns] : ImportChooserFilters(mode, ChooserPlatform::kLinux)) {
+            ExpectCovered(filter, "save chooser", missing);
+        }
+    }
     for (const RendererChoice& choice : kRendererChoices) {
         if (choice.name.find("experimental") == std::string_view::npos && choice.name != "Vulkan") {
             ExpectCovered(std::string(choice.name), "renderer", missing);
@@ -614,7 +623,8 @@ void ScanCalls(const std::string& name, const std::string& source, ScanResult& r
         "Tr", "osl_ui_text", "OslUiTextValue", "Row", "RowLeft", "Toggle", "Combo", "Choice", "Info", "Help", "Heading",
         "Paragraph", "ButtonRow", "ConfirmRow", "FolderRow", "StatusCard", "SetStatus", "AccentButton", "Section",
         "SliderInt", "SponsorCard", "KeyBindRow", "AccentText", "WarningText", "FactLabel", "Fact", "SemiboldWidth",
-        "ShowNotice", "DrawKeySetup", "phase", "PlayCheck", "QueueStartupNotice", "Fail", "BrowseForFile"};
+        "ShowNotice", "DrawKeySetup", "phase", "PlayCheck", "QueueStartupNotice", "Fail", "BrowseForFile", "InfoGrid",
+        "WithDetail"};
     for (const std::string& call : kDrawn) {
         const std::string open = call + (call == "PlayCheck" ? "{" : "(");
         for (size_t at = source.find(open); at != std::string::npos; at = source.find(open, at + 1)) {
@@ -690,6 +700,26 @@ void ScanCalls(const std::string& name, const std::string& source, ScanResult& r
     }
 }
 
+// The Saves page's texts that reach Tr through a function, a plan or a row list.
+void ScanSaveTexts(const std::string& name, const std::string& source, ScanResult& result) {
+    for (const char* start : {"return ", "return {false, ", "refused = ", "push_back({", "Finish(ui, result, ", "const char* owner = ",
+                              "const char* title = "}) {
+        for (size_t at = source.find(start); at != std::string::npos; at = source.find(start, at + 1)) {
+            const size_t from = at + std::strlen(start);
+            size_t end = from;
+            for (bool quoted = false; end < source.size() && (quoted || source[end] != ';'); ++end) {
+                if (source[end] == '\\' && quoted) ++end;
+                else if (source[end] == '"') quoted = !quoted;
+            }
+            const std::string_view statement = std::string_view(source).substr(from, end - from);
+            if (std::string_view(start) == "return " && (!statement.starts_with('"') || name == "launcher.cpp")) continue;
+            for (const Piece& piece : Pieces(statement)) {
+                if (piece.literal) Expect(result, piece.text, name + " " + start);
+            }
+        }
+    }
+}
+
 void TestSourceScan() {
     const fs::path root(OSL_SOURCE_DIR);
     std::vector<fs::path> files;
@@ -710,6 +740,8 @@ void TestSourceScan() {
                                              "page_icons.cpp", "host.cpp", "paths.cpp", "trophy_content.cpp",
                                              "game_translation.cpp", "incident_client.cpp", "report_history.cpp",
                                              "pad_capture.cpp", "shift_key.cpp"};
+    const std::set<std::string> kSaveSources = {"save_data.cpp", "save_import.cpp", "save_page.cpp", "save_page_model.cpp",
+                                                "launcher.cpp"};
     for (const char* in_game : {"gpu/shim/osl_overlay.cpp", "gpu/shim/window.cpp", "gpu/shim/oslgpu.cpp"}) {
         files.push_back(root / in_game);
     }
@@ -720,6 +752,7 @@ void TestSourceScan() {
         if (logs_only.count(name) || file.parent_path().filename() == "localization") continue;
         ++scanned;
         ScanCalls(name, StripComments(Read(file)), result);
+        if (kSaveSources.count(name)) ScanSaveTexts(name, StripComments(Read(file)), result);
     }
     // TRG's own text, when its patched copy is at hand.
     const fs::path trg(OSL_TRG_SOURCE_DIR);

@@ -46,6 +46,7 @@
 #include "play_gate.h"
 #include "problem_dialog.h"
 #include "prompts_patch.h"
+#include "save_page.h"
 #include "title_exit_assets.h"
 #include "title_patch.h"
 #include "settings.h"
@@ -353,6 +354,7 @@ public:
         }
         sponsor_icon_ = LoadSponsorIcon(host_);
         trophy_page_ = std::make_unique<TrophyPage>(host_, UserDir());
+        save_page_ = std::make_unique<SavePage>(UserDir(), SaveHooks());
         incident_page_ = std::make_unique<IncidentPage>(IncidentPlaces());
         incident_page_->CheckReports();
         trg::SetTranslator(&localization::TranslateLauncherText);
@@ -401,6 +403,7 @@ public:
         }
         launcher_.reset();
         trophy_page_.reset();
+        save_page_.reset();
         incident_page_.reset();
         controllers_.Close();
         host_.Close();
@@ -433,7 +436,14 @@ private:
             return Outcome::kQuit;
         }
         if (const std::optional<std::filesystem::path> picked = browser_.Draw(fonts_.regular, fonts_.size, LauncherTheme())) {
-            StartInstall(Utf8(*picked));
+            if (browser_save_pick_) {
+                save_page_->Picked(*browser_save_pick_, *picked);
+            } else {
+                StartInstall(Utf8(*picked));
+            }
+        }
+        if (!browser_.active()) {
+            browser_save_pick_.reset();
         }
         if (play_.starting()) {
             DrawStartingMessage();
@@ -666,6 +676,9 @@ private:
             return {name, "Language and readouts.", [this](trg::Ui& ui) { PageGameplay(ui); }, nullptr, nullptr};
         case PageId::kCheats:
             return {name, kCheatsSubtitle, [this](trg::Ui& ui) { PageCheats(ui); }, nullptr, nullptr};
+        case PageId::kSaves:
+            return {name, "Your saves: backups, export, import and restore.", [this](trg::Ui& ui) { save_page_->Draw(ui); },
+                    nullptr, nullptr};
         case PageId::kControls:
             return {name, "Controller and keyboard.", [this](trg::Ui& ui) { PageControls(ui); }, nullptr, nullptr};
         case PageId::kTrophies:
@@ -731,11 +744,67 @@ private:
             return;
         }
         if (UseBuiltInChooser()) {
+            browser_save_pick_.reset();
             browser_.Open(paths_.app0.parent_path().parent_path().parent_path());
             return;
         }
         StartInstall(trg::BrowseForFile(Tr("Select your Odin Sphere Leifthrasir package"),
                                         {{Tr("PS4 packages (*.pkg)"), "*.pkg"}}));
+    }
+
+    SavePageHooks SaveHooks() {
+        SavePageHooks hooks;
+        hooks.choose = [this](SavePick pick) { ChooseForSavePage(pick); };
+        hooks.open_folder = [](const std::filesystem::path& folder) { trg::OpenInFileManager(Utf8(folder)); };
+        hooks.play_starting = [this] { return play_.starting(); };
+        hooks.other_copy_running = [] { return OtherCopyRunning(trg::update::CurrentExecutablePath()); };
+        hooks.installed_title = [this] { return std::string(build_ && files_ == GameFileState::kValid ? build_->title_id : ""); };
+        hooks.log = [](const std::string& line) { Log("saves: %s", line.c_str()); };
+        return hooks;
+    }
+
+    void ChooseForSavePage(SavePick pick) {
+        if (browser_.active()) {
+            return;
+        }
+        const bool exporting = pick == SavePick::kExportFolder;
+        const char* title = exporting                         ? "Choose the folder to export OS2SAVEFILE00.DAT to"
+                            : pick == SavePick::kImportFolder ? "Choose the folder of the save"
+                            : pick == SavePick::kImportBackup ? "Choose a backup to import"
+                                                              : "Choose an OS2SAVEFILE00.DAT or a ZIP of a save";
+        const bool folder = exporting || pick == SavePick::kImportFolder;
+        const ImportMode mode = pick == SavePick::kImportBackup ? ImportMode::kBackup : ImportMode::kSave;
+        if (UseBuiltInChooser()) {
+            browser_save_pick_ = pick;
+            std::error_code ec;
+            const std::filesystem::path backups = BackupFolder(UserDir());
+            const std::filesystem::path start =
+                mode == ImportMode::kBackup && std::filesystem::is_directory(backups, ec) ? backups : InstallDir();
+            if (folder) {
+                browser_.OpenFolders(start, title);
+            } else {
+                browser_.OpenFiles(start, ImportChooserExtensions(mode), title);
+            }
+            return;
+        }
+        std::string picked;
+        if (folder) {
+            picked = trg::BrowseForFolder(Tr(title));
+        } else {
+#ifdef _WIN32
+            constexpr ChooserPlatform kPlatform = ChooserPlatform::kWindows;
+#else
+            constexpr ChooserPlatform kPlatform = ChooserPlatform::kLinux;
+#endif
+            std::vector<trg::FileFilter> filters;
+            for (const auto& [name, patterns] : ImportChooserFilters(mode, kPlatform)) {
+                filters.push_back({Tr(name), patterns});
+            }
+            picked = trg::BrowseForFile(Tr(title), filters);
+        }
+        if (!picked.empty()) {
+            save_page_->Picked(pick, PathFromUtf8(picked));
+        }
     }
 
     void StartInstall(const std::string& picked) {
@@ -1347,6 +1416,8 @@ private:
     std::map<std::pair<PageId, int>, ImTextureID> page_icons_;
     std::unique_ptr<trg::Launcher> launcher_;
     std::unique_ptr<TrophyPage> trophy_page_;
+    std::unique_ptr<SavePage> save_page_;
+    std::optional<SavePick> browser_save_pick_;
     std::unique_ptr<IncidentPage> incident_page_;
     std::unique_ptr<trg::update::UpdateController> updater_;
     PlayGate play_;

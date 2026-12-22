@@ -34,6 +34,7 @@ add_library(osl_launcher_core STATIC bookshelf.c boot_image.cpp build_diagnostic
     prologue_translation.cpp
     localization/ui_text.cpp localization/pt_br_ui_text.cpp
     page_icons.cpp pad_capture.cpp paths.cpp pkg_extract.cpp report_history.cpp resolution.c settings.cpp skip_intro.c title_exit_assets.cpp title_menu_exit.c
+    save_backup.cpp save_data.cpp save_discovery.cpp save_file_io.cpp save_import.cpp save_page_model.cpp save_sfo.cpp save_zip.cpp
     trophy_content.cpp ${PROJECT_SOURCE_DIR}/src/lzcnt_compat.c ${PROJECT_SOURCE_DIR}/src/cheats.c
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_data.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_key.cpp
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_pack.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_runtime.cpp
@@ -120,7 +121,7 @@ add_custom_command(OUTPUT ${OSL_TITLE_PATCH_SOURCE}
 set(OSL_UPDATER_SOURCES updater/github_release.cpp updater/json.cpp updater/sha256.cpp updater/update_controller.cpp
     updater/update_job.cpp updater/update_paths.cpp updater/update_platform.cpp updater/update_zip.cpp updater/version.cpp)
 
-add_library(osl_launcher STATIC host.cpp incident_page.cpp launcher.cpp my_reports_page.cpp package_browser.cpp problem_dialog.cpp shift_key.cpp
+add_library(osl_launcher STATIC host.cpp incident_page.cpp launcher.cpp my_reports_page.cpp package_browser.cpp problem_dialog.cpp save_page.cpp shift_key.cpp
     trophy_page.cpp
     update_config.cpp ${OSL_UPDATER_SOURCES} updater/update_ui.cpp ${OSL_PROMPTS_PATCH_SOURCE}
     ${OSL_TITLE_PATCH_SOURCE})
@@ -219,6 +220,13 @@ target_include_directories(osl-cheats-tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_link_libraries(osl-cheats-tests PRIVATE osl_launcher_core)
 set_target_properties(osl-cheats-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_compile_options(osl-cheats-tests PRIVATE -Wall -Wextra -Werror)
+
+# The Saves page's logic on synthetic saves in a temporary folder; no window, no game (tools\test.ps1).
+add_executable(osl-save-page-tests EXCLUDE_FROM_ALL ../tests/save_page_tests.cpp)
+target_compile_definitions(osl-save-page-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-save-page-tests PRIVATE osl_launcher_core ZLIB::ZLIB)
+set_target_properties(osl-save-page-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-save-page-tests PRIVATE -Wall -Wextra -Werror)
 
 # The sidebar's page icons and the header art: lookup, rasterizing, placement and scaling; no window.
 add_executable(osl-launcher-asset-tests EXCLUDE_FROM_ALL ../tests/launcher_asset_tests.cpp)

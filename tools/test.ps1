@@ -268,6 +268,7 @@ $steps = @(
     (Step 'Runtime' 'build.ps1 and test.ps1 on a throwaway tree with a simulated game: runs and run logs, exit codes, build failures, arguments' 'build-scripts' 'osl-run-probe' -Block { Invoke-BuildScriptTests }),
     (Step 'Runtime' 'game file read overlay: replaced ranges, data past the end, size, seek, the host file untouched' -Target 'osl-runtime-overlay-tests' -Expect @('(?m)^runtime file overlay: OK')),
     (Step 'SaveData' 'save folders through the game''s own save and load calls: native and imported saves, attributes and access lists, read-only mounts, failed and partial writes, locked file, interruption, titles and slots' -Target 'osl-savedata-tests' -Expect @('(?m)^save data: OK')),
+    (Step 'SaveData' 'launcher Saves page: discovery, save checks, import of files, folders and ZIP archives (PS4, this port, PS Vita), every region into every region, export, backups, restore, failed writes, game-open guard, PS3 refused; real saves through copies' -Target 'osl-save-page-tests' -Expect @('(?m)^saves page: OK', '(?m)^real saves')),
     (Step 'CPU' 'MOVBE, BMI1 and LZCNT emulation and rewrite' -Target 'osl-isa-tests'),
     (Step 'Packages' 'game profile, package identity, build parity of every supported build, layering, settings, keys, controller bindings, controller prompts' -Target 'osl-tests' -Expect @(
         '(?m)^  CUSA05083 1\.00 USA\s+PASS\s*$', '(?m)^  CUSA05083 1\.01 USA\s+PASS\s*$', '(?m)^  CUSA01290 1\.00 Japan\s+PASS\s*$',

@@ -183,7 +183,7 @@ License: CC0 (public domain dedication). CC0 requires no attribution; the source
 Launcher page icons
 ========================================================================
 
-The nine sidebar icons, compiled into odin_sphere_leifthrasir.exe from assets/launcher/icons of the source. Each one is
+The ten sidebar icons, compiled into odin_sphere_leifthrasir.exe from assets/launcher/icons of the source. Each one is
 drawn in the sidebar's colours; assets/launcher/icons/SOURCES.md records the source and every change made.
 
 display.svg, attribution required:
@@ -192,6 +192,12 @@ display.svg, attribution required:
   https://www.svgrepo.com/svg/381247/display-television-tv-screen-gadget
   License: CC Attribution License, https://creativecommons.org/licenses/by/ Not CC0.
   Adapted: renamed from display-television-tv-screen-gadget-svgrepo-com.svg and drawn scaled, in the sidebar's colours.
+
+save.svg, attribution required:
+  "Save" by Konstantin Filatov, collection Gentlecons Interface Icons.
+  Source: SVG Repo (www.svgrepo.com), https://www.svgrepo.com/svg/521819/save
+  License: CC Attribution License, https://creativecommons.org/licenses/by/ Not CC0.
+  Adapted: renamed from save-svgrepo-com.svg and drawn scaled, in the sidebar's colours.
 
 CC0 (public domain dedication), all from SVG Repo (www.svgrepo.com):
   play.svg       Play          https://www.svgrepo.com/svg/522228/play

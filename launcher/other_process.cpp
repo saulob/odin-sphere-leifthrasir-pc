@@ -10,6 +10,8 @@
 #include <windows.h>
 #include <tlhelp32.h>
 #else
+#include <cstdlib>
+#include <fstream>
 #include <unistd.h>
 #endif
 
@@ -49,6 +51,8 @@ bool OtherProcessRunning(const std::filesystem::path& executable) {
     CloseHandle(snapshot);
     return found;
 }
+
+bool OtherCopyRunning(const std::filesystem::path& executable) { return OtherProcessRunning(executable); }
 #else
 bool OtherProcessRunning(const std::filesystem::path& executable) {
     const std::string self = std::to_string(getpid());
@@ -62,6 +66,36 @@ bool OtherProcessRunning(const std::filesystem::path& executable) {
         const std::filesystem::path image = std::filesystem::read_symlink(it->path() / "exe", link);
         if (!link && std::filesystem::equivalent(image, executable, link)) {
             return true;
+        }
+    }
+    return false;
+}
+
+bool OtherCopyRunning(const std::filesystem::path& executable) {
+    if (OtherProcessRunning(executable)) {
+        return true;
+    }
+    const char* appimage = std::getenv("APPIMAGE");
+    if (!appimage || !*appimage) {
+        return false;
+    }
+    const std::string self = std::to_string(getpid());
+    const std::string wanted = std::string("APPIMAGE=") + appimage;
+    std::error_code ec;
+    for (std::filesystem::directory_iterator it("/proc", ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string pid = it->path().filename().string();
+        if (pid == self || pid.find_first_not_of("0123456789") != std::string::npos) {
+            continue;
+        }
+        std::error_code link;
+        if (std::filesystem::read_symlink(it->path() / "exe", link).filename() != executable.filename() || link) {
+            continue;
+        }
+        std::ifstream environment(it->path() / "environ", std::ios::binary);
+        for (std::string variable; std::getline(environment, variable, '\0');) {
+            if (variable == wanted) {
+                return true;
+            }
         }
     }
     return false;

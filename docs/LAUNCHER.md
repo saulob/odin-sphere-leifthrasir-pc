@@ -1,7 +1,7 @@
-# Launcher: graphics settings
+# Launcher: graphics settings and saves
 
 The launcher writes `user\osl.ini`, and the video core reads the same file when the game starts. This page covers the
-settings that choose and shape the renderer; the rest of the launcher is described in the README.
+settings that choose and shape the renderer, and the [Saves](#saves) page; the rest of the launcher is described in the README.
 
 ## Renderer
 
@@ -103,3 +103,68 @@ This implements the Frame rate part of issue #13; HD texture packs and DLSS are 
 
 Details and limitations: [GRAPHICS.md](GRAPHICS.md), [opengl-renderer.md](opengl-renderer.md),
 [d3d11-renderer.md](d3d11-renderer.md).
+
+## Saves
+
+The **Saves** page works on the game's save file, `OS2SAVEFILE00.DAT`, in
+`user\savedata\1\<Title ID>\SAVEDATA00\`. One file holds the Refined and the Classic slots, so every operation here
+moves all of them together; single slots are not copied.
+
+**Selected save** lists the saves of all four Title IDs, whichever version is installed, and a place for each one that has no
+save yet. Choosing one never changes it.
+
+| Title ID | Region | Builds |
+|---|---|---|
+| CUSA05083 | USA | 1.00, 1.01 |
+| CUSA01290 | Japan | 1.00, 1.02 |
+| CUSA05262 | Europe | 1.00, 1.01 |
+| CUSA03873 | Asia/Hong Kong | 1.00 (Hong Kong), 1.00 (Asia) |
+
+Builds that share a Title ID share their saves.
+
+### Importing
+
+**Import PS4 save** takes an `OS2SAVEFILE00.DAT`, a ZIP archive that holds one, or a folder, and shows where it comes from and
+where it goes before you confirm. There is no separate button for PS Vita saves: they are imported here too.
+
+| Source | Status |
+|---|---|
+| This port's own saves, any region | supported |
+| PS4 saves, decrypted | supported when they pass the checks below |
+| PS Vita saves, decrypted | accepted when they pass the same checks. The Classic data has the PS4 layout; Refined progress from a PS Vita has not been verified in the game |
+| Encrypted PS4 or PS Vita saves | refused: decrypt them first |
+| PS3 and RPCS3 saves | not supported yet, see below |
+
+- **Checks**: file size, header, save version, the Classic block and its version, and the CRC32. A save of another game, a
+  truncated or corrupt one, or an unknown version is refused with the reason, and is never altered to make it fit.
+- **Between regions**: any region can be imported into any other. Only the save file is copied. The destination keeps its own
+  save information (`SAVEDATA00.sce_sys`), and a `PARAM.SFO` or `sce_sys` beside the source is only read to name its origin.
+  When nothing names it, the page says **Unknown origin**.
+- **Several saves in one folder or ZIP**: identical copies count as one; different ones are refused, so choose the folder or
+  the file of a single save.
+- **ZIP archives** are read in memory and never extracted to disk. Unsafe paths, repeated names, encrypted entries and
+  oversized contents are refused. RAR is not opened.
+
+### Backups, restore and export
+
+- **Create backup** writes a dated copy and a small `.meta` file to `user\save_backups\`. Backups are never overwritten and
+  never deleted on their own.
+- The **Backup list** shows every region's backups. One that belongs to the selected save is **restored**; any other is
+  **imported**, with the same preview as a save. **Import backup** takes a backup file from anywhere.
+- **Export PS4 save** copies the file, byte for byte, to a folder you choose. It asks before it replaces a file there and
+  refuses folders inside `user\savedata\`. The copy is a decrypted save: this launcher does not sign or encrypt it for a console.
+
+### How a save is protected
+
+Before a save is replaced it is backed up, and the backup is read back. The new file is written beside the old one, read
+back and only then put in its place, so a failure at any step leaves the last valid save. If the save changed on disk
+since the page showed it, nothing is written and the page reloads. The page changes nothing while the game is starting or
+another copy of the program is open.
+
+A save that is itself invalid is shown but never backed up or replaced from here. To start over with an import, move that
+file out of its folder first.
+
+### PS3 and RPCS3
+
+**Import PS3 save** is shown disabled. No PS3 save of Odin Sphere Leifthrasir has been available to establish its format, so
+there is no converter, and a PS3 save chosen elsewhere is recognized where possible and refused.
