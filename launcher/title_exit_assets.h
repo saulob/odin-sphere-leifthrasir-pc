@@ -47,4 +47,8 @@ TitleExitResult ApplyTitleExit(const std::filesystem::path& app0, const GameBuil
 // Takes the layer off every archive of the build that carries it.
 TitleExitResult RevertTitleExit(const std::filesystem::path& app0, const GameBuild& build);
 
+// ApplyTitleExit when the layer is pending, for a start that skips the launcher. Not ok when the gate stays closed
+// after it; nothing to do is ok with an empty detail.
+TitleExitResult UpdateTitleExit(const std::filesystem::path& app0, const GameBuild& build, std::span<const uint8_t> patch);
+
 } // namespace osl

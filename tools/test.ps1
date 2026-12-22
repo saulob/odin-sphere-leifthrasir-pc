@@ -315,6 +315,7 @@ $steps = @(
         '(?m)^Localization visual WARNING: untranslated localized asset archive=Odin2_RE_ES\.CPK entry=Other/HD_M00\.ftx source=ES',
         '(?m)^Localization telemetry: visual_hits=3 unique=2 missing=1 untranslated=1')),
     (Step 'Features' 'localization tools: control syntax and checks, English corpus and Japanese map, Portuguese corpus (0 errors), byte-identical round trip of every text container of the prepared games' 'localization-tools' -Block { Invoke-LocalizationScripts } -Count $localizationRuns.Count),
+    (Step 'Features' 'title menu Exit Game: code patch, title layer, its update when the launcher is skipped, failed and interrupted updates, every supported build' 'osl-tests-title-exit' 'osl-tests' -Block { Invoke-TestExe 'osl-tests-title-exit' 'osl-tests' @('(?m)^title exit: OK \(') @('--title-exit') }),
     (Step 'Features' 'title menu Exit Game art: every supported build and language, Refined and Classic, never INSTALL on an active row; Portuguese (Brazil) SAIR DO JOGO through its visual patch' 'title-art' 'osl-tests' -Block { Invoke-TitleArt } -Count 4),
     (Step 'Graphics' 'GPU tile layouts and addresses' -Target 'osl-tiling-tests'),
     (Step 'Graphics' 'renderer selection (Auto, Vulkan, OpenGL, Direct3D 11), the Vulkan probe on runtimes 1.0 to 1.4 and without a loader, the window API and the OpenGL requirements' -Target 'osl-renderer-selection-tests'),

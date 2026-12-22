@@ -5324,6 +5324,184 @@ void TestAsiaTitleExit() {
     CHECK(RevertTitleExit(app0, *asia).ok && unchanged(files) && !gate());
 }
 
+// Issue #26: with the launcher off, an upgrade from 0.2.3 kept its title layer, whose Exit Game row switched modes.
+void TestSkippedLauncherTitleUpdate() {
+    using namespace cpk_test;
+    const std::string atlas = Pattern(24576, 5), atlas_old = Painted(atlas, {0x340}, 'M'), atlas_new = Painted(atlas, {0x340, 0x1230}, 'T');
+    const std::string refined = Pattern(8192, 9), refined_new = Painted(refined, {0x80}, 'R');
+    const std::string classic = Pattern(6144, 3), classic_new = Painted(classic, {0x40}, 'C');
+    const std::string iface = Pattern(20480, 7), iface_x = Painted(iface, {0x340, 0x1000}, 'X');
+    const auto title_patch = [&](const std::string& art) {
+        return MakePatch({{"title.ftx", {atlas, art}},
+                          {"GUI/HD_title.ftx", {atlas, art}},
+                          {"GUI/REHD_title.mbs", {refined, refined_new}},
+                          {"title.mbs", {classic, classic_new}}});
+    };
+    const std::string old_patch = title_patch(atlas_old), patch = title_patch(atlas_new);
+    const std::string prompts_patch = MakePatch({{"Interface.ftx", {iface, iface_x}}});
+    const auto archive_with = [&](const std::string& art) {
+        return BuildCpk({{"Interface.ftx", iface, true},
+                         {"title.ftx", art, true},
+                         {"title.mbs", classic, false},
+                         {"GUI/HD_title.ftx", art, false},
+                         {"GUI/REHD_title.mbs", refined, true}},
+                        false);
+    };
+    const std::string original = archive_with(atlas);
+
+    for (const GameBuild& build : SupportedBuilds()) {
+        const fs::path root = TempDir("issue-26") / build.folder, app0 = root / "app0", image = root / "image";
+        fs::create_directories(app0);
+        WriteImageReport(image, build);
+        std::vector<fs::path> archives;
+        for (const char* name : build.data_files) {
+            archives.push_back(app0 / name);
+        }
+        const auto stamp = [](const fs::path& archive) { return UndoPath(archive, ".title.stamp"); };
+        const auto install = [&] {
+            for (const fs::path& archive : archives) {
+                fs::remove_all(UndoPath(archive));
+                fs::remove_all(UndoPath(archive, kTitleUndoSuffix));
+                fs::remove_all(stamp(archive));
+                WriteAll(archive, original);
+            }
+        };
+        const auto stale_install = [&] {
+            install();
+            CHECK(ApplyTitleExit(app0, build, Span(old_patch)).ok);
+            for (const fs::path& archive : archives) {
+                WriteAll(stamp(archive), "621981ab");
+            }
+        };
+        const auto update = [&] { return UpdateTitleExit(app0, build, Span(patch)); };
+        const auto gate = [&](std::string* why = nullptr) {
+            return TitleExitAssetsReady(app0.string().c_str(), image.string().c_str(), Span(patch), why);
+        };
+        const auto contents = [&] {
+            std::vector<std::string> out;
+            for (const fs::path& archive : archives) {
+                out.push_back(ReadFile(archive));
+            }
+            return out;
+        };
+        const auto menu_is = [](const fs::path& archive, const std::string& art, const std::string& refined_rows,
+                                const std::string& classic_rows) {
+            CpkArchive cpk;
+            const auto holds = [&](const char* name, const std::string& data) {
+                const CpkEntry* found = cpk.Find(name);
+                return found && Bytes(cpk.Read(*found)) == data;
+            };
+            return cpk.Open(archive) && holds("title.ftx", art) && holds("GUI/HD_title.ftx", art) &&
+                   holds("GUI/REHD_title.mbs", refined_rows) && holds("title.mbs", classic_rows);
+        };
+        const auto all_updated = [&] {
+            return std::all_of(archives.begin(), archives.end(),
+                               [&](const fs::path& archive) { return menu_is(archive, atlas_new, refined_new, classic_new); });
+        };
+        const auto all_original_menu = [&] {
+            return std::all_of(archives.begin(), archives.end(), [&](const fs::path& archive) {
+                return ArchiveState(archive, kTitleUndoSuffix) == ArchivePatchState::kOriginal && menu_is(archive, atlas, refined, classic);
+            });
+        };
+
+        stale_install();
+        std::string why;
+        CHECK(TitleExitPending(app0, build, Span(patch)) && !gate(&why) && Contains(why, "switch modes"));
+        const TitleExitResult upgraded = update();
+        CHECK(upgraded.ok && !upgraded.detail.empty() && gate() && all_updated());
+        const std::vector<std::string> once = contents();
+        const TitleExitResult restarted = update();
+        CHECK(restarted.ok && restarted.detail.empty() && contents() == once && gate());
+        CHECK(RevertTitleExit(app0, build).ok && all_original_menu());
+        if (std::string_view(build.label) != "CUSA01290 1.02 Japan") {
+            continue;
+        }
+
+        install();
+        CHECK(update().ok && gate() && all_updated());
+
+        stale_install();
+        CHECK(SetPromptStyle(app0, build, PromptStyle::kPlayStation, {}, {}, Span(patch)).ok && gate() && all_updated());
+
+        install();
+        CHECK(SetPromptStyle(app0, build, PromptStyle::kXbox, Span(prompts_patch), {}, Span(old_patch)).ok);
+        CHECK(update().ok && gate() && all_updated() && InstalledPromptStyle(app0, build, Span(prompts_patch)) == PromptStyle::kXbox);
+
+        install();
+        CHECK(update().ok);
+        CHECK(RevertBlockPatch(archives.back(), kTitleUndoSuffix).ok &&
+              ApplyBlockPatch(archives.back(), *ParseBlockPatch(Span(old_patch)), {}, kTitleUndoSuffix).ok);
+        WriteAll(stamp(archives.back()), "621981ab");
+        CHECK(!gate() && update().ok && gate() && all_updated());
+        const std::string undo = ReadFile(UndoPath(archives[0], kTitleUndoSuffix));
+        WriteAll(archives[0], original);
+        fs::remove(stamp(archives[0]));
+        CHECK(ReadFile(UndoPath(archives[0], kTitleUndoSuffix)) == undo && !gate() && update().ok && gate() && all_updated());
+
+        stale_install();
+        fs::remove(archives[0]);
+        fs::remove(UndoPath(archives[0], kTitleUndoSuffix));
+        CHECK(update().ok && !fs::exists(archives[0]) && gate());
+        for (const fs::path& archive : archives) {
+            fs::remove(archive);
+        }
+        const TitleExitResult nothing = update();
+        CHECK(nothing.ok && nothing.detail.empty() && !gate());
+
+        stale_install();
+        const std::vector<std::string> stale = contents();
+        CHECK(UpdateTitleExit(app0, build, Span(std::string("not a patch"))).ok && contents() == stale);
+
+        stale_install();
+        fs::remove(stamp(archives[1]));
+        fs::create_directories(stamp(archives[1]) / "held");
+        TitleExitResult failed = update();
+        CHECK(!failed.ok && Contains(failed.detail, "cannot write the title stamp") && !gate(&why) && all_original_menu());
+        CHECK(!Contains(why, "switch modes"));
+        fs::remove_all(stamp(archives[1]));
+        CHECK(update().ok && gate() && all_updated());
+
+        install();
+        fs::create_directories(UndoPath(archives[1], kTitleUndoSuffix) / "held");
+        failed = update();
+        CHECK(!failed.ok && Contains(failed.detail, "cannot write the undo record") && !gate() && all_original_menu());
+        fs::remove_all(UndoPath(archives[1], kTitleUndoSuffix));
+        CHECK(update().ok && gate() && all_updated());
+
+        install();
+        WriteAll(archives[1], archive_with(Painted(atlas, {0x340}, 'k')));
+        const std::vector<std::string> foreign = contents();
+        failed = update();
+        CHECK(!failed.ok && failed.unavailable && !failed.unsupported.empty() && !gate() && contents() == foreign);
+        const TitleExitResult again = update();
+        CHECK(again.ok && again.detail.empty() && !gate() && contents() == foreign);
+
+        stale_install();
+        const std::string record = ReadFile(UndoPath(archives[1], kTitleUndoSuffix));
+        WriteAll(UndoPath(archives[1], kTitleUndoSuffix), "broken");
+        failed = update();
+        CHECK(!failed.ok && Contains(failed.detail, "could not restore every archive") && Contains(failed.detail, "switch modes"));
+        CHECK(!gate(&why) && Contains(why, "switch modes") && menu_is(archives[0], atlas, refined, classic));
+        WriteAll(UndoPath(archives[1], kTitleUndoSuffix), record);
+        CHECK(update().ok && gate() && all_updated());
+        CHECK(RevertTitleExit(app0, build).ok && all_original_menu());
+    }
+
+    CHECK(LauncherWanted(true, true, false, false));
+    CHECK(!LauncherWanted(true, false, false, false) && !LauncherWanted(true, true, false, true));
+
+    // osl_launcher_run needs a real game to reach the skipped start, so its wiring is checked in the source.
+    const std::filesystem::path source = OSL_SOURCE_DIR;
+    const std::string launcher = ReadFile(source / "launcher" / "launcher.cpp");
+    const size_t skipped = launcher.find("if (!LauncherWanted(ready, show_setting, shift, config->skip_once != 0))");
+    const size_t updated = launcher.find("UpdateTitleExit(paths.app0, *check.build, TitleExitPatch())");
+    CHECK(skipped != std::string::npos && updated != std::string::npos && skipped < updated &&
+          updated < launcher.find("return PlayOrExplain(*config);", skipped));
+    const std::string loader = ReadFile(source / "src" / "loader.c");
+    const size_t start = loader.find("osl_launcher_run(&launcher)");
+    CHECK(start != std::string::npos && start < loader.find("apply_title_menu_exit(app0,paths.image_dir"));
+}
+
 struct TitleExitFixture {
     std::vector<unsigned char> image; // the game image, then the stub page
     uint64_t size = 0;
@@ -6260,6 +6438,16 @@ int main(int argc, char** argv) {
         std::printf("frame rate: %s (%d checks, %d failures)\n", g_failures ? "FAILED" : "OK", g_checks, g_failures);
         return g_failures ? 1 : 0;
     }
+    if (argc >= 2 && std::strcmp(argv[1], "--title-exit") == 0) {
+        TestTitleMenuExit();
+        TestTitleExitAssets();
+        TestIssue4TitleExitInstallLabel();
+        TestAsiaTitleExit();
+        TestSkippedLauncherTitleUpdate();
+        std::printf("title exit: %s (%d checks, %d failures)\n", g_failures ? "FAILED" : "OK", g_checks, g_failures);
+        runtime_log_flush();
+        return g_failures ? 1 : 0;
+    }
     TestBranding();
     TestProfile();
     TestBuildMetadata();
@@ -6330,6 +6518,7 @@ int main(int argc, char** argv) {
     TestAsiaScannedMapping();
     TestAsiaPrompts();
     TestAsiaTitleExit();
+    TestSkippedLauncherTitleUpdate();
     TestTitleArtStructure();
     PrintParitySummary();
     std::printf("%s (%d checks, %d failures)\n", g_failures ? "FAILED" : "OK", g_checks, g_failures);

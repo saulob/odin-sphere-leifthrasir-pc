@@ -1439,6 +1439,15 @@ extern "C" OslLauncherResult osl_launcher_run(const OslLauncherConfig* config) {
     const bool shift = ShiftHeldAtStart() || config->force_show != 0;
     if (!LauncherWanted(ready, show_setting, shift, config->skip_once != 0)) {
         Log("skipped (show_launcher %s%s)", show_setting ? "on" : "off", config->skip_once ? ", skip requested" : "");
+        if (check.build) {
+            const TitleExitResult title = UpdateTitleExit(paths.app0, *check.build, TitleExitPatch());
+            for (const std::string& line : title.unsupported) {
+                Log("%s", line.c_str());
+            }
+            if (!title.detail.empty()) {
+                Log("title menu: %s", title.detail.c_str());
+            }
+        }
         return PlayOrExplain(*config);
     }
     Log("settings file %s", Utf8(settings.file()).c_str());
