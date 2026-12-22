@@ -230,7 +230,7 @@ function Test-Boundaries {
 function Test-NothingStartsTheGame {
     $build = Read-Source 'tools/build.ps1'
     $install = $build.IndexOf('Install-GameRuntime $loader')
-    Check ($install -ge 0 -and $install -lt $build.IndexOf('if (-not $Run) { return }')) 'a plain build stages everything before the run option is even read'
+    Check ($install -ge 0 -and $install -lt $build.IndexOf('if (-not $Run) { exit 0 }')) 'a plain build stages everything before the run option is even read'
     foreach ($source in 'docs/d3d11-renderer.md', 'docs/GRAPHICS.md', 'docs/opengl-renderer.md', 'gpu/angle-runtime.txt') {
         Check ((Read-Source $source) -notmatch 'build\.ps1 -Run(?! -CheckImports)|tools\\run\.ps1') "$source does not tell anyone to build and launch in one step"
     }

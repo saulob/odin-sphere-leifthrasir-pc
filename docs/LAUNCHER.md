@@ -26,6 +26,37 @@ needs it: Vulkan itself is refused with the reason and a hint to choose another 
 not need it. The launcher window's own "direct3d11 renderer" log line is SDL's drawing backend for the launcher and says nothing
 about the game's renderers.
 
+## Launcher window
+
+The order of the launcher window's renderer is Direct3D 11 then SDL's software renderer on Windows (`d3d11.dll` and
+`dxgi.dll` are loaded from the Windows system folder and stay pinned for Direct3D 11), and SDL's first working renderer
+then software on Linux. A renderer counts as opened only after its window, the renderer itself, one texture upload, clear,
+draw and present, and the Dear ImGui backends all succeeded; any failure there releases everything that attempt created
+and the next renderer is tried. The launcher draws at most 60 frames a second and none while minimized. If no renderer
+opens, a message box of the system lists what failed and the process exits with code 1; the game is not started.
+
+**Interrupted renderer start.** While the Direct3D 11 attempt runs (SDL's accelerated attempt on Linux),
+`launcher_renderer.pending` in the user folder names it and its step; it is removed as soon as the attempt returns. A start
+that finds the file left behind, with no other copy of the program running, leaves that renderer out and opens with
+software, and so does every start after it. Starting once with `--launcher-renderer direct3d11` and getting the launcher,
+or deleting the file, brings Direct3D 11 back. If another copy is running, that start uses software without recording
+anything.
+
+**Software recovery mode.** For a system where the launcher does not open at all:
+
+```
+odin_sphere_leifthrasir.exe --launcher --launcher-renderer software
+```
+
+`--launcher-renderer` takes `auto` (the default), `software`, or on Windows `direct3d11` (that renderer only, with no
+fallback). It applies to that run only and is never saved. Software recovery mode also skips the graphics card detection,
+so the saved card is kept.
+
+**Log lines.** `Launcher: startup: renderer ...` lines report the order, each attempt, the fallback and the recovery file;
+`renderer module ... is not the system copy` means a wrapper or an overlay had already loaded its own `d3d11.dll` or
+`dxgi.dll`. `Launcher telemetry:` lines report the effective VSync, the selected renderer and, once, the frame rate, frame
+times and UI thread CPU use.
+
 ## Frame rate
 
 The **Frame rate** row is on the Gameplay page, directly above Frame rate in title. It is not a renderer setting: the same

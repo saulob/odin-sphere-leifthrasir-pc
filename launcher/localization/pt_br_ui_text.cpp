@@ -155,6 +155,7 @@ Auto	Automático
 Graphics card	Placa de vídeo
 The graphics card the Vulkan renderer runs the game on. If the selected card is no longer available, the first card in the list is used. OpenGL and Direct3D 11 use the system's default graphics adapter.	A placa de vídeo em que o renderizador Vulkan executa o jogo. Se a placa selecionada não estiver mais disponível, a primeira da lista é usada. OpenGL e Direct3D 11 usam o adaptador de vídeo padrão do sistema.
 None found	Nenhuma encontrada
+Graphics card detection is off in software recovery mode	A detecção de placa de vídeo está desativada no modo de recuperação por software
 VSync	VSync
 On prevents tearing. Off allows it, for the lowest latency and G-Sync/FreeSync.	Ligado evita o tearing. Desligado o permite, para a menor latência e para G-Sync/FreeSync.
 Presentation	Apresentação

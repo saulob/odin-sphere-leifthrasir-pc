@@ -30,7 +30,7 @@ target_link_libraries(osl_imgui_sdl PUBLIC SDL3::SDL3)
 # Display options: no window needed (tests link only this).
 find_package(ZLIB REQUIRED)
 add_library(osl_launcher_core STATIC bookshelf.c boot_image.cpp build_diagnostics.cpp build_scan.cpp controller_prompts.cpp cpk_patch.cpp file_browser.cpp game_files.cpp
-    game_install.cpp game_profile.cpp game_source.cpp game_text.cpp game_translation.cpp header_art.cpp latin_font.cpp http_post.cpp incident_client.cpp incident_report.cpp json_lite.cpp log_scrubber.cpp options.cpp
+    game_install.cpp game_profile.cpp game_source.cpp game_text.cpp game_translation.cpp header_art.cpp latin_font.cpp http_post.cpp incident_client.cpp incident_report.cpp json_lite.cpp log_scrubber.cpp options.cpp other_process.cpp
     prologue_translation.cpp
     localization/ui_text.cpp localization/pt_br_ui_text.cpp
     page_icons.cpp pad_capture.cpp paths.cpp pkg_extract.cpp report_history.cpp resolution.c settings.cpp skip_intro.c title_exit_assets.cpp title_menu_exit.c
@@ -187,6 +187,13 @@ if (WIN32)
     set_target_properties(osl-update-helper-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
     target_compile_options(osl-update-helper-tests PRIVATE -Wall -Wextra)
 endif()
+
+# The launcher window's renderer selection, fallback, frame pacing and telemetry; no window.
+add_executable(osl-launcher-frame-tests EXCLUDE_FROM_ALL ../tests/launcher_frame_tests.cpp)
+target_compile_definitions(osl-launcher-frame-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-launcher-frame-tests PRIVATE osl_launcher_core)
+set_target_properties(osl-launcher-frame-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-launcher-frame-tests PRIVATE -Wall -Wextra -Werror)
 
 # The Bug Report page's logic against a stand-in transport and synthetic logs: no window, no network (tools\test.ps1).
 add_executable(osl-bug-report-tests EXCLUDE_FROM_ALL ../tests/bug_report_tests.cpp)

@@ -27,7 +27,7 @@ From the repository, after `tools\build.ps1` has completed:
 .\tools\build.ps1 -Run
 ```
 
-`-Run` sets the MSYS2 `PATH`, starts `odin_sphere_leifthrasir.exe`, and waits until it exits. The terminal stays concise: the complete run log is written to `build\logs`, and `.\tools\build.ps1 -Run -VerboseRuntime` also mirrors it to the terminal. The launcher
+`-Run` sets the MSYS2 `PATH`, starts `odin_sphere_leifthrasir.exe`, and waits until it exits. The terminal stays concise: the complete run log is written to `build\logs`, its path is printed when the program ends (also when only the launcher was opened), and `.\tools\build.ps1 -Run -VerboseRuntime` also mirrors it to the terminal. The launcher
 opens; the Play page should already say **Ready to play** for the active build. With both releases
 installed, the active build is the newest prepared one; the status names its region and version, for
 example **Ready to play · CUSA05083 1.00 USA**, **CUSA01290 1.02 Japan**, **CUSA05262 1.01 Europe**, **CUSA03873 1.00 HK** or **CUSA03873 1.00 Asia**, and the
@@ -47,7 +47,7 @@ build\logs\odin_sphere_leifthrasir_NNN.log
 ```
 
 Detailed logging is on by default. If it is turned off in About → Diagnostics, a normal exit removes that
-run's log; crashes and abnormal exits still keep it. The About page's **Open logs folder** button opens the
+run's log; crashes and abnormal exits still keep it, and so does every `build.ps1 -Run` (`--keep-log`). The About page's **Open logs folder** button opens the
 active log folder (or creates the default logs folder when no log exists yet).
 
 (The release layout uses `logs\odin_sphere_leifthrasir_NNN.log` next to `odin_sphere_leifthrasir.exe`.)

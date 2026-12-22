@@ -38,6 +38,7 @@
 #include "launcher_quit.h"
 #include "localization/ui_text.h"
 #include "options.h"
+#include "other_process.h"
 #include "pad_capture.h"
 #include "package_browser.h"
 #include "page_icons.h"
@@ -165,6 +166,20 @@ constexpr char kControllerBindingsHelp[] =
     "Click a row, then press a controller button or pull a trigger. Esc cancels. Each row is a PlayStation button, "
     "which is what the game receives; the controller button shown presses it. The bindings apply to every connected "
     "controller, and a controller button can be used for more than one row.";
+
+std::string RequestedRenderer(const OslLauncherConfig& config) {
+    return config.launcher_renderer && *config.launcher_renderer ? config.launcher_renderer : std::string(kLauncherRendererAuto);
+}
+
+bool SoftwareRecovery(const OslLauncherConfig& config) {
+    return RequestedRenderer(config) == kLauncherRendererSoftware;
+}
+
+// A launcher window opened from the user folder remembers a renderer attempt that never returned (kRendererMarker).
+void RecordRendererAttempts(HostOptions& options, const OslLauncherConfig& config) {
+    options.renderer_marker = PathFromUtf8(config.user_dir ? config.user_dir : "user") / kRendererMarker;
+    options.another_instance = [] { return OtherProcessRunning(trg::update::CurrentExecutablePath()); };
+}
 
 std::vector<std::string> ListGpuNames() {
     char names[16][256] = {};
@@ -304,6 +319,8 @@ public:
         : config_(config), settings_(settings), paths_(std::move(paths)), files_(check.state), build_(check.build),
           features_(FeaturesOf(check.build, paths_.image_dir)) {}
 
+    const std::string& failure_text() const { return host_.FailureText(); }
+
     // Runs the launcher window until Play or Quit. False when no window could be opened.
     bool Run(Outcome& outcome) {
         HostOptions options;
@@ -315,11 +332,17 @@ public:
         // OSL_LAUNCHER_SHOTS=<folder>: every page into the folder, hidden, then quit (development aid).
         const char* shots = std::getenv("OSL_LAUNCHER_SHOTS");
         options.hidden = shots != nullptr;
+        options.renderer = RequestedRenderer(config_);
+        if (!options.hidden) {
+            RecordRendererAttempts(options, config_);
+        }
         if (!host_.Open(options)) {
             return false;
         }
         displays_ = ListDisplays();
-        gpu_names_ = ListGpuNames();
+        if (!SoftwareRecovery(config_)) {
+            gpu_names_ = ListGpuNames();
+        }
         SelectListedGpu();
         prompts_installed_ = InstalledPrompts();
         Log("controller prompts: %s installed", PromptStyleKey(prompts_installed_));
@@ -347,13 +370,9 @@ public:
         Log("shown");
 
         while (outcome == Outcome::kRunning) {
-            if (!host_.PumpEvents()) {
+            if (!host_.WaitForFrame()) {
                 outcome = Outcome::kQuit;
                 break;
-            }
-            if (host_.Minimized()) {
-                SDL_Delay(30);
-                continue;
             }
             host_.BeginFrame();
             outcome = Frame();
@@ -888,8 +907,9 @@ private:
 
     void GraphicsCardCombo() {
         const std::string current = settings_.Get(kGraphicsCardKey);
+        const char* empty = SoftwareRecovery(config_) ? "Graphics card detection is off in software recovery mode" : "None found";
         ImGui::BeginDisabled(gpu_names_.empty());
-        if (ImGui::BeginCombo("##graphics_card", gpu_names_.empty() ? Tr("None found") : current.c_str())) {
+        if (ImGui::BeginCombo("##graphics_card", gpu_names_.empty() ? Tr(empty) : current.c_str())) {
             for (const std::string& name : gpu_names_) {
                 if (ImGui::Selectable(name.c_str(), name == current) && name != current) {
                     settings_.Set(kGraphicsCardKey, name);
@@ -1348,6 +1368,16 @@ private:
     std::string install_failure_text_;
 };
 
+OslLauncherResult ReportLauncherFailure(const std::string& detail, bool software_tried) {
+    std::fprintf(stderr, "Launcher: could not open its window (%s); the game was not started\n", detail.c_str());
+    std::string text = detail + "\n\nThe game was not started.";
+    if (!software_tried) {
+        text += "\nTo open the launcher with software rendering, run this program with: --launcher --launcher-renderer software";
+    }
+    ShowNativeError(kPortTitle, text);
+    return OSL_LAUNCHER_BLOCKED;
+}
+
 // Play without the launcher on screen: the same check, explained in a window of its own.
 OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
     char cause[320] = "", advice[320] = "";
@@ -1356,13 +1386,17 @@ OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
     }
     LauncherHost host;
     HostOptions options;
+    options.renderer = RequestedRenderer(config);
+    RecordRendererAttempts(options, config);
     options.title = kPortTitle;
     options.width = 640;
     options.height = 300;
     options.min_width = 360;
     options.min_height = 220;
     if (!host.Open(options)) {
-        std::fprintf(stderr, "System: %s %s\n", cause, advice);
+        const std::string report = std::string("System: ") + cause + " " + advice;
+        std::fprintf(stderr, "%s\n", report.c_str());
+        ShowNativeError(kPortTitle, report);
         return OSL_LAUNCHER_BLOCKED;
     }
     const trg::Fonts fonts = trg::LoadSystemFonts(18.0f);
@@ -1373,11 +1407,7 @@ OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
     dialog.Draw(fonts, theme);
     host.EndFrame(theme.bg);
     host.Show();
-    while (dialog.open() && host.PumpEvents()) {
-        if (host.Minimized()) {
-            SDL_Delay(30);
-            continue;
-        }
+    while (dialog.open() && host.WaitForFrame()) {
         host.BeginFrame();
         dialog.Draw(fonts, theme);
         host.EndFrame(theme.bg);
@@ -1387,6 +1417,15 @@ OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
 
 } // namespace
 } // namespace osl
+
+extern "C" int osl_launcher_renderer_known(const char* value) {
+#ifdef _WIN32
+    constexpr bool kWindows = true;
+#else
+    constexpr bool kWindows = false;
+#endif
+    return value && osl::ParseLauncherRenderer(value, kWindows) ? 1 : 0;
+}
 
 extern "C" OslLauncherResult osl_launcher_run(const OslLauncherConfig* config) {
     using namespace osl;
@@ -1409,8 +1448,7 @@ extern "C" OslLauncherResult osl_launcher_run(const OslLauncherConfig* config) {
     LauncherApp app(*config, settings, paths, check);
     Outcome outcome = Outcome::kRunning;
     if (!app.Run(outcome)) {
-        std::fprintf(stderr, "Launcher: could not open its window; %s\n", ready ? "starting the game" : "game files are not ready");
-        return ready ? PlayOrExplain(*config) : OSL_LAUNCHER_QUIT;
+        return ReportLauncherFailure(app.failure_text(), SoftwareRecovery(*config));
     }
     return outcome == Outcome::kPlay ? OSL_LAUNCHER_PLAY : OSL_LAUNCHER_QUIT;
 }

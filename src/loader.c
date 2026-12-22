@@ -744,6 +744,12 @@ static const char *command_line(int argc, char **argv) {
     return line;
 #endif
 }
+#ifdef _WIN32
+#define LAUNCHER_RENDERER_NAMES "auto|software|direct3d11"
+#else
+#define LAUNCHER_RENDERER_NAMES "auto|software"
+#endif
+
 int main(int argc, char **argv) {
     start_ms = monotonic_ms();
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -799,8 +805,8 @@ int main(int argc, char **argv) {
 #endif
     int cpu_only = 0, strict_imports = 0, check_imports = 0;
     unsigned timeout_seconds = 0;
-    int skip_launcher = 0, force_launcher = 0;
-    const char *boot=NULL, *app0=NULL, *user_dir=NULL, *logs_dir=NULL, *log_file=NULL;
+    int skip_launcher = 0, force_launcher = 0, keep_log = 0;
+    const char *boot=NULL, *app0=NULL, *user_dir=NULL, *logs_dir=NULL, *log_file=NULL, *launcher_renderer=NULL;
     int first_option = 1;
     if (argc > 1 && strncmp(argv[1], "--", 2)) { boot = argv[1]; first_option = 2; }
     for (int i = first_option; i < argc; ++i) {
@@ -813,9 +819,17 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--log") && i+1<argc) log_file=argv[++i];
         else if (!strcmp(argv[i], "--osl-skip-launcher")) skip_launcher = 1;
         else if (!strcmp(argv[i], "--launcher")) force_launcher = 1;
+        else if (!strcmp(argv[i], "--keep-log")) keep_log = 1;
+        else if (!strcmp(argv[i], "--launcher-renderer")) {
+            if (i+1>=argc || !osl_launcher_renderer_known(argv[i+1])) {
+                fprintf(stderr, "--launcher-renderer needs one of: %s\n", LAUNCHER_RENDERER_NAMES);
+                return 1;
+            }
+            launcher_renderer=argv[++i];
+        }
         else if (!strcmp(argv[i], "--timeout") && i+1<argc) timeout_seconds=(unsigned)strtoul(argv[++i],NULL,10);
         else {
-            fprintf(stderr, "Unknown option: %s\nUsage: %s [boot.bin] [--cpu-only] [--strict-imports] [--check-imports] [--app0 dir] [--user dir] [--logs dir] [--log file] [--osl-skip-launcher] [--launcher] [--timeout seconds]\n", argv[i], argv[0]);
+            fprintf(stderr, "Unknown option: %s\nUsage: %s [boot.bin] [--cpu-only] [--strict-imports] [--check-imports] [--app0 dir] [--user dir] [--logs dir] [--log file] [--osl-skip-launcher] [--launcher] [--keep-log] [--launcher-renderer %s] [--timeout seconds]\n", argv[i], argv[0], LAUNCHER_RENDERER_NAMES);
             return 1;
         }
     }
@@ -839,6 +853,7 @@ int main(int argc, char **argv) {
         log_host();
         atexit(runtime_log_flush);
         runtime_log_set_detailed(osl_detailed_logging(settings_file));
+        if (keep_log) runtime_log_keep();
         runtime_log_install_cleanup();
         if (!osl_logs_directory(paths.logs_dir,log_path,log_folder,sizeof(log_folder)))
             snprintf(log_folder,sizeof(log_folder),"%s",paths.logs_dir);
@@ -853,7 +868,7 @@ int main(int argc, char **argv) {
     log_cpu();
     if (!cpu_only && !check_imports) {
         renderer_settings_file=settings_file;
-        OslLauncherConfig launcher={app0,paths.image_dir,user_dir,settings_file,log_folder,skip_launcher,force_launcher,system_usable,log_path[0] ? log_path : NULL};
+        OslLauncherConfig launcher={app0,paths.image_dir,user_dir,settings_file,log_folder,skip_launcher,force_launcher,system_usable,log_path[0] ? log_path : NULL,launcher_renderer};
         OslLauncherResult launched=osl_launcher_run(&launcher);
         runtime_log_set_detailed(osl_detailed_logging(settings_file));
         if (launched==OSL_LAUNCHER_QUIT) { runtime_log_mark_clean_exit(); exit(0); }
