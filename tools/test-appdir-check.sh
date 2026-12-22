@@ -5,6 +5,7 @@
 # the desktop entry, the AppStream metadata and the packaging script agree with each other. The fixture programs are tiny C files compiled here; nothing of the
 # project is built, packaged or started. Needs cc, readelf and ldd.
 set -euo pipefail
+[[ -z ${UB_RUN_ID:-} && -x /opt/ubuntu-build/bin/ub-run ]] && exec /opt/ubuntu-build/bin/ub-run --project osl --config test -- bash "$0" "$@"
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 checker=$root/tools/package-linux.sh
 doc=OdinSphereLeifthrasirPC

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Builds the Linux AppImage for a checkout that lives on a Windows drive and copies the result into its dist/ folder.
-# Run it through WSL2 in the Ubuntu 20.04 distribution of docs/LINUX.md. Local only: nothing is published or uploaded.
+# Run it through WSL2 in the UbuntuBuild distribution (docs/LINUX.md). Local only: nothing is published or uploaded.
 #
 #   tools/package-release-linux.sh [--clean] [--skip-build]
 #
 # A Windows drive is slow to build on and has no Unix file modes, so the sources are mirrored (only what changed) into
-# ${OSL_WSL_BUILD_DIR:-~/.cache/odin-sphere-leifthrasir-pc-build}, where tools/package-linux.sh builds and packages them.
+# ${OSL_WSL_BUILD_DIR:-${UB_WORK:-~/.cache/odin-sphere-leifthrasir-pc-build}}, where tools/package-linux.sh builds and packages them.
 # The pinned dependencies (gpu/deps.txt) are not mirrored: tools/build.sh fetches Linux checkouts of them there.
-# Needs the build environment of packaging/linux/ci-deps.sh and rsync; nothing is installed here.
+# Needs the build environment of UbuntuBuild (or of packaging/linux/ci-deps.sh) and rsync; nothing is installed here.
 set -euo pipefail
+[[ -z ${UB_RUN_ID:-} && -x /opt/ubuntu-build/bin/ub-run ]] && exec /opt/ubuntu-build/bin/ub-run --project osl --config release -- bash "$0" "$@"
 source=$(cd -- "$(dirname -- "$0")/.." && pwd)
 clean=0 skip_build=0
 while (($#)); do
@@ -25,9 +26,9 @@ step() { printf '\n==> %s\n' "$*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || die 'This needs Linux x86_64 (WSL2 on a 64-bit PC).'
-command -v rsync >/dev/null || die 'rsync is missing. Install it (sudo apt-get install rsync) or run packaging/linux/ci-deps.sh.'
+command -v rsync >/dev/null || die 'rsync is missing. UbuntuBuild is provisioned once for all projects (ub-doctor checks it); on another Ubuntu 20.04 machine run packaging/linux/ci-deps.sh.'
 
-mirror=${OSL_WSL_BUILD_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/odin-sphere-leifthrasir-pc-build}
+mirror=${OSL_WSL_BUILD_DIR:-${UB_WORK:-${XDG_CACHE_HOME:-$HOME/.cache}/odin-sphere-leifthrasir-pc-build}}
 mkdir -p "$mirror"
 mirror=$(cd -- "$mirror" && pwd)
 [[ $mirror != "$source" && $mirror != "$source"/* ]] || die "The build folder $mirror is inside the checkout."

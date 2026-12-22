@@ -17,23 +17,33 @@ what 20.04 lacks: Vulkan-Headers, VMA, glslang, Boost headers, fmt, Zydis, xxHas
 | `tools/package-linux.sh` | builds with `--release`, then writes `dist/OdinSphereLeifthrasirPC-v<version>-x86_64.AppImage` and `dist/OdinSphereLeifthrasirPC-v<version>-x86_64.sha256`; the program's debug symbols go to `dist/OdinSphereLeifthrasirPC-v<version>-x86_64-symbols/`, which is not packaged (`--out-dir DIR` writes all three elsewhere, `--clean` rebuilds) |
 | `tools/package-linux.sh --verify-only FILE` | checks a finished AppImage: its runtime, then its extracted contents with the release check below |
 | `tools/package-linux.sh --verify DIR` | only the release check of an AppDir |
-| `tools/package-release-linux.sh` | for a checkout on a Windows drive, run in WSL2: mirrors the sources into `~/.cache/odin-sphere-leifthrasir-pc-build`, runs `package-linux.sh` there and copies the AppImage back into `dist/` |
+| `tools/package-release-linux.sh` | for a checkout on a Windows drive, run in WSL2: mirrors the sources into the build's work directory (`/var/lib/ubuntu-build/work/osl/release` in `UbuntuBuild`, `~/.cache/odin-sphere-leifthrasir-pc-build` elsewhere), runs `package-linux.sh` there and copies the AppImage back into `dist/` |
 | `tools/test-appdir-check.sh` | checks that the release check accepts a clean synthetic AppDir and refuses contaminated ones; nothing is built or started |
 
 The version is `OSL_PORT_VERSION` in `CMakeLists.txt`, the only place it is written. The file names follow the
 AppImageHub convention, `<name>-v<version>-x86_64.AppImage` (no `-linux-`), and the updater looks for exactly these.
 
-A WSL2 release environment: import the Ubuntu 20.04 base image (`ubuntu-base-20.04.5-base-amd64.tar.gz` from
-https://cdimage.ubuntu.com/ubuntu-base/releases/20.04/release/, listed in that folder's signed `SHA256SUMS`) and
-prepare it once, from the repository folder:
+The WSL2 release environment is the distribution `UbuntuBuild` (Ubuntu 20.04, glibc 2.31), shared by several projects and
+provisioned once for all of them (`ub-doctor` checks it); do not run `ci-deps.sh` on it. From the repository folder:
 
 ```powershell
-wsl --import OslFocalBuild <folder> ubuntu-base-20.04.5-base-amd64.tar.gz --version 2
-wsl -d OslFocalBuild -u root -- bash packaging/linux/ci-deps.sh
-wsl -d OslFocalBuild -u root -- bash tools/package-release-linux.sh
+wsl -d UbuntuBuild -u root -- bash tools/package-release-linux.sh
 ```
 
-An Ubuntu 20.04 distribution already prepared by Dragon's Crown Pro PC's identical `ci-deps.sh` works as well.
+The Linux scripts enter `ub-run --project osl` themselves (`--config release` for packaging, `--config test` for
+`tools/test-appdir-check.sh`, `--config dev` for `tools/build.sh` run by hand), so each build has its own work directory,
+`/var/lib/ubuntu-build/work/osl/<config>`, and a private `TMPDIR`; `OSL_WSL_BUILD_DIR` still overrides it.
+
+To make an equivalent environment on another PC, import the Ubuntu 20.04 base image (`ubuntu-base-20.04.5-base-amd64.tar.gz`
+from https://cdimage.ubuntu.com/ubuntu-base/releases/20.04/release/, listed in that folder's signed `SHA256SUMS`) as
+`UbuntuBuild` and prepare it once, from the repository folder:
+
+```powershell
+wsl --import UbuntuBuild <folder> ubuntu-base-20.04.5-base-amd64.tar.gz --version 2
+wsl -d UbuntuBuild -u root -- bash packaging/linux/ci-deps.sh
+```
+
+Another Ubuntu 20.04 distribution prepared by the same `ci-deps.sh` works as well.
 
 ## AppImage
 
