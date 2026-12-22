@@ -89,10 +89,10 @@ static int valid_name(const char *name, size_t max) {
     for (size_t i=0;i<n;++i) if (name[i]=='/' || name[i]=='\\' || (name[i]=='.' && (i==0 || name[i-1]=='.'))) return 0;
     return 1;
 }
-static void write_param(const char *meta, const Param *p) {
+static int write_param(const char *meta, const Param *p) {
     char path[700]; snprintf(path,sizeof(path),"%s/param.bin",meta);
-    FILE *f=fopen(path,"wb");
-    if (f) { Param copy=*p; copy.mtime=time(NULL); fwrite(&copy,sizeof(copy),1,f); fclose(f); }
+    Param copy=*p; copy.mtime=time(NULL);
+    return runtime_file_write_atomic(path,&copy,sizeof(copy));
 }
 static int read_param(const char *meta, Param *p) {
     char path[700]; snprintf(path,sizeof(path),"%s/param.bin",meta);
@@ -149,12 +149,18 @@ static int32_t mount(int32_t user, const char *title, const DirName *dir, uint64
     pthread_mutex_lock(&lock);
     int slot=-1;
     for (int i=0;i<SLOTS;++i) {
-        if (slots[i].used && !strcmp(slots[i].host,host)) { pthread_mutex_unlock(&lock); return ERR_BAD_MOUNTED; }
+        if (slots[i].used && !strcmp(slots[i].host,host)) {
+            char stale[32]; snprintf(stale,sizeof(stale),"/savedata%d",i);
+            if (!runtime_file_save_failed(stale)) { pthread_mutex_unlock(&lock); return ERR_BAD_MOUNTED; }
+            /* The game never unmounts a save it failed to write. */
+            runtime_file_unmount(stale); slots[i].used=0;
+        }
         if (!slots[i].used && slot<0) slot=i;
     }
     if (slot<0) { pthread_mutex_unlock(&lock); return ERR_MOUNT_FULL; }
     if (!exists && (make_dirs(host) || make_dirs(meta))) { pthread_mutex_unlock(&lock); return ERR_INTERNAL; }
     if (!exists) { Param empty={0}; write_param(meta,&empty); }
+    else if (!(mode & MODE_RDONLY)) make_dirs(meta);
     slots[slot].used=1;
     slots[slot].blocks=blocks;
     snprintf(slots[slot].host,sizeof(slots[slot].host),"%s",host);
@@ -164,7 +170,7 @@ static int32_t mount(int32_t user, const char *title, const DirName *dir, uint64
     snprintf(point,sizeof(point),"/savedata%d",slot&15);
     memcpy(result->point.data,point,strlen(point)+1);
     result->status=exists ? 0 : 1; /* CREATED */
-    runtime_file_mount(result->point.data,host);
+    runtime_file_mount_save(result->point.data,host,(mode & MODE_RDONLY)!=0);
     ++mounts_done;
     pthread_mutex_unlock(&lock);
     printf("Runtime: save data '%s' mounted at %s (%s%s)\n",dir->data,result->point.data,
@@ -188,9 +194,10 @@ static ABI int32_t save_umount(const MountPoint *point) {
     if (!initialized) return ERR_NOT_INITIALIZED;
     pthread_mutex_lock(&lock);
     int slot=slot_of(point);
-    if (slot>=0) { runtime_file_unmount(point->data); slots[slot].used=0; }
+    int failed=0;
+    if (slot>=0) { failed=runtime_file_save_failed(point->data); runtime_file_unmount(point->data); slots[slot].used=0; }
     pthread_mutex_unlock(&lock);
-    return slot>=0 ? 0 : ERR_NOT_FOUND;
+    return slot<0 ? ERR_NOT_FOUND : failed ? ERR_INTERNAL : 0;
 }
 #define BLOCK_SIZE 32768
 static uint64_t used_blocks(const char *dir) {
@@ -223,6 +230,7 @@ static ABI int32_t save_set_param(const MountPoint *point, uint32_t type, const 
     pthread_mutex_lock(&lock);
     int slot=slot_of(point);
     if (slot<0) { pthread_mutex_unlock(&lock); return ERR_NOT_MOUNTED; }
+    if (runtime_file_save_failed(point->data)) { pthread_mutex_unlock(&lock); return ERR_INTERNAL; }
     Param p; read_param(slots[slot].meta,&p);
     switch (type) {
     case 0: if (size<sizeof(Param)) goto bad; memcpy(&p,buffer,sizeof(p)); break;     /* ALL */
@@ -232,9 +240,9 @@ static ABI int32_t save_set_param(const MountPoint *point, uint32_t type, const 
     case 4: if (size<4) goto bad; memcpy(&p.user_param,buffer,4); break;
     default: goto bad;
     }
-    write_param(slots[slot].meta,&p);
+    const int failed=write_param(slots[slot].meta,&p);
     pthread_mutex_unlock(&lock);
-    return 0;
+    return failed ? ERR_INTERNAL : 0;
 bad:
     pthread_mutex_unlock(&lock);
     return ERR_PARAMETER;
@@ -247,9 +255,7 @@ static ABI int32_t save_icon(const MountPoint *point, const Icon *icon) {
     int32_t r=ERR_NOT_MOUNTED;
     if (slot>=0) {
         char path[700]; snprintf(path,sizeof(path),"%s/icon0.png",slots[slot].meta);
-        FILE *f=fopen(path,"wb");
-        r=f && fwrite(icon->buffer,1,icon->data_size,f)==icon->data_size ? 0 : ERR_INTERNAL;
-        if (f) fclose(f);
+        r=runtime_file_save_failed(point->data) || runtime_file_write_atomic(path,icon->buffer,icon->data_size) ? ERR_INTERNAL : 0;
     }
     pthread_mutex_unlock(&lock);
     return r;

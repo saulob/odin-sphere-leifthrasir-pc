@@ -306,6 +306,19 @@ else()
     target_link_libraries(osl-runtime-overlay-tests PRIVATE Threads::Threads)
 endif()
 
+# Focused tests of the save data folders (tools/test.ps1); not part of the default build.
+add_executable(osl-savedata-tests EXCLUDE_FROM_ALL tests/savedata_tests.c src/runtime_savedata.c)
+target_include_directories(osl-savedata-tests PRIVATE src)
+target_compile_definitions(osl-savedata-tests PRIVATE OSL_SAVEDATA_TEST_ROOT="${CMAKE_BINARY_DIR}/savedata-tests")
+target_compile_options(osl-savedata-tests PRIVATE -Wall -Wextra -Werror)
+if (WIN32)
+    target_sources(osl-savedata-tests PRIVATE src/compat_win.c)
+    target_compile_definitions(osl-savedata-tests PRIVATE _WIN32_WINNT=0x0A00 NTDDI_VERSION=0x0A000007)
+    target_link_libraries(osl-savedata-tests PRIVATE onecore bcrypt advapi32 -pthread)
+else()
+    target_link_libraries(osl-savedata-tests PRIVATE Threads::Threads)
+endif()
+
 add_executable(osl-ui-text-tests EXCLUDE_FROM_ALL tests/ui_text_tests.cpp)
 set_target_properties(osl-ui-text-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_compile_definitions(osl-ui-text-tests PRIVATE OSL_SOURCE_DIR="${CMAKE_SOURCE_DIR}"

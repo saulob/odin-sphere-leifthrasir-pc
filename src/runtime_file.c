@@ -55,8 +55,11 @@ typedef struct { char guest[512]; uint64_t length; OverlayPatch *patches; size_t
 typedef struct { uint64_t offset, size; char *entry; int kind; } WatchItem;
 typedef struct { char archive[64], source[8]; WatchItem *items; unsigned char *seen; size_t count; } WatchTable;
 typedef struct { char guest[512]; WatchTable *table; } Watched;
-typedef struct { int used, host; Listing *dir; size_t position; char path[512]; const Overlay *overlay; const WatchTable *watch; } File;
-typedef struct { char guest[64]; char host[512]; } Mount;
+typedef struct { int used, host; Listing *dir; size_t position; char path[512]; const Overlay *overlay; const WatchTable *watch;
+                 char *replaces; int error; } File;
+typedef enum { MOUNT_PLAIN, MOUNT_SAVE_READ, MOUNT_SAVE_WRITE } MountKind;
+typedef struct { char guest[64]; char host[512]; MountKind kind; int save_failed; } Mount;
+#define TEMP_SUFFIX ".osl-tmp"
 #define MAX_OVERLAYS 64
 #define MAX_WATCHED 64
 static Watched watched[MAX_WATCHED];
@@ -70,18 +73,24 @@ static size_t mount_count, opens, reads, writes, missing;
 static uint64_t bytes_read;
 static pthread_mutex_t lock=PTHREAD_MUTEX_INITIALIZER;
 
-int runtime_file_mount(const char *guest,const char *host) {
+static int mount_as(const char *guest,const char *host,MountKind kind) {
     pthread_mutex_lock(&lock);
     for (size_t i=0;i<mount_count;++i) if (!strcmp(mounts[i].guest,guest)) {
         snprintf(mounts[i].host,sizeof(mounts[i].host),"%s",host);
+        mounts[i].kind=kind; mounts[i].save_failed=0;
         pthread_mutex_unlock(&lock); return 0;
     }
     if (mount_count==MAX_MOUNTS || strlen(guest)>=64 || strlen(host)>=512) { pthread_mutex_unlock(&lock); return -1; }
     snprintf(mounts[mount_count].guest,64,"%s",guest);
     snprintf(mounts[mount_count].host,512,"%s",host);
+    mounts[mount_count].kind=kind; mounts[mount_count].save_failed=0;
     ++mount_count;
     pthread_mutex_unlock(&lock);
     return 0;
+}
+int runtime_file_mount(const char *guest,const char *host) { return mount_as(guest,host,MOUNT_PLAIN); }
+int runtime_file_mount_save(const char *guest,const char *host,int read_only) {
+    return mount_as(guest,host,read_only ? MOUNT_SAVE_READ : MOUNT_SAVE_WRITE);
 }
 void runtime_file_unmount(const char *guest) {
     pthread_mutex_lock(&lock);
@@ -168,6 +177,34 @@ static const Mount *mount_of(const char *path,size_t *root) {
     }
     *root=best;
     return found;
+}
+static MountKind mount_kind(const char *guest) {
+    char path[1024];
+    size_t root=0;
+    absolute_guest_path(guest,path,sizeof(path));
+    pthread_mutex_lock(&lock);
+    const Mount *m=mount_of(path,&root);
+    const MountKind kind=m ? m->kind : MOUNT_PLAIN;
+    pthread_mutex_unlock(&lock);
+    return kind;
+}
+static void note_save_failure(const char *guest,int error) {
+    char path[1024];
+    size_t root=0;
+    absolute_guest_path(guest,path,sizeof(path));
+    pthread_mutex_lock(&lock);
+    Mount *m=(Mount *)mount_of(path,&root);
+    if (m) m->save_failed=1;
+    pthread_mutex_unlock(&lock);
+    printf("Save: cannot write %s (%s); the previous file is kept\n",guest,strerror(error));
+}
+int runtime_file_save_failed(const char *guest) {
+    size_t root=0;
+    pthread_mutex_lock(&lock);
+    const Mount *m=mount_of(guest,&root);
+    const int failed=m && m->save_failed;
+    pthread_mutex_unlock(&lock);
+    return failed;
 }
 static int store_overlay(const char *guest,uint64_t length,const OverlayPatch *patches,size_t count) {
     if (overlay_count==MAX_OVERLAYS || strlen(guest)+6>=sizeof(overlays[0].guest)) return -1;
@@ -389,19 +426,84 @@ static File *get(int fd) {
     if (fd<3 || fd>=MAX_FILES || !files[fd].used) return NULL;
     return &files[fd];
 }
-/* Game mounts are read-only. Saves use other mounts. */
 static int game_path(const char *p) {
     if (!p || !*p) return 0;
     if (*p!='/') return 1;
     return (!strncmp(p,"/app0",5) && (!p[5] || p[5]=='/')) ||
            (!strncmp(p,"/hostapp",8) && (!p[8] || p[8]=='/'));
 }
+static int read_only_path(const char *p) { return game_path(p) || (p && *p && mount_kind(p)==MOUNT_SAVE_READ); }
+#ifdef _WIN32
+#define REPLACE_ATTEMPTS 10
+#define REPLACE_RETRY_NS 50000000u
+/* Scanners and sync clients hold new files for a moment, and a read-only file cannot be replaced. */
+static int replace_file(const char *from,const char *to) {
+    DWORD cleared=0, error=0;
+    for (int attempt=0;attempt<REPLACE_ATTEMPTS;++attempt) {
+        if (MoveFileExA(from,to,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)) return 0;
+        error=GetLastError();
+        if (error!=ERROR_ACCESS_DENIED && error!=ERROR_SHARING_VIOLATION) break;
+        const DWORD attributes=GetFileAttributesA(to);
+        if (!cleared && attributes!=INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY) &&
+            SetFileAttributesA(to,attributes & ~(DWORD)FILE_ATTRIBUTE_READONLY)) { cleared=attributes; continue; }
+        compat_sleep_ns(REPLACE_RETRY_NS);
+    }
+    if (cleared) SetFileAttributesA(to,cleared);
+    return compat_errno_from_win32(error);
+}
+#else
+static int replace_file(const char *from,const char *to) {
+    if (rename(from,to)) return errno;
+    char folder[PATH_MAX];
+    snprintf(folder,sizeof(folder),"%s",to);
+    char *slash=strrchr(folder,'/');
+    if (slash && slash!=folder) *slash=0;
+    const int fd=open(folder,O_RDONLY|O_DIRECTORY|O_CLOEXEC);
+    if (fd>=0) { fsync(fd); close(fd); }
+    return 0;
+}
+#endif
+/* Closes the temporary file beside `path` and puts it in its place, or drops it after any error. Returns an errno. */
+static int finish_replacement(int host,const char *path,int error) {
+    char temp[PATH_MAX+sizeof(TEMP_SUFFIX)];
+    snprintf(temp,sizeof(temp),"%s" TEMP_SUFFIX,path);
+    if (!error && fsync(host)) error=errno;
+    if (close(host) && !error) error=errno;
+    if (!error) error=replace_file(temp,path);
+    if (error) unlink(temp);
+    return error;
+}
+static int open_replacement(const char *path,int flags,int mode) {
+    char temp[PATH_MAX+sizeof(TEMP_SUFFIX)];
+    snprintf(temp,sizeof(temp),"%s" TEMP_SUFFIX,path);
+#ifdef _WIN32
+    (void)mode;
+    return open(temp,host_flags(flags|0x600),_S_IREAD|_S_IWRITE);
+#else
+    const int host=open(temp,host_flags(flags|0x600),mode);
+    struct stat s;
+    if (host>=0 && !stat(path,&s)) (void)!fchmod(host,(s.st_mode & 0777)|S_IWUSR);
+    return host;
+#endif
+}
+/* The file a rewrite in a save folder replaces, or NULL when the open goes to the file itself. */
+static char *replaced_file(const char *guest,const char *path,int flags) {
+    if (!(flags&3) || (flags&0xc00)!=0x400 || mount_kind(guest)!=MOUNT_SAVE_WRITE) return NULL;
+    HostStat s;
+    if (host_stat(path,&s) ? !(flags&0x200) : !S_ISREG(s.st_mode)) return NULL;
+#ifndef _WIN32
+    char *linked=realpath(path,NULL);
+    if (linked) return linked;
+#endif
+    return strdup(path);
+}
 /* All operations return >=0 or -(host errno); wrappers adapt the convention. */
-static int64_t do_open(const char *guest,int flags,int mode) {
-    if (game_path(guest) && (flags & (3|0x8|0x200|0x400|0x800))) return -EROFS;
+static int64_t open_file(const char *guest,int flags,int mode) {
+    if ((flags & (3|0x8|0x200|0x400|0x800)) && read_only_path(guest)) return -EROFS;
     char path[1024];
     int e=translate(guest,path,sizeof(path));
     if (e) return -e;
+    char *replaces=replaced_file(guest,path,flags);
 #ifdef _WIN32
     /* Windows cannot open a directory as a CRT descriptor: directories are listings only. */
     (void)mode;
@@ -416,18 +518,20 @@ static int64_t do_open(const char *guest,int flags,int mode) {
         if (e==ENOENT) { ++missing; printf("Runtime: open(%s) -> not found\n",guest); }
         return -e;
     } else {
-        host=open(path,host_flags(flags)&~O_DIRECTORY,_S_IREAD|_S_IWRITE);
+        host=replaces ? open_replacement(replaces,flags,mode) : open(path,host_flags(flags)&~O_DIRECTORY,_S_IREAD|_S_IWRITE);
         if (host<0) {
             e=errno;
+            free(replaces);
             if (e==ENOENT) { ++missing; printf("Runtime: open(%s) -> not found\n",guest); }
             return -e;
         }
         if (host_fstat(host,&s)) memset(&s,0,sizeof(s));
     }
 #else
-    int host=open(path,host_flags(flags),mode ? mode : 0644);
+    int host=replaces ? open_replacement(replaces,flags,mode ? mode : 0644) : open(path,host_flags(flags),mode ? mode : 0644);
     if (host<0) {
         e=errno;
+        free(replaces);
         if (e==ENOENT) { ++missing; printf("Runtime: open(%s) -> not found\n",guest); }
         return -e;
     }
@@ -443,23 +547,35 @@ static int64_t do_open(const char *guest,int flags,int mode) {
     pthread_mutex_lock(&lock);
     int fd=-1;
     for (int i=3;i<MAX_FILES;++i) if (!files[i].used) { fd=i; break; }
-    if (fd<0) { pthread_mutex_unlock(&lock); if (host>=0) close(host); free_listing(dir); return -EMFILE; }
-    files[fd]=(File){.used=1,.host=host,.dir=dir,.overlay=overlay,.watch=dir ? NULL : watch_of(guest)};
+    if (fd<0) { pthread_mutex_unlock(&lock); if (replaces) finish_replacement(host,replaces,EMFILE); else if (host>=0) close(host); free(replaces); free_listing(dir); return -EMFILE; }
+    files[fd]=(File){.used=1,.host=host,.dir=dir,.overlay=overlay,.watch=dir ? NULL : watch_of(guest),.replaces=replaces};
     snprintf(files[fd].path,sizeof(files[fd].path),"%s",guest);
     ++opens;
     pthread_mutex_unlock(&lock);
     return fd;
+}
+static int64_t do_open(const char *guest,int flags,int mode) {
+    const int64_t r=open_file(guest,flags,mode);
+    if (r<0 && r!=-ENOENT && (flags&3) && guest && *guest && mount_kind(guest)==MOUNT_SAVE_WRITE) note_save_failure(guest,(int)-r);
+    return r;
 }
 static int64_t do_close(int fd) {
     if (fd>=0 && fd<3) return 0;
     pthread_mutex_lock(&lock);
     File *f=get(fd);
     if (!f) { pthread_mutex_unlock(&lock); return -EBADF; }
-    if (f->host>=0) close(f->host);
-    free_listing(f->dir);
+    File closing=*f;
     *f=(File){0};
     pthread_mutex_unlock(&lock);
-    return 0;
+    free_listing(closing.dir);
+    if (!closing.replaces) {
+        if (closing.host>=0) close(closing.host);
+        return 0;
+    }
+    const int error=finish_replacement(closing.host,closing.replaces,closing.error);
+    free(closing.replaces);
+    if (error) note_save_failure(closing.path,error);
+    return -error;
 }
 static int host_fd(int fd) {
     if (fd>=0 && fd<3) return fd;
@@ -553,6 +669,14 @@ static int64_t do_write(int fd,const void *buffer,uint64_t size) {
     int h=host_fd(fd);
     if (h<0) return -EBADF;
     ssize_t n=host_write(h,buffer,size);
+    File *f=get(fd);
+    if (f && f->replaces) {
+        /* The game does not look at a short count. */
+        uint64_t done=n>0 ? (uint64_t)n : 0;
+        while (n>0 && done<size) if ((n=host_write(h,(const char *)buffer+done,size-done))>0) done+=(uint64_t)n;
+        if (n<0 || done<size) return -(f->error=n<0 ? errno : ENOSPC);
+        n=(ssize_t)done;
+    }
     if (n<0) return -errno;
     __atomic_add_fetch(&writes,1,__ATOMIC_RELAXED);
     return n;
@@ -561,7 +685,10 @@ static int64_t do_pwrite(int fd,const void *buffer,uint64_t size,int64_t offset)
     int h=host_fd(fd);
     if (h<0) return -EBADF;
     ssize_t n=pwrite(h,buffer,size,offset);
-    return n<0 ? -errno : n;
+    const int error=n<0 ? errno : (uint64_t)n<size ? ENOSPC : 0;
+    File *f=get(fd);
+    if (error && f && f->replaces) return -(f->error=error);
+    return n<0 ? -error : n;
 }
 static int64_t do_lseek(int fd,int64_t offset,int whence) {
     File *f=get(fd);
@@ -638,7 +765,7 @@ static int64_t do_getdents(int fd,char *buffer,uint64_t size,int64_t *basep) {
     return result;
 }
 static int64_t path_op(const char *guest,int op,int mode) {
-    if (game_path(guest)) return -EROFS;
+    if (read_only_path(guest)) return -EROFS;
     char path[1024];
     int e=translate(guest,path,sizeof(path));
     if (e) return -e;
@@ -646,7 +773,7 @@ static int64_t path_op(const char *guest,int op,int mode) {
     return r ? -errno : 0;
 }
 static int64_t do_rename(const char *from,const char *to) {
-    if (game_path(from) || game_path(to)) return -EROFS;
+    if (read_only_path(from) || read_only_path(to)) return -EROFS;
     char a[1024],b[1024];
     int e=translate(from,a,sizeof(a));
     if (!e) e=translate(to,b,sizeof(b));
@@ -668,7 +795,7 @@ static int64_t do_ftruncate(int fd,int64_t length) {
 #endif
 }
 static int64_t do_truncate(const char *guest,int64_t length) {
-    if (game_path(guest)) return -EROFS;
+    if (read_only_path(guest)) return -EROFS;
     char path[1024];
     int e=translate(guest,path,sizeof(path));
     if (e) return -e;
@@ -747,6 +874,15 @@ static const RuntimeExport exports[]={
 };
 uintptr_t runtime_file_resolve(const char *name) { return RUNTIME_LOOKUP(exports,name); }
 /* Host-side helpers for other modules (e.g. SaveData, Fios). */
+int runtime_file_write_atomic(const char *path,const void *data,size_t size) {
+    const int host=open_replacement(path,1,0644);
+    if (host<0) return -1;
+    size_t done=0;
+    ssize_t n=1;
+    while (done<size && (n=host_write(host,(const char *)data+done,size-done))>0) done+=(size_t)n;
+    const int error=n<0 ? errno : done<size ? ENOSPC : 0;
+    return finish_replacement(host,path,error) ? -1 : 0;
+}
 int64_t runtime_file_open(const char *p,int f,int m) { return do_open(p,f,m); }
 int64_t runtime_file_close(int fd) { return do_close(fd); }
 int64_t runtime_file_read(int fd,void *b,uint64_t n) { return do_read(fd,b,n); }
