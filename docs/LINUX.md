@@ -14,6 +14,8 @@ what 20.04 lacks: Vulkan-Headers, VMA, glslang, Boost headers, fmt, Zydis, xxHas
 | `tools/build.sh` | fetches `gpu/deps.txt` and builds `build/cmake/linux/bin/odin_sphere_leifthrasir` (RelWithDebInfo, for development) |
 | `tools/build.sh --release` | builds CMake's Release configuration in `build/cmake/linux-release`, the one that is packaged |
 | `tools/build.sh --test` | also builds and runs the focused headless tests |
+| `tools/build.sh --configure-only` | fetches the pinned sources and configures, builds nothing |
+| `.\tools\test.ps1 -Linux` | from Windows: builds only the test targets and runs the tests in `UbuntuBuild`, with progress, logs and a report ([TESTING.md](TESTING.md)) |
 | `tools/package-linux.sh` | builds with `--release`, then writes `dist/OdinSphereLeifthrasirPC-v<version>-x86_64.AppImage` and `dist/OdinSphereLeifthrasirPC-v<version>-x86_64.sha256`; the program's debug symbols go to `dist/OdinSphereLeifthrasirPC-v<version>-x86_64-symbols/`, which is not packaged (`--out-dir DIR` writes all three elsewhere, `--clean` rebuilds) |
 | `tools/package-linux.sh --verify-only FILE` | checks a finished AppImage: its runtime, then its extracted contents with the release check below |
 | `tools/package-linux.sh --verify DIR` | only the release check of an AppDir |
@@ -31,7 +33,8 @@ wsl -d UbuntuBuild -u root -- bash tools/package-release-linux.sh
 ```
 
 The Linux scripts enter `ub-run --project osl` themselves (`--config release` for packaging, `--config test` for
-`tools/test-appdir-check.sh`, `--config dev` for `tools/build.sh` run by hand), so each build has its own work directory,
+`tools/test-appdir-check.sh`, `--config dev` for `tools/build.sh` run by hand and for `tools\test.ps1 -Linux`, which share
+`build/cmake/linux` and so never run at once), so each build has its own work directory,
 `/var/lib/ubuntu-build/work/osl/<config>`, and a private `TMPDIR`; `OSL_WSL_BUILD_DIR` still overrides it.
 
 To make an equivalent environment on another PC, import the Ubuntu 20.04 base image (`ubuntu-base-20.04.5-base-amd64.tar.gz`

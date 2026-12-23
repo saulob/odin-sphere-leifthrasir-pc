@@ -1,4 +1,4 @@
-// The key door prompt (osl-key-door-tests, OSL-PKF7C9): each local build's own routine and its own C library format the
+// The key door prompt: each local build's own routine and its own C library format the
 // text served for every Menu & Subtitles language. Only the interface and inventory calls around them are stood in.
 #include <array>
 #include <cstdint>
@@ -372,7 +372,7 @@ void TestLanguage(const Game& game, const std::vector<std::string>& sheet, int l
     if (original_defects) std::printf("note: %s: the game's own text faults in %d missing-key prompts (original defect, not changed)\n", g_label.c_str(), original_defects);
 }
 
-// The report itself: the English order in the Spanish slot, whose executable passes the name first.
+// The English order in the Spanish slot, whose executable passes the name first.
 void TestReportedFault(const Game& game, std::vector<std::string> sheet, bool base) {
     const int spanish = game.LanguageOf("ES");
     CHECK(spanish == 6);

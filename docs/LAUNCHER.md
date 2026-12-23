@@ -125,8 +125,9 @@ The **Saves** page works on the game's save file, `OS2SAVEFILE00.DAT`, in
 `user\savedata\1\<Title ID>\SAVEDATA00\`. One file holds the Refined and the Classic slots, so every operation here
 moves all of them together; single slots are not copied.
 
-**Selected save** lists the saves of all four Title IDs, whichever version is installed, and a place for each one that has no
-save yet. Choosing one never changes it.
+**Selected save** lists the saves of all four Title IDs, whichever version is installed. The place the game reads
+(`user\savedata\1\<Title ID>\SAVEDATA00`) is listed even when it holds no save yet, including when a copy of a save sits
+in another folder. Choosing one never changes it.
 
 | Title ID | Region | Builds |
 |---|---|---|

@@ -77,7 +77,7 @@ function Invoke-Tool([string]$Script, [string]$Arguments = '', [hashtable]$Envir
 
 try {
     $null = New-Item -ItemType Directory -Force -Path (Join-Path $tree 'tools'), (Join-Path $tree 'tests\support')
-    foreach ($name in 'build.ps1', 'run.ps1', 'test.ps1', '_common.ps1', '_test_process.ps1', '_validation.ps1', '_game_run.ps1') {
+    foreach ($name in 'build.ps1', 'run.ps1', 'test.ps1', '_common.ps1', '_test_process.ps1', '_validation.ps1', '_linux_tests.ps1', '_game_run.ps1') {
         Copy-Item -LiteralPath (Join-Path $Root "tools\$name") -Destination (Join-Path $tree 'tools')
     }
     Copy-Item -LiteralPath (Join-Path $Root 'tests\support\test_temp_dir.ps1') -Destination (Join-Path $tree 'tests\support')
@@ -98,7 +98,7 @@ function Install-GameRuntime([string]$Exe, [string]$Runtime, [string]$ToolBin) {
         Check ($parameters -contains $name) "build.ps1 keeps -$name"
     }
     $parameters = (Get-Command (Join-Path $Root 'tools\test.ps1')).Parameters.Keys
-    foreach ($name in 'Group', 'TimeoutSeconds', 'Verbose') { Check ($parameters -contains $name) "test.ps1 keeps -$name" }
+    foreach ($name in 'Group', 'TimeoutSeconds', 'Verbose', 'Linux', 'Test', 'List', 'Jobs') { Check ($parameters -contains $name) "test.ps1 keeps -$name" }
 
     $r = Invoke-Tool 'build.ps1'
     $first = Join-Path $runs 'run_001'
@@ -171,6 +171,24 @@ function Install-GameRuntime([string]$Exe, [string]$Runtime, [string]$ToolBin) {
 
     $r = Invoke-Tool 'test.ps1' '-Group Updater' @{ OSL_PROBE_EXIT = '3' }
     Check ($r.Code -eq 1 -and $r.Text -like '*VALIDATION FAILED*' -and $r.Text -like '*Passed: 0 | Failed: 3*' -and $r.Text -like '*exit code 3*') 'failing tests fail the run and all of them run' $r
+
+    $count = @(Get-Runs).Count
+    $r = Invoke-Tool 'test.ps1' '-Group Updater -List'
+    Check ($r.Code -eq 0 -and $r.Text -like '*osl-update-tests*Windows, Linux*' -and $r.Text -like '*osl-update-helper-tests*Windows only*' -and $r.Text -notlike '*osl-savedata-tests*' -and @(Get-Runs).Count -eq $count) '-List names the steps and their platforms and runs nothing' $r
+
+    $r = Invoke-Tool 'test.ps1' '-Group Updater -Test osl-update-net*'
+    Check ($r.Code -eq 0 -and $r.Text -like '*Test suites: 1*' -and $r.Text -like '*Tests: osl-update-net**' -and $r.Text -like '*Passed: 1 | Failed: 0*') '-Test runs only the matching steps' $r
+
+    $count = @(Get-Runs).Count
+    foreach ($arguments in '-Test nothing*', '-Jobs 9', '-Linux -Group Updater -Test osl-update-helper-tests') {
+        $r = Invoke-Tool 'test.ps1' $arguments
+        Check ($r.Code -ne 0 -and $r.Text -notlike '*VALIDATION PASSED*' -and @(Get-Runs).Count -eq $count) "test.ps1 $arguments is refused before anything runs" $r
+    }
+
+    $r = Invoke-Tool 'test.ps1' '-Group Updater -Jobs 3'
+    Check ($r.Code -eq 0 -and $r.Text -like '*Passed: 3 | Failed: 0*Skipped: 1*' -and $r.Text -like '*Updater*PARTIAL*') '-Jobs runs side by side with the same counts' $r
+    $r = Invoke-Tool 'test.ps1' '-Group Updater -Jobs 3' @{ OSL_PROBE_EXIT = '3' }
+    Check ($r.Code -eq 1 -and $r.Text -like '*Passed: 0 | Failed: 3*') 'and keeps every failure' $r
 
     New-Manifest $debugDir $allTargets @('osl-update-network-tests')
     Remove-Item -LiteralPath (Join-Path $debugDir 'bin\osl-update-network-tests.exe')

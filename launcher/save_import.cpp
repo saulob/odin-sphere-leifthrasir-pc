@@ -104,7 +104,7 @@ ImportBlock CollectFolder(const fs::path& folder, std::vector<Candidate>& found,
     size_t visited = 0;
     for (fs::recursive_directory_iterator it(folder, fs::directory_options::skip_permission_denied, ec), end; !ec && it != end;
          it.increment(ec)) {
-        if (++visited > kMaxFolderVisits) return ImportBlock::kAmbiguous;
+        if (++visited > kMaxFolderVisits) return ImportBlock::kArchiveLimits;
         std::error_code type_ec;
         if (it.depth() >= kMaxFolderDepth) it.disable_recursion_pending();
         if (it->is_regular_file(type_ec) && LowerName(it->path()) == WantedName()) files.push_back(it->path());
@@ -302,7 +302,7 @@ const char* ImportBlockText(ImportBlock block) {
     case ImportBlock::kArchiveInvalid: return "The archive could not be read as a ZIP file.";
     case ImportBlock::kArchiveUnsafe: return "The archive has an unsafe file path and was not opened.";
     case ImportBlock::kArchiveDuplicate: return "The archive names the same file more than once and was not opened.";
-    case ImportBlock::kArchiveLimits: return "The archive is too large, or holds too many files, to be a single save.";
+    case ImportBlock::kArchiveLimits: return "The archive or folder is too large, or holds too many files, to be a single save.";
     case ImportBlock::kArchiveEncrypted: return "The archive is password protected.";
     case ImportBlock::kPs3NotSupported:
         return "This is a PS3 save. PS3 and RPCS3 saves cannot be imported yet because their format has not been validated.";

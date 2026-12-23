@@ -67,7 +67,6 @@ std::vector<DiscoveredSave> DiscoverSaves(const fs::path& user_dir, std::string_
     const std::vector<fs::path> users = Folders(root);
     std::vector<DiscoveredSave> saves;
     for (const SaveTitle& title : SaveTitles()) {
-        const size_t before = saves.size();
         for (const fs::path& user : users) {
             for (const fs::path& folder : Folders(user / title.title_id)) {
                 std::error_code ec;
@@ -81,9 +80,10 @@ std::vector<DiscoveredSave> DiscoverSaves(const fs::path& user_dir, std::string_
                 saves.push_back(std::move(save));
             }
         }
-        if (saves.size() == before) {
-            saves.push_back(PlaceOf(title, root / kDefaultUser / title.title_id / kDefaultFolder, installed_title));
-        }
+        // The place the game reads is offered even when only copies elsewhere hold a save.
+        const fs::path usual = root / kDefaultUser / title.title_id / kDefaultFolder;
+        std::error_code ec;
+        if (!fs::is_regular_file(usual / kSaveFileName, ec)) saves.push_back(PlaceOf(title, usual, installed_title));
     }
     std::stable_partition(saves.begin(), saves.end(), [](const DiscoveredSave& save) { return save.current; });
     return saves;

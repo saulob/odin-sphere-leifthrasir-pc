@@ -190,7 +190,6 @@ void CheckEvadeList(Bytes image, const char* label) {
     CHECK(original.ok() && widened.ok());
     if (!original.ok() || !widened.ok()) return;
 
-    // The reported problem: the game's menu never offers a face button for Evade.
     CHECK(original.Codes(kEvade) == Range(4, 7));
     CHECK(widened.Codes(kEvade) == Range(0, 7));
     CHECK(original.Step(kEvade, 7, 1) == 4 && widened.Step(kEvade, 7, 1) == 0 && widened.Step(kEvade, 0, -1) == 7);
@@ -342,7 +341,8 @@ public:
         const size_t global = entry + 19 + Get<int32_t>(image, entry + 15);
         if (meet + 5 > image.size() || global + 8 > image.size()) return false;
 
-        static uint8_t object[0x200], config[0x40];
+        uint8_t* const object = classic_object_.data();
+        uint8_t* const config = classic_config_.data();
         const uint8_t* object_at = object;
         const uint8_t* config_at = config;
         const int32_t* values_at = classic_values_.data();
@@ -386,6 +386,7 @@ private:
     static constexpr int kClassicGlyphs = 140, kClassicKey = 322;
     ExecutableMemory memory_;
     Bytes settings_, object_;
+    Bytes classic_object_ = Bytes(0x200), classic_config_ = Bytes(0x40); // one per instance: builds run in parallel
     std::vector<int32_t> classic_values_ = std::vector<int32_t>(600);
     size_t thunk_ = 0;
     uint64_t table_ = 0;
@@ -578,7 +579,6 @@ void CheckInterfaceLayout(const Bytes& original) {
             if (source.empty() || from == action) continue;
             const Bytes out = Remapped(original, Map({{static_cast<OslPadAction>(action), osl_pad_actions[from].default_source}}));
             const View after{out};
-            // The reported problem: without this the prompt keeps the PlayStation button's own picture.
             CHECK(before.Picture(target) != before.Picture(source));
             CHECK(after.Picture(target) == before.Picture(source));
             CHECK(after.Picture(source) == before.Picture(source));
@@ -714,7 +714,6 @@ std::vector<std::string> Fixed(const char* resource, std::vector<std::string> un
 void TestPromptText() {
     using Units = std::vector<std::string>;
     const auto line = [](const std::string& text) { return Fixed(kRefinedText, {text})[0]; };
-    // The reported lines: without the fix they keep naming R1 and Square after Button Config moves the action.
     CHECK(line("Evasive Action (R1)\nYou will avoid") == "Evasive Action (@#(112))\nYou will avoid");
     CHECK(line("Continuous attacks (\u25a1), Guard (hold \u25a1)\nDefeat") == "Continuous attacks (@#(106)), Guard (hold @#(108))\nDefeat");
     CHECK(line("\u56de\u907f\uff08R1\uff09\n") == "\u56de\u907f\uff08@#(112)\uff09\n");
@@ -767,6 +766,10 @@ void TestBindings(const fs::path& dir) {
     const OslPadMap shared = Map({{OSL_PAD_R1, SDL_GAMEPAD_BUTTON_EAST}});
     for (int action = 0; action < OSL_PAD_COUNT; ++action) {
         CHECK(!!osl_pad_shared(&shared, action) == (action == OSL_PAD_R1 || action == OSL_PAD_CIRCLE));
+    }
+    const OslPadMap click = Map({{OSL_PAD_CROSS, SDL_GAMEPAD_BUTTON_TOUCHPAD}});
+    for (int action = 0; action < OSL_PAD_COUNT; ++action) {
+        CHECK(!!osl_pad_shared(&click, action) == (action == OSL_PAD_CROSS || action == OSL_PAD_TOUCHPAD));
     }
 
     const fs::path ini = dir / "osl.ini";
@@ -895,7 +898,7 @@ void CheckRefinedChain(RefinedCode& code, const Bytes& layout, BuildResult& resu
     for (int a = 0; a < kActions; ++a) CHECK(code.Conflict(swapped, a) == -1);
 }
 
-// Guard's glyph, the one the fixed tutorial line now uses: each hold the menu offers draws its own button.
+// Each hold Button Config offers for Guard draws its own button.
 void CheckGuardGlyph(RefinedCode& code, const Bytes& image, const Bytes& layout, BuildResult& result) {
     char error[160] = "";
     const uint64_t list = osl_find_evade_buttons(image.data(), image.size(), error, sizeof(error));
@@ -938,7 +941,6 @@ void CheckClassicChain(RefinedCode& code, const Bytes& layout, BuildResult& resu
             ++result.classic;
         }
     }
-    // The problem in the translated line: its fixed glyph stays on Square whatever Guard is set to.
     for (const auto& [value, button] : kValues) CHECK(name(code.Classic(2, value)) == kPictureOf[OSL_PAD_SQUARE]);
 }
 
@@ -1031,9 +1033,11 @@ BuildResult CheckBuild(const GameBuild& build) {
         CHECK(prompts.lines > lines);
         // The runtime holds 64 overlays and each archive takes one per guest folder that shows it.
         CHECK(served.size() <= 32);
+        std::set<std::string> slot_kinds;
         for (const char* name : build.data_files) {
             const std::string suffix = "_" + std::string(language.slot) + ".CPK";
-            if (!language.slot.empty() && !std::string_view(name).ends_with(suffix)) continue;
+            if (!language.slot.empty() && !std::string_view(name).ends_with(suffix) && !std::string_view(name).ends_with("_UK.CPK"))
+                continue;
             CpkArchive archive;
             if (!files.count(app0 / name) || !archive.Open(app0 / name)) continue;
             const auto it = std::find_if(served.begin(), served.end(), [&](const ServedArchive& s) { return s.archive == name; });
@@ -1046,6 +1050,7 @@ BuildResult CheckBuild(const GameBuild& build) {
                 CHECK(Served(it->overlay, entry.path) == Remapped(original, map));
                 ++result.layouts;
                 kinds.insert(entry.path);
+                slot_kinds.insert(entry.path);
                 if (!seen.insert(Crc32(original)).second) continue;
                 checks.push_back(std::async(std::launch::async, entry.path.find("Interface") != std::string::npos ? CheckInterfaceLayout : CheckMemoryLayout, original));
                 if (entry.path == "GUI/REHD_Interface.mbs") {
@@ -1055,6 +1060,7 @@ BuildResult CheckBuild(const GameBuild& build) {
                 if (entry.path == "Interface.mbs") classic = original;
             }
         }
+        CHECK(slot_kinds.size() == 4); // in every language, not only across them
     }
     for (std::future<void>& check : checks) check.get();
     CHECK(prompts.problems.empty());

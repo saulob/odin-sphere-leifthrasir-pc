@@ -169,7 +169,8 @@ ActionState ActionStateFor(SaveAction action, const DiscoveredSave* save, const 
         return {!reads, reads ? "There is no save here yet." : ""};
     }
     if (!save->model.valid()) {
-        return {false, "This save is not valid, so it cannot be backed up, exported or replaced from here."};
+        return {false, "This save is not valid, so it cannot be backed up, exported or replaced from here. "
+                       "To import over it, move the file out of its save folder first."};
     }
     return {true, ""};
 }

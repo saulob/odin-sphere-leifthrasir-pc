@@ -700,7 +700,7 @@ RAR archives are not opened by the launcher. Extract it first, then import the e
 The archive could not be read as a ZIP file.	O arquivo não pôde ser lido como ZIP.
 The archive has an unsafe file path and was not opened.	O arquivo compactado tem um caminho de arquivo inseguro e não foi aberto.
 The archive names the same file more than once and was not opened.	O arquivo compactado repete o nome de um arquivo e não foi aberto.
-The archive is too large, or holds too many files, to be a single save.	O arquivo compactado é grande demais, ou tem arquivos demais, para ser um único save.
+The archive or folder is too large, or holds too many files, to be a single save.	O arquivo compactado ou a pasta é grande demais, ou tem arquivos demais, para ser um único save.
 The archive is password protected.	O arquivo compactado é protegido por senha.
 This is a PS3 save. PS3 and RPCS3 saves cannot be imported yet because their format has not been validated.	Este é um save de PS3. Saves de PS3 e RPCS3 ainda não podem ser importados porque o formato deles não foi validado.
 This save is still encrypted. Export a decrypted OS2SAVEFILE00.DAT first.	Este save ainda está criptografado. Exporte antes um OS2SAVEFILE00.DAT descriptografado.
@@ -837,7 +837,7 @@ All regions	Todas as regiões
 No save is selected.	Nenhum save selecionado.
 The game is starting, or another copy of it is open. Close it before you change saves.	O jogo está iniciando ou outra cópia dele está aberta. Feche-a antes de alterar os saves.
 There is no save here yet.	Ainda não há save aqui.
-This save is not valid, so it cannot be backed up, exported or replaced from here.	Este save não é válido, então não pode receber backup, ser exportado ou substituído por aqui.
+This save is not valid, so it cannot be backed up, exported or replaced from here. To import over it, move the file out of its save folder first.	Este save não é válido, então não pode receber backup, ser exportado ou substituído por aqui. Para importar sobre ele, primeiro retire o arquivo da pasta do save.
 Choose an existing folder.	Escolha uma pasta existente.
 That is the selected save itself. Choose another folder.	Essa é a pasta do próprio save selecionado. Escolha outra pasta.
 Exporting into the launcher's savedata folder would replace a save without a backup. Use Import instead.	Exportar para a pasta savedata do launcher substituiria um save sem backup. Use Importar.

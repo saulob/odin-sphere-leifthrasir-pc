@@ -1011,7 +1011,12 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
 void ServeButtonPrompts(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
                         ButtonPrompts& prompts, std::vector<ServedArchive>& archives) {
     ChunkPool pool;
-    for (const std::string& name : SlotArchives(build, language.slot)) {
+    std::vector<std::string> names = SlotArchives(build, language.slot);
+    // Europe keeps the OnMemory layouts only in the English archives, which every language mounts.
+    if (!language.slot.empty() && language.slot != "UK") {
+        for (std::string& name : SlotArchives(build, "UK")) names.push_back(std::move(name));
+    }
+    for (const std::string& name : names) {
         if (std::any_of(archives.begin(), archives.end(), [&](const ServedArchive& a) { return a.archive == name; })) continue;
         const std::filesystem::path file = app0 / name;
         std::error_code ec;

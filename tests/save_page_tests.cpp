@@ -355,6 +355,20 @@ void TestDiscovery(const fs::path& base) {
     CHECK(ChooseSave({}, {}) == -1);
     const std::vector<DiscoveredSave> none_installed = DiscoverSaves(user, "");
     CHECK(ChooseSave(none_installed, {}) == 0 && none_installed[0].title_id == kUsa);
+
+    // A save only in another folder never hides the place the game reads.
+    const fs::path other = Fresh(base, "discovery_other");
+    WriteBytes(SavePath(other, kUsa, "SAVEDATA00 - Copy"), MakeSave(1));
+    saves = DiscoverSaves(other, kUsa);
+    CHECK(saves.size() == 5);
+    CHECK(std::count_if(saves.begin(), saves.end(), [&](const DiscoveredSave& save) {
+              return save.file == SavePath(other, kUsa) && !save.exists;
+          }) == 1);
+    CHECK(std::count_if(saves.begin(), saves.end(), [](const DiscoveredSave& save) { return save.title_id == kUsa; }) == 2);
+
+    const fs::path crowded = Fresh(base, "crowded_folder");
+    for (int index = 0; index <= 5000; ++index) WriteBytes(crowded / std::to_string(index), {});
+    CHECK(InspectImport(crowded).block == ImportBlock::kArchiveLimits);
 }
 
 void TestGuards(const fs::path& base) {

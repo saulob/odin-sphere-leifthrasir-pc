@@ -786,7 +786,8 @@ private:
             std::error_code ec;
             const std::filesystem::path backups = BackupFolder(UserDir());
             const std::filesystem::path start =
-                mode == ImportMode::kBackup && std::filesystem::is_directory(backups, ec) ? backups : InstallDir();
+                mode == ImportMode::kBackup && std::filesystem::is_directory(backups, ec) ? backups
+                                                                                          : UserDir().parent_path();
             if (folder) {
                 browser_.OpenFolders(start, title);
             } else {

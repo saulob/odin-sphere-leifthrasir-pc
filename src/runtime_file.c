@@ -463,9 +463,11 @@ static int replace_file(const char *from,const char *to) {
     return 0;
 }
 #endif
+/* MinGW's PATH_MAX is shorter than a translated path; a truncated name could be the save itself. */
+#define TEMP_PATH_ROOM ((PATH_MAX>1024 ? PATH_MAX : 1024)+sizeof(TEMP_SUFFIX))
 /* Closes the temporary file beside `path` and puts it in its place, or drops it after any error. Returns an errno. */
 static int finish_replacement(int host,const char *path,int error) {
-    char temp[PATH_MAX+sizeof(TEMP_SUFFIX)];
+    char temp[TEMP_PATH_ROOM];
     snprintf(temp,sizeof(temp),"%s" TEMP_SUFFIX,path);
     if (!error && fsync(host)) error=errno;
     if (close(host) && !error) error=errno;
@@ -474,7 +476,7 @@ static int finish_replacement(int host,const char *path,int error) {
     return error;
 }
 static int open_replacement(const char *path,int flags,int mode) {
-    char temp[PATH_MAX+sizeof(TEMP_SUFFIX)];
+    char temp[TEMP_PATH_ROOM];
     snprintf(temp,sizeof(temp),"%s" TEMP_SUFFIX,path);
 #ifdef _WIN32
     (void)mode;

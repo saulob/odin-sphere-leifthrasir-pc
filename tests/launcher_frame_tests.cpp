@@ -986,7 +986,9 @@ void TestExistingSettings() {
     const std::string stored = "# mine\nrenderer=d3d11\nvsync=0\nframe_rate=120\nlauncher_width=1600\n";
     std::ofstream(file, std::ios::binary) << stored;
     LauncherSettings settings(file);
-    CHECK(settings.Get(kRendererKey) == "d3d11" && settings.Get(kVSyncKey) == "0" && settings.Get(kFrameRateKey) == "120");
+    // Where Direct3D 11 does not exist the value reads as unset, and stays in the file.
+    const char* renderer = OslRenderer::Direct3D11Available ? "d3d11" : "";
+    CHECK(settings.Get(kRendererKey) == renderer && settings.Get(kVSyncKey) == "0" && settings.Get(kFrameRateKey) == "120");
     CHECK(settings.Save() && ReadAll(file) == stored);
     for (const ManagedSetting& setting : ManagedSettings()) {
         CHECK(setting.key.find("launcher_renderer") == std::string_view::npos);

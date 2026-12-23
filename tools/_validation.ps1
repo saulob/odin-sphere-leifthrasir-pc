@@ -31,7 +31,7 @@ function Test-ProgressTerminal {
 }
 
 function Start-Validation([string]$Title, [string[]]$Stages, [int]$Total, [bool]$ShowVerbose = $false,
-                          [string]$Root = (Join-Path $script:RepoRoot 'build\logs\validation')) {
+                          [string]$Root = (Join-Path $script:RepoRoot 'build\logs\validation'), [string[]]$Header = @()) {
     $directory = New-ValidationRunDirectory $Root
     $latest = Join-Path $Root 'latest'
     $null = New-Item -ItemType Directory -Force -Path (Join-Path $directory 'suites'), $latest
@@ -42,11 +42,13 @@ function Start-Validation([string]$Title, [string[]]$Stages, [int]$Total, [bool]
         Title = $Title; Stages = $Stages; Total = $Total; Directory = $directory; Latest = $latest
         Clock = [System.Diagnostics.Stopwatch]::StartNew(); Results = New-Object System.Collections.Generic.List[object]
         Live = New-Object System.Collections.Generic.List[object]; Current = $null; Logs = @{}; Stage = ''
-        Extra = New-Object System.Collections.Generic.List[string]; Verbose = $ShowVerbose
+        Extra = New-Object System.Collections.Generic.List[string]; Verbose = $ShowVerbose; Header = $Header
+        Open = New-Object System.Collections.Generic.List[object]
         Interactive = -not $ShowVerbose -and (Test-ProgressTerminal); Drawn = 0; LastDraw = 0.0; Closed = $false; Encoding = $encoding
         Log = Open-ValidationLog (Join-Path $directory 'validation.log')
     }
     $script:Validation.Log.WriteLine("$Title, started $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz')")
+    foreach ($line in $Header) { $script:Validation.Log.WriteLine($line) }
     [Console]::WriteLine("$Title - logs: $directory")
     Write-ValidationFiles 'RUNNING'
 }
@@ -91,7 +93,9 @@ function Complete-ValidationStep($Step, [string]$Status, [string]$Detail = '', $
     $Step.Seconds = if ($null -ne $Seconds) { $Seconds } else { [Math]::Round($Step.Clock.Elapsed.TotalSeconds, 1) }
     if ($Status -in 'failed', 'crashed', 'timeout', 'interrupted') { $Step.Failures = @(Get-ValidationFailures $Step.Log) }
     $v.Results.Add($Step)
-    $v.Log.WriteLine("[$($Step.Name)] $($Status.ToUpperInvariant()) after $($Step.Seconds) s $Detail")
+    $null = $v.Open.Remove($Step)
+    $exit = if ($null -ne $Code) { "(exit $Code)" } else { '' }
+    $v.Log.WriteLine("[$($Step.Name)] $($Status.ToUpperInvariant()) after $($Step.Seconds) s $exit $Detail")
     if (-not $v.Interactive) {
         $note = if ($Status -eq 'passed') { '' } else { " - $Detail" }
         [Console]::WriteLine(('[{0}/{1}] {2,-7} {3} ({4} s){5}' -f $v.Results.Count, $v.Total, $Status.ToUpperInvariant(), $Step.Name, $Step.Seconds, $note))
@@ -142,20 +146,39 @@ function Wait-ValidationStep($Job) {
     if ($status -eq 'not started') { $status = 'failed' }
     $code = if ($result.Status -in 'timeout', 'not started') { $null } else { $result.Code }
     $detail = $result.Detail
-    # The judge reads the closed log: an exit code of 0 is not enough when expected output is missing.
-    if ($Job.Tag.Judge -and $status -eq 'passed') {
-        $Job.Tag.Writer.Dispose()
-        $Job.Tag.Writer = $null
-        $reason = [string](& $Job.Tag.Judge $Job.Tag.Log)
+    Complete-JudgedStep $Job.Tag $status $detail $code $result.Seconds
+    return $Job.Tag
+}
+
+# The judge reads the closed log: an exit code of 0 is not enough when expected output is missing.
+function Complete-JudgedStep($Step, [string]$Status, [string]$Detail, $Code, $Seconds) {
+    if ($Step.Judge -and $Status -eq 'passed') {
+        $Step.Writer.Dispose()
+        $Step.Writer = $null
+        $reason = [string](& $Step.Judge $Step.Log)
         if ($reason) {
-            $status = 'failed'
-            $detail = $reason
-            [IO.File]::AppendAllText($Job.Tag.Log, "FAIL $reason`r`n")
-            Add-ValidationStageLine $Job.Tag.Stage "[$($Job.Tag.Name)] FAIL $reason"
+            $Status = 'failed'
+            $Detail = $reason
+            [IO.File]::AppendAllText($Step.Log, "FAIL $reason`r`n")
+            Add-ValidationStageLine $Step.Stage "[$($Step.Name)] FAIL $reason"
         }
     }
-    Complete-ValidationStep $Job.Tag $status $detail $code $result.Seconds
-    return $Job.Tag
+    Complete-ValidationStep $Step $Status $Detail $Code $Seconds
+}
+
+# Returns the first of these jobs to end, reading every running one meanwhile.
+function Wait-ValidationAny($Jobs) {
+    $v = $script:Validation
+    while ($true) {
+        $ended = $null
+        foreach ($live in $v.Live.ToArray()) {
+            $alive = Read-TestProcess $live
+            if (-not $alive -and -not $ended -and $Jobs -contains $live) { $ended = $live }
+        }
+        if ($ended) { return $ended }
+        Wait-TestOutput $v.Live
+        Write-ValidationProgress
+    }
 }
 
 function Invoke-ValidationStep([string]$Name, [string]$Stage, [string]$File, [string[]]$Arguments = @(),
@@ -206,7 +229,20 @@ function Get-ValidationFailures([string]$Path) {
     return @($found.Values)
 }
 
+$script:ValidationSources = @{
+    'osl-tests' = 'tests\game_tests.cpp'; 'osl-tests-controls' = 'tests\button_remap_tests.cpp'
+    'osl-tests-frame-rate' = 'tests\game_tests.cpp'; 'osl-tests-title-exit' = 'tests\game_tests.cpp'
+    'osl-runtime-tests' = 'tests\runtime_sync_tests.c'; 'osl-runtime-overlay-tests' = 'tests\runtime_file_overlay_tests.c'
+    'osl-runtime-overlay-tests-telemetry' = 'tests\runtime_file_overlay_tests.c'; 'osl-text-tests' = 'tests\text_translation_tests.cpp'
+    'osl-shop-tests' = 'tests\shop_sale_tests.cpp'; 'osl-window-tests' = 'tests\window_fit_tests.cpp'
+    'osl-runtime-stability-tests-audio' = 'tests\runtime_stability_tests.cpp'
+    'osl-runtime-stability-tests-pipeline' = 'tests\runtime_stability_tests.cpp'
+    'osl-runtime-stability-tests-toolchain' = 'tests\runtime_stability_tests.cpp'
+    'patch-workflow' = 'tests\patch_workflow_tests.cmake'; 'appdir-check' = 'tools\test-appdir-check.sh'
+}
+
 function Get-ValidationSource([string]$Name) {
+    if ($script:ValidationSources.ContainsKey($Name)) { return $script:ValidationSources[$Name] }
     $base = ($Name -replace '^osl-', '') -replace '-', '_'
     foreach ($candidate in "tests\$Name", "tests\$base.cpp", "tests\$base.c", "tests\$base.py", "tests\$Name.py") {
         if (Test-Path -LiteralPath (Join-Path $script:RepoRoot $candidate) -PathType Leaf) { return $candidate }
@@ -231,6 +267,7 @@ function Get-ValidationProgressLines {
     if (-not $v.Closed) { $percent = [Math]::Min($percent, 99) }
     $fill = [int][Math]::Floor($percent * 30 / 100)
     $running = @($v.Live | ForEach-Object { '{0} ({1} s)' -f $_.Tag.Name, [int]$_.Clock.Elapsed.TotalSeconds })
+    $running += @($v.Open | ForEach-Object { '{0} ({1} s)' -f $_.Name, [int]$_.Clock.Elapsed.TotalSeconds })
     if ($v.Current) { $running += '{0} ({1} s)' -f $v.Current.Name, [int]$v.Current.Clock.Elapsed.TotalSeconds }
     $counts = 'Passed: {0} | Failed: {1}' -f (Get-ValidationCount $v.Results 'passed'), (Get-ValidationCount $v.Results 'failed', 'crashed', 'timeout')
     $blocked = Get-ValidationCount $v.Results 'blocked'
@@ -284,6 +321,7 @@ function Get-ValidationReport([string]$State, [int]$Shown = 100) {
     $tests = @($v.Results | Where-Object { $_.Stage -ne 'Build' })
     "VALIDATION $State"
     ''
+    if ($v.Header.Count) { $v.Header; '' }
     foreach ($stage in $v.Stages) { "${stage}: $(Get-ValidationStageState $stage)" }
     ''
     "Test suites: $($tests.Count)"
@@ -341,7 +379,7 @@ function Write-ValidationFiles([string]$State) {
     $summary = Join-Path $v.Directory 'summary.txt'
     [IO.File]::WriteAllLines($summary, [string[]]@(Get-ValidationReport $State), $utf8)
     $json = [ordered]@{
-        title = $v.Title; result = $State; total = $v.Total; completed = $v.Results.Count
+        title = $v.Title; run = @($v.Header); result = $State; total = $v.Total; completed = $v.Results.Count
         seconds = [Math]::Round($v.Clock.Elapsed.TotalSeconds, 1); notes = $v.Extra.ToArray()
         steps = @($v.Results | ForEach-Object {
             [ordered]@{ name = $_.Name; stage = $_.Stage; status = $_.Status; exitCode = $_.Code; seconds = $_.Seconds; detail = $_.Detail
@@ -364,6 +402,7 @@ function Complete-Validation([switch]$Interrupted) {
         $null = $v.Live.Remove($job)
         Complete-ValidationStep $job.Tag 'interrupted' 'the run was stopped before it ended'
     }
+    foreach ($step in $v.Open.ToArray()) { Complete-ValidationStep $step 'interrupted' 'the run was stopped before it ended' }
     if ($v.Current) {
         $step = $v.Current
         $v.Current = $null

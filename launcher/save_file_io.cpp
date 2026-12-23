@@ -95,6 +95,7 @@ bool WriteFlushed(const fs::path& path, std::span<const uint8_t> bytes, bool mus
     ok = ok && fsync(file) == 0;
     ok = close(file) == 0 && ok;
     if (!ok) unlink(path.c_str());
+    else if (must_be_new) SyncFolder(path.parent_path());
     return ok;
 }
 
