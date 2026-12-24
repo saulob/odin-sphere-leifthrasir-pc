@@ -1,0 +1,62 @@
+card	line1	line2	basis
+01	죽음의 나라	엔델피아	official: msgsheet/SystemMsg.fms#1716
+01_b	절망과	미혹의 땅	official: msgsheet/SystemMsg.fms#1717
+02	윈터호른	능선	official: msgsheet/SystemMsg.fms#1718
+03	마왕의 도시	네뷸라폴리스	official: msgsheet/SystemMsg.fms#1719
+04	푸카의	지하가 부근	official: msgsheet/SystemMsg.fms#1720
+04_2	망국 발렌타인의	수도	official: msgsheet/SystemMsg.fms#1721
+04_3	폭풍이 몰아치는	전장	official: msgsheet/SystemMsg.fms#1722
+04_4	망국 발렌타인의	상공	official: msgsheet/SystemMsg.fms#1723
+05	타이타니아	성곽도시	official: msgsheet/SystemMsg.fms#1724
+05_2	타이타니아	뒷골목	official: msgsheet/SystemMsg.fms#1725
+06	일리트의	깊은 숲	official: msgsheet/SystemMsg.fms#1726
+07	요정의 숲	링폴드	official: msgsheet/SystemMsg.fms#1727
+08	볼케네른	용암 동굴	official: msgsheet/SystemMsg.fms#1728
+10	죽음의 여왕	오데트의 신전	official: msgsheet/SystemMsg.fms#1729
+11	구름을 뚫고 나온	산 정상	official: msgsheet/SystemMsg.fms#1730
+12	라그나네이블	왕성	official: msgsheet/SystemMsg.fms#1731
+13	전장의	마왕군 거점	official: msgsheet/SystemMsg.fms#1732
+13_2	전장의	요정군 거점	official: msgsheet/SystemMsg.fms#1733
+13_3	콜드런 전쟁의	최전선	official: msgsheet/SystemMsg.fms#1734
+13_4	결정로	콜드런	official: msgsheet/SystemMsg.fms#1735
+14	지하수로의	미궁	official: msgsheet/SystemMsg.fms#1736
+15	깊은 숲 속의	수원지	official: msgsheet/SystemMsg.fms#1737
+16	요정국 왕궁의	정원	official: msgsheet/SystemMsg.fms#1738
+17	불꽃이 태어나는	성역	official: msgsheet/SystemMsg.fms#1739
+18	붕괴되는	대도시	official: msgsheet/SystemMsg.fms#1740
+19	처참하게	불탄 자리	official: msgsheet/SystemMsg.fms#1741
+31	변경 고성의	어느 방	official: msgsheet/SystemMsg.fms#1742
+33	발렌타인	멸망의 중심지	official: msgsheet/SystemMsg.fms#1743
+36	토끼	찻집	official: msgsheet/SystemMsg.fms#1744
+37	푸카	식당	official: msgsheet/SystemMsg.fms#1745
+40	푸카의	숨겨진 지하가	official: msgsheet/SystemMsg.fms#1746
+40_1	푸카의	숨겨진 지하가	official: msgsheet/SystemMsg.fms#1747
+41	마왕 오다인의	옥좌	official: msgsheet/SystemMsg.fms#1748
+42	변경 고성의	근방	official: msgsheet/SystemMsg.fms#1749
+43	에드먼드 왕	알현실	official: msgsheet/SystemMsg.fms#1750
+44	요정국	궁정	official: msgsheet/SystemMsg.fms#1751
+45	불의 왕	오닉스의 신전	official: msgsheet/SystemMsg.fms#1752
+50	마왕	오다인	official: msgsheet/SystemMsg.fms#1753
+51	폭룡	와그너	official: msgsheet/SystemMsg.fms#1754
+52	폭룡	베리알	official: msgsheet/SystemMsg.fms#1755
+53	마녀	벨벳	official: msgsheet/SystemMsg.fms#1756
+54	장군	브리건	official: msgsheet/SystemMsg.fms#1757
+55	요정의 여왕	메르세데스	official: msgsheet/SystemMsg.fms#1758
+56	요정의 공주	메르세데스	port: 妖精の王女; the official text repeats 55's 요정의 여왕
+57	죽음의 여왕	오데트	official: msgsheet/SystemMsg.fms#1760
+58	마검사	오스왈드	official: msgsheet/SystemMsg.fms#1761
+59	사신	레이스	official: msgsheet/SystemMsg.fms#1762
+60	마법사	베르도	official: msgsheet/SystemMsg.fms#1763
+61	마수	다코바	official: msgsheet/SystemMsg.fms#1764
+62	저승의 왕	갤론	official: msgsheet/SystemMsg.fms#1765
+63	불의 왕	오닉스	official: msgsheet/SystemMsg.fms#1766
+64	결정로	콜드런	official: msgsheet/SystemMsg.fms#1767
+65	예언의 용	레벤탄	official: msgsheet/SystemMsg.fms#1768
+66	마법사	스컬디	official: msgsheet/SystemMsg.fms#1769
+67	베르도 &	베리알	official: msgsheet/SystemMsg.fms#1770
+68	가짜	벨벳	official: msgsheet/SystemMsg.fms#1771
+70	타이타니아	폐허	official: msgsheet/SystemMsg.fms#1772
+71	다락방		official: msgsheet/SystemMsg.fms#1773
+72	에리온	최후의 땅	official: msgsheet/SystemMsg.fms#1774
+73	불모의	대지	official: msgsheet/SystemMsg.fms#1775
+74	고요한	산 속의 동굴	official: msgsheet/SystemMsg.fms#1776

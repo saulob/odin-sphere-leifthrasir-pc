@@ -1,0 +1,651 @@
+{
+ "kind": "credits",
+ "language": "ko",
+ "slot": "JP",
+ "entries": [
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#0",
+   "jp": [
+    "787fa07c80b9b059"
+   ],
+   "ko": "그웬돌린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#1",
+   "jp": [
+    "f4a365ce1dd7ff78"
+   ],
+   "ko": "코르넬리우스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#2",
+   "jp": [
+    "3d0e65dfe82d2ab6"
+   ],
+   "ko": "메르세데스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#3",
+   "jp": [
+    "b1b7b42d2fd0c2c0"
+   ],
+   "ko": "오스왈드"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#4",
+   "jp": [
+    "e8171e90b58289e2"
+   ],
+   "ko": "벨벳"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#5",
+   "jp": [
+    "3bc51062973c458d"
+   ],
+   "ko": "앨리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#6",
+   "jp": [
+    "e1e780617b2f3758"
+   ],
+   "ko": "오다인 / 베르도 / 와그너"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#7",
+   "jp": [
+    "62f74f5a412b2f2f"
+   ],
+   "ko": "그리젤다 / 앨리스의 어머니 / 발칸"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#8",
+   "jp": [
+    "5c34b35641cc746e"
+   ],
+   "ko": "브리건 / 베리알"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#9",
+   "jp": [
+    "368b079fb2139578"
+   ],
+   "ko": "밀리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#10",
+   "jp": [
+    "50445d51d146db00"
+   ],
+   "ko": "발렌타인 / 우르주르"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#11",
+   "jp": [
+    "72cbf8a731d6ca30"
+   ],
+   "ko": "갤론"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#12",
+   "jp": [
+    "69f8c63dcb96abeb"
+   ],
+   "ko": "메릴"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#13",
+   "jp": [
+    "c32c89b237f6e85d"
+   ],
+   "ko": "엘파리아 / 오데트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#14",
+   "jp": [
+    "c5f7ed3668bd469d"
+   ],
+   "ko": "매튜 / 스컬디"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#15",
+   "jp": [
+    "69abb85fc0814883"
+   ],
+   "ko": "멜빈"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#16",
+   "jp": [
+    "2cba68fa497a9d0d"
+   ],
+   "ko": "오닉스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#17",
+   "jp": [
+    "bf15bfc9dd1ac00c"
+   ],
+   "ko": "잉베이"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#18",
+   "jp": [
+    "9b248a3e5e53149a"
+   ],
+   "ko": "크로이츠 / 브롬 / 타이타니아 왕"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#19",
+   "jp": [
+    "4c5c43801af6885d"
+   ],
+   "ko": "하인델 / 레이스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#20",
+   "jp": [
+    "0e2c98c386eaaa8b"
+   ],
+   "ko": "발키리 / 엘프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#21",
+   "jp": [
+    "8edd1057f620574b"
+   ],
+   "ko": "모리"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#22",
+   "jp": [
+    "904775d7ecb99369"
+   ],
+   "ko": "푸카 상인"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#23",
+   "jp": [
+    "710e348f29a7cc01"
+   ],
+   "ko": "스틸 아머"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#24",
+   "jp": [
+    "3e76d5a93e1d1b67"
+   ],
+   "ko": "스틸 아머 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#25",
+   "jp": [
+    "c910d474dcd724bf"
+   ],
+   "ko": "장군"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#26",
+   "jp": [
+    "87da8c63b707c748"
+   ],
+   "ko": "피닉스 슬라이더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#27",
+   "jp": [
+    "cf7f6ac4357bda6a"
+   ],
+   "ko": "마이코니드 / 알루네"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#28",
+   "jp": [
+    "32cfb92917afceaf"
+   ],
+   "ko": "드워프 전함"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#29",
+   "jp": [
+    "d6ca1483c5d0ad80"
+   ],
+   "ko": "바이올린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#30",
+   "jp": [
+    "ddbba3a5ac14d058"
+   ],
+   "ko": "오보에"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#31",
+   "jp": [
+    "492f89792d8cf6fe"
+   ],
+   "ko": "클라리넷"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#32",
+   "jp": [
+    "90bd676e9f0637d5"
+   ],
+   "ko": "플루트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#33",
+   "jp": [
+    "397d4a72c59aed80"
+   ],
+   "ko": "보컬"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#34",
+   "jp": [
+    "6a201cad2f6557a7"
+   ],
+   "ko": "피들"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#35",
+   "jp": [
+    "bd72bca47670acb7"
+   ],
+   "ko": "바우런"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#36",
+   "jp": [
+    "f60971b49ad7fbe5"
+   ],
+   "ko": "켈틱 하프 / 코러스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#37",
+   "jp": [
+    "d5e6989ce19a5593"
+   ],
+   "ko": "틴 휘슬 / 헤리에달스피파 / 스벤스크 섹피파"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#38",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#39",
+   "jp": [
+    "b0f33cba0616d393"
+   ],
+   "ko": "치프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#40",
+   "jp": [
+    "0d420b564b17e6e4"
+   ],
+   "ko": "팀 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#41",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#42",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#43",
+   "jp": [
+    "4d659071929dee34"
+   ],
+   "ko": "QA 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#44",
+   "jp": [
+    "0f19201bc4f1f7f5"
+   ],
+   "ko": "폰트 디자인 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_Complete.txt#45",
+   "jp": [
+    "ce8b7dc6dc1fea1c"
+   ],
+   "ko": "제너럴 매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#0",
+   "jp": [
+    "787fa07c80b9b059"
+   ],
+   "ko": "그웬돌린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#1",
+   "jp": [
+    "f4a365ce1dd7ff78"
+   ],
+   "ko": "코르넬리우스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#2",
+   "jp": [
+    "3d0e65dfe82d2ab6"
+   ],
+   "ko": "메르세데스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#3",
+   "jp": [
+    "b1b7b42d2fd0c2c0"
+   ],
+   "ko": "오스왈드"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#4",
+   "jp": [
+    "e8171e90b58289e2"
+   ],
+   "ko": "벨벳"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#5",
+   "jp": [
+    "3bc51062973c458d"
+   ],
+   "ko": "앨리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#6",
+   "jp": [
+    "e1e780617b2f3758"
+   ],
+   "ko": "오다인 / 베르도 / 와그너"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#7",
+   "jp": [
+    "62f74f5a412b2f2f"
+   ],
+   "ko": "그리젤다 / 앨리스의 어머니 / 발칸"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#8",
+   "jp": [
+    "5c34b35641cc746e"
+   ],
+   "ko": "브리건 / 베리알"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#9",
+   "jp": [
+    "368b079fb2139578"
+   ],
+   "ko": "밀리스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#10",
+   "jp": [
+    "50445d51d146db00"
+   ],
+   "ko": "발렌타인 / 우르주르"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#11",
+   "jp": [
+    "72cbf8a731d6ca30"
+   ],
+   "ko": "갤론"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#12",
+   "jp": [
+    "69f8c63dcb96abeb"
+   ],
+   "ko": "메릴"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#13",
+   "jp": [
+    "c32c89b237f6e85d"
+   ],
+   "ko": "엘파리아 / 오데트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#14",
+   "jp": [
+    "c5f7ed3668bd469d"
+   ],
+   "ko": "매튜 / 스컬디"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#15",
+   "jp": [
+    "69abb85fc0814883"
+   ],
+   "ko": "멜빈"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#16",
+   "jp": [
+    "2cba68fa497a9d0d"
+   ],
+   "ko": "오닉스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#17",
+   "jp": [
+    "bf15bfc9dd1ac00c"
+   ],
+   "ko": "잉베이"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#18",
+   "jp": [
+    "9b248a3e5e53149a"
+   ],
+   "ko": "크로이츠 / 브롬 / 타이타니아 왕"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#19",
+   "jp": [
+    "4c5c43801af6885d"
+   ],
+   "ko": "하인델 / 레이스"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#20",
+   "jp": [
+    "0e2c98c386eaaa8b"
+   ],
+   "ko": "발키리 / 엘프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#21",
+   "jp": [
+    "8edd1057f620574b"
+   ],
+   "ko": "모리"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#22",
+   "jp": [
+    "904775d7ecb99369"
+   ],
+   "ko": "푸카 상인"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#23",
+   "jp": [
+    "710e348f29a7cc01"
+   ],
+   "ko": "스틸 아머"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#24",
+   "jp": [
+    "3e76d5a93e1d1b67"
+   ],
+   "ko": "스틸 아머 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#25",
+   "jp": [
+    "c910d474dcd724bf"
+   ],
+   "ko": "장군"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#26",
+   "jp": [
+    "87da8c63b707c748"
+   ],
+   "ko": "피닉스 슬라이더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#27",
+   "jp": [
+    "cf7f6ac4357bda6a"
+   ],
+   "ko": "마이코니드 / 알루네"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#28",
+   "jp": [
+    "32cfb92917afceaf"
+   ],
+   "ko": "드워프 전함"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#29",
+   "jp": [
+    "d6ca1483c5d0ad80"
+   ],
+   "ko": "바이올린"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#30",
+   "jp": [
+    "ddbba3a5ac14d058"
+   ],
+   "ko": "오보에"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#31",
+   "jp": [
+    "492f89792d8cf6fe"
+   ],
+   "ko": "클라리넷"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#32",
+   "jp": [
+    "90bd676e9f0637d5"
+   ],
+   "ko": "플루트"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#33",
+   "jp": [
+    "397d4a72c59aed80"
+   ],
+   "ko": "보컬"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#34",
+   "jp": [
+    "6a201cad2f6557a7"
+   ],
+   "ko": "피들"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#35",
+   "jp": [
+    "b984d066f603c16f"
+   ],
+   "ko": "리코더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#36",
+   "jp": [
+    "bd72bca47670acb7"
+   ],
+   "ko": "바우런"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#37",
+   "jp": [
+    "9b846d7a9dc18ee4"
+   ],
+   "ko": "피아노, 신시사이저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#38",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#39",
+   "jp": [
+    "b0f33cba0616d393"
+   ],
+   "ko": "치프"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#40",
+   "jp": [
+    "0d420b564b17e6e4"
+   ],
+   "ko": "팀 리더"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#41",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#42",
+   "jp": [
+    "8b2085f74dfa9c78"
+   ],
+   "ko": "매니저"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#43",
+   "jp": [
+    "4d659071929dee34"
+   ],
+   "ko": "QA 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#44",
+   "jp": [
+    "0f19201bc4f1f7f5"
+   ],
+   "ko": "폰트 디자인 협력"
+  },
+  {
+   "at": "StaffRoll/RE_StaffRoll_True.txt#45",
+   "jp": [
+    "ce8b7dc6dc1fea1c"
+   ],
+   "ko": "제너럴 매니저"
+  }
+ ]
+}

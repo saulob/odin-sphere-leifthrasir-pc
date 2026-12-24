@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -23,6 +24,13 @@ struct GlyphRecipe {
 
 struct AtlasGeometry {
     int textures = 1, cell = 0, cols = 0, rows = 0;
+    // A grid of cell x cell_h cells starting at origin_x (the dialogue font's two faces sit side by side); cell_h 0 is
+    // a square cell. With page_rows, every page_rows rows start a new page page_height pixels below the last.
+    int cell_h = 0, origin_x = 0, page_rows = 0, page_height = 0;
+    int height() const { return cell_h ? cell_h : cell; }
+    int RowY(int row) const {
+        return page_rows > 0 ? row / page_rows * page_height + row % page_rows * height() : row * height();
+    }
 };
 
 // An RGBA cell, cell x cell pixels.
@@ -40,5 +48,24 @@ bool ComposeGlyphs(std::vector<uint8_t>& pack, const AtlasGeometry& geometry, co
 std::optional<GlyphCell> ReadGlyphCell(const std::vector<uint8_t>& pack, const AtlasGeometry& geometry, int cell);
 // Byte offsets in the pack of the 16-byte blocks a cell touches.
 std::vector<size_t> GlyphCellBlocks(const std::vector<uint8_t>& pack, const AtlasGeometry& geometry, int cell);
+
+// Korean: the syllables of localization/ko/font/hangul.glyphs.z (scripts/localization/korean.py), a white fill and an
+// outline mask per syllable on a fixed em box of a `cell` x `cell` source.
+struct HangulGlyphs {
+    struct Glyph {
+        uint32_t code = 0;
+        int left = 0, width = 0; // the ink columns in the source cell
+    };
+    int cell = 0, em_top = 0, em_bottom = 0;
+    std::vector<Glyph> glyphs;
+    std::vector<uint8_t> fill, outline; // glyphs.size() * cell * cell each
+};
+std::optional<HangulGlyphs> ParseHangulGlyphs(std::span<const uint8_t> file, std::string* error = nullptr);
+
+// Draws syllable i into atlas cell cells[i] in place of the kanji there, scaled and placed to the kanji's own median
+// ink box and in their style: a white fill with a dark outline, or a white glyph in alpha alone. Fails, leaving the
+// pack unchanged, when the pack is not a BC3 font of `geometry` or a cell is outside it.
+bool ComposeHangul(std::vector<uint8_t>& pack, const AtlasGeometry& geometry, const std::vector<int>& cells,
+                   const HangulGlyphs& glyphs, std::string* error);
 
 } // namespace osl

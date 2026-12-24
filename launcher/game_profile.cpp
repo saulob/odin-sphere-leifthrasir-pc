@@ -140,7 +140,9 @@ constexpr OslBookshelfSites kEu101Bookshelf{
 
 // The European executable picks its menu and subtitle archives from the system language (UK is its English). The USA
 // and Japanese executables have one text set; Japan keeps being told the system language it was always told. English
-// on a build without it and Portuguese (Brazil) run in a native slot that the port's text is served over.
+// on a build without it and Portuguese (Brazil) run in a native slot that the port's text is served over. Korean (the
+// official Korean release's text, localization/ko) is served over the Japanese slot, drawn in its fonts' kanji cells: the
+// USA and European fonts have no room for Hangul.
 constexpr TextLanguage kUsaLanguages[] = {
     {kEnglishKey, "English", 1, "US"},
     {kPortugueseBrazilKey, "Portuguese (Brazil)", 1, "US", TextSource::kPortTranslation},
@@ -150,6 +152,7 @@ constexpr TextLanguage kJapanLanguages[] = {
     {"japanese", "Japanese", 1, ""},
     {kEnglishKey, "English", 1, "", TextSource::kPortEnglish},
     {kPortugueseBrazilKey, "Portuguese (Brazil)", 1, "", TextSource::kPortTranslation},
+    {kKoreanKey, "Korean", 1, "", TextSource::kPortTranslation},
 };
 
 constexpr TextLanguage kEuLanguages[] = {
@@ -160,7 +163,7 @@ constexpr TextLanguage kEuLanguages[] = {
 
 constexpr TextLanguage kHkLanguages[] = {
     {"traditional_chinese", "Traditional Chinese", 10, "CN"},
-    {"korean", "Korean", 9, "KO"},
+    {kKoreanKey, "Korean", 9, "KO"},
     {kEnglishKey, "English", 10, "CN", TextSource::kPortEnglish},
     {kPortugueseBrazilKey, "Portuguese (Brazil)", 10, "CN", TextSource::kPortTranslation},
 };
