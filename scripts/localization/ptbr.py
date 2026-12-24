@@ -204,7 +204,9 @@ def cmd_merge(args):
                 print(f'{path}:{number}: {resource}#{index}: {"; ".join(problems)}\n   EN: {escape(u["en"])}\n   PT: {escape(pt)}')
                 refused += 1
                 continue
-            entries[ot.kind_of(resource)][h] = {'source_sha256': h, 'at': f'{resource}#{index}', 'pt_br': pt}
+            old = entries[ot.kind_of(resource)].get(h, {})
+            entries[ot.kind_of(resource)][h] = {'source_sha256': h, 'at': f'{resource}#{index}', 'pt_br': pt,
+                                                **({'reordered': old['reordered']} if 'reordered' in old else {})}
             merged += 1
     if args.command == 'merge':
         save_entries(entries, table)
@@ -253,6 +255,14 @@ def cmd_validate(args):
             limits = limits_of(targets[0][0], targets[0][1], english_text, others) if others else None
             for p in C.check_translation(english_text, e['pt_br'], limits):
                 errors.append(f'{targets[0][0]}#{targets[0][1]}: {p}\n   EN: {escape(english_text)}\n   PT: {escape(e["pt_br"])}')
+            if 'reordered' in e:
+                text, folders = e['reordered'].get('pt_br', ''), e['reordered'].get('builds', [])
+                for p in C.check_translation(english_text, text, limits, reordered=True):
+                    errors.append(f'{targets[0][0]}#{targets[0][1]}: reordered: {p}')
+                if ot.conversions(text) == ot.conversions(e['pt_br']):
+                    errors.append(f'{targets[0][0]}#{targets[0][1]}: reordered text keeps the order')
+                if not folders or set(folders) - {b['folder'] for b in ot.builds()}:
+                    errors.append(f'{targets[0][0]}#{targets[0][1]}: reordered: unknown builds {folders}')
     for e in errors[:args.show]:
         print('error:', e)
     print(f'{len(seen)} Portuguese entries for {len(table)} distinct English texts; {len(errors)} errors')

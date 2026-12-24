@@ -82,7 +82,9 @@ PLAYING
 - Xbox controllers work without setup.
 - The keyboard works too; the launcher's Controls page lists the keys.
 - The Controls page also chooses the button prompts the game shows: PlayStation
-  (the original) or Xbox, and rebinds every controller button.
+  (the original) or Xbox, and rebinds every controller button; the prompts
+  follow. To choose the button of an action (Evade on B, for example), use
+  System > Button Config in the game.
 - F10 opens the in-game Cheats menu (optional cheats and an Experience
   Multiplier, all off by default; the Cheats page of the launcher sets how the
   game starts).
@@ -101,6 +103,20 @@ port's own files are replaced: the game files, saves, settings, trophies and
 logs are kept. If something goes wrong, the previous version is put back.
 Without an internet connection the launcher simply starts as usual.
 
+To update by hand, close the program, extract the new ZIP and copy the
+contents of its folder over your current folder. The ZIP holds no "game",
+"user" or "logs" folder, so your installed game, saves and settings stay.
+Versions up to 0.3.0 can stop an update with "Could not start the program
+(740)": update by hand that one time.
+
+
+SAVES
+-----
+The launcher's Saves page backs up, restores, exports and imports your saves:
+a PS4 save, a save from this port or a decrypted PS Vita save. A save that is
+replaced is backed up first, to "user\save_backups". Encrypted console saves
+must be decrypted first. PS3 and RPCS3 saves cannot be imported yet.
+
 
 WHERE THINGS ARE
 ----------------
@@ -110,6 +126,7 @@ WHERE THINGS ARE
                   hang_NNN.txt when the game froze without crashing
 - Settings:       user\osl.ini
 - Saves:          user\savedata\
+- Save backups:   user\save_backups\
 - Trophies:       user\trophy\
 - Shader cache:   user\cache\
 

@@ -26,19 +26,14 @@ WindowSize WindowSizeOf(int height, const OslAspectRatio& aspect);
 
 std::vector<WindowSize> WindowSizesFor(const OslAspectRatio& aspect);
 
-enum class PageId { kPlay, kDisplay, kGraphics, kGameplay, kCheats, kControls, kTrophies, kBugReport, kAbout };
+enum class PageId { kPlay, kDisplay, kGraphics, kGameplay, kSaves, kCheats, kControls, kTrophies, kBugReport, kAbout };
 
 inline constexpr PageId kPageOrder[] = {PageId::kPlay,     PageId::kDisplay,  PageId::kGraphics,
-                                        PageId::kGameplay, PageId::kCheats,   PageId::kControls,
-                                        PageId::kTrophies, PageId::kBugReport, PageId::kAbout};
+                                        PageId::kGameplay, PageId::kSaves,    PageId::kCheats,
+                                        PageId::kControls, PageId::kTrophies, PageId::kBugReport,
+                                        PageId::kAbout};
 
 const char* PageName(PageId page);
-
-// The window a requested size becomes on this display: unchanged when it fits, else shrunk to fit, keeping its shape.
-WindowSize FitGameWindow(WindowSize requested, const Display& display);
-
-// Whether the size fits the display, so the game window is not larger than the screen.
-bool WindowSizeFits(WindowSize size, const Display& display);
 
 // "Native (1080p) — 1920 × 1080".
 std::string ResolutionLabel(const OslResolution& resolution);
@@ -62,6 +57,8 @@ void ResetKeys(trg::SettingsStore& settings);
 // The saved source of a PS4 button; the default when the setting is missing or names no bindable button or trigger.
 int SavedPadSource(const trg::SettingsStore& settings, OslPadAction action);
 void SetPadSource(trg::SettingsStore& settings, OslPadAction action, int source);
+// Whether another row is bound to the same controller button.
+bool PadSourceShared(const trg::SettingsStore& settings, OslPadAction action);
 // Puts every controller binding back to its default and nothing else.
 void ResetPads(trg::SettingsStore& settings);
 

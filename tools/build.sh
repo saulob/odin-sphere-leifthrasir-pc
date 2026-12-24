@@ -7,19 +7,23 @@
 #   tools/build.sh --release   build build/cmake/linux-release/bin/odin_sphere_leifthrasir (Release)
 #   tools/build.sh --clean     delete the configuration's build folder first
 #   tools/build.sh --test      also build and run the focused and feature tests (headless)
+#   tools/build.sh --configure-only
+#                              fetch the pinned sources and configure, build nothing (tools\test.ps1 -Linux)
 #
 # Missing tools or libraries are listed; packaging/linux/ci-deps.sh installs them on Ubuntu 20.04 (the release baseline).
 set -euo pipefail
+[[ -z ${UB_RUN_ID:-} && -x /opt/ubuntu-build/bin/ub-run ]] && exec /opt/ubuntu-build/bin/ub-run --project osl --config dev -- bash "$0" "$@"
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
 build_dir=$root/build/cmake/linux
 config=RelWithDebInfo
-clean=0 test=0
+clean=0 test=0 configure_only=0
 while (($#)); do
     case $1 in
         --release) build_dir=$root/build/cmake/linux-release config=Release ;;
         --clean) clean=1 ;;
         --test) test=1 ;;
-        -h|--help) sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --configure-only) configure_only=1 ;;
+        -h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
     shift
@@ -72,12 +76,14 @@ if ! grep -qs "CMAKE_BUILD_TYPE:STRING=$config" "$build_dir/CMakeCache.txt" || [
     cmake -S "$root" -B "$build_dir" -G Ninja -DCMAKE_BUILD_TYPE=$config \
         -DCMAKE_C_COMPILER="$cc" -DCMAKE_CXX_COMPILER="$cxx"
 fi
+((configure_only)) && exit 0
 step 'Building'
 targets=(odin_sphere_leifthrasir)
 feature_tests=(osl-cheats-tests osl-text-tests osl-ui-text-tests osl-bug-report-tests osl-build-diagnostics-tests
                osl-runtime-stability-tests osl-runtime-overlay-tests osl-launcher-asset-tests osl-frame-pacing-tests
                osl-renderer-selection-tests osl-buffer-arena-tests osl-update-network-tests osl-opengl-backend-tests
-               osl-opengl-perf-tests)
+               osl-opengl-perf-tests osl-savedata-tests osl-save-page-tests osl-shop-tests osl-key-door-tests
+               osl-launcher-frame-tests)
 ((test)) && targets+=(osl-tests osl-log-tests osl-trophy-tests osl-window-tests osl-cursor-tests osl-runtime-tests
                       osl-tiling-tests osl-update-tests osl-isa-tests osl-notice-tests "${feature_tests[@]}")
 ninja -C "$build_dir" "${targets[@]}"
@@ -97,6 +103,7 @@ if ((test)); then
                          'CUSA05262 1.00 Europe' 'CUSA05262 1.01 Europe' 'CUSA03873 1.00 HK' 'CUSA03873 1.00 Asia'; do
                 grep -qxE "  $label +PASS" <<<"$game_tests" || die "Build parity has no PASS row for $label"
             done
+            "$build_dir/bin/$test_program" --controls
         else
             "$build_dir/bin/$test_program"
         fi

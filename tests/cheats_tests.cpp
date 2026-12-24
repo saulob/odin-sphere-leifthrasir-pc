@@ -335,7 +335,8 @@ void TestPage() {
         return static_cast<size_t>(std::find(std::begin(kPageOrder), std::end(kPageOrder), page) - std::begin(kPageOrder));
     };
     CHECK(at(PageId::kCheats) < std::size(kPageOrder));
-    CHECK(at(PageId::kCheats) == at(PageId::kGameplay) + 1 && at(PageId::kControls) == at(PageId::kCheats) + 1);
+    CHECK(at(PageId::kSaves) == at(PageId::kGameplay) + 1 && at(PageId::kCheats) == at(PageId::kSaves) + 1 &&
+          at(PageId::kControls) == at(PageId::kCheats) + 1);
     CHECK(std::string(PageName(PageId::kCheats)) == "Cheats");
     CHECK(std::string(kCheatsSubtitle) == "Optional gameplay modifiers");
     CHECK(Contains(kCheatsHelp, "Sets the state used when the game starts") && Contains(kCheatsHelp, "Press F10 while playing") &&

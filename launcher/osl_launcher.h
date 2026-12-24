@@ -28,7 +28,11 @@ typedef struct {
     int force_show;            /* --launcher: show it even when "Show this launcher" is off, like holding Shift */
     OslGraphicsCheck check_graphics; /* NULL: Play does not check; see osl_check_vulkan */
     const char *log_file;      /* this run's log, continued by the game; NULL or empty when there is none */
+    const char *launcher_renderer; /* --launcher-renderer: the launcher window's own renderer; NULL is "auto" */
 } OslLauncherConfig;
+
+/* 1 when `value` is a --launcher-renderer value this system has. */
+int osl_launcher_renderer_known(const char *value);
 
 /* NULL asks for the default, which is relative to the executable (launcher/paths.h). */
 typedef struct {
@@ -78,8 +82,8 @@ typedef struct {
     size_t count;
 } OslArchiveOverlay;
 
-/* The archive overlays of the saved Menu & Subtitles language (game_translation.h); *count is 0 for a native language.
- * The data stays valid for the life of the process. Logs a summary. */
+/* The archive overlays of the saved Menu & Subtitles language (game_translation.h) and of the button prompts
+ * (prompt_layouts.h); *count is 0 when nothing changes. The data stays valid for the life of the process. Logs a summary. */
 const OslArchiveOverlay *osl_text_translation(const char *settings_file, const char *image_dir, const char *app0,
                                               size_t *count);
 
@@ -184,7 +188,7 @@ typedef enum { OSL_LAUNCHER_PLAY = 0, OSL_LAUNCHER_QUIT = 1, OSL_LAUNCHER_BLOCKE
 /* Shows the launcher when its rules say so (game files not ready, "Show this launcher" on, or Shift held) and returns
  * once the player pressed Play or quit. Returns OSL_LAUNCHER_PLAY at once when it is not shown.
  * While check_graphics fails, Play is refused: the launcher says why and stays open. A launcher that is not shown
- * explains in a window of its own and returns OSL_LAUNCHER_BLOCKED. */
+ * explains in a window of its own and returns OSL_LAUNCHER_BLOCKED, as does one whose window cannot open. */
 OslLauncherResult osl_launcher_run(const OslLauncherConfig *config);
 
 #ifdef __cplusplus

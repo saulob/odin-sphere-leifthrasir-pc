@@ -155,6 +155,7 @@ Auto	Automático
 Graphics card	Placa de vídeo
 The graphics card the Vulkan renderer runs the game on. If the selected card is no longer available, the first card in the list is used. OpenGL and Direct3D 11 use the system's default graphics adapter.	A placa de vídeo em que o renderizador Vulkan executa o jogo. Se a placa selecionada não estiver mais disponível, a primeira da lista é usada. OpenGL e Direct3D 11 usam o adaptador de vídeo padrão do sistema.
 None found	Nenhuma encontrada
+Graphics card detection is off in software recovery mode	A detecção de placa de vídeo está desativada no modo de recuperação por software
 VSync	VSync
 On prevents tearing. Off allows it, for the lowest latency and G-Sync/FreeSync.	Ligado evita o tearing. Desligado o permite, para a menor latência e para G-Sync/FreeSync.
 Presentation	Apresentação
@@ -242,6 +243,8 @@ Reset	Restaurar
 Controller bindings reset to defaults.	Mapeamento do controle restaurado para o padrão.
 Controller bindings	Mapeamento do controle
 Click a row, then press a controller button or pull a trigger. Esc cancels. Each row is a PlayStation button, which is what the game receives; the controller button shown presses it. The bindings apply to every connected controller, and a controller button can be used for more than one row.	Clique em uma linha e depois pressione um botão do controle ou puxe um gatilho. Esc cancela. Cada linha é um botão de PlayStation, que é o que o jogo recebe; o botão do controle mostrado o pressiona. O mapeamento vale para todos os controles conectados, e um botão do controle pode ser usado em mais de uma linha.
+The game's prompts show the controller button of each row. To choose which button an action uses, such as Evade on B, open Button Config in the game's own options: the prompts follow it too.	Os ícones do jogo mostram o botão do controle de cada linha. Para escolher qual botão uma ação usa, como Esquivar no B, abra Configurar Botões nas opções do próprio jogo: os ícones também acompanham.
+Another row uses the same controller button: one press sends both.	Outra linha usa o mesmo botão do controle: um toque envia os dois.
 Keyboard	Teclado
 Always on, together with the controller.	Sempre ativo, junto com o controle.
 Keyboard defaults	Padrões do teclado
@@ -545,6 +548,20 @@ The update download could not start.	Não foi possível iniciar o download da at
 The update download failed.	O download da atualização falhou.
 The update helper is missing from this installation.	O auxiliar de atualização não está presente nesta instalação.
 The update helper is only used on Windows.	O auxiliar de atualização só é usado no Windows.
+Your account cannot write to the game folder. Move the whole folder to one you own, such as a folder in Documents, then update.	Sua conta não pode gravar na pasta do jogo. Mova a pasta inteira para um local seu, como uma pasta em Documentos, e atualize.
+A program file in the game folder is read-only. Clear its Read-only property, then try again.	Um arquivo do programa na pasta do jogo é somente leitura. Desmarque a propriedade Somente leitura e tente novamente.
+Windows asked for administrator rights to start the update helper (error 740). Nothing was changed. Download the new release and copy the files from its folder into the game folder.	O Windows exigiu direitos de administrador para iniciar o auxiliar de atualização (erro 740). Nada foi alterado. Baixe a nova versão e copie os arquivos da pasta dela para dentro da pasta do jogo.
+Windows or security software blocked the update helper. Nothing was changed. Check your antivirus history, then try again.	O Windows ou um programa de segurança bloqueou o auxiliar de atualização. Nada foi alterado. Verifique o histórico do antivírus e tente novamente.
+The last update was undone: a program file was in use or protected. Close every copy of the game, then update again.	A última atualização foi desfeita: um arquivo do programa estava em uso ou protegido. Feche todas as cópias do jogo e atualize novamente.
+The last update was undone: security software blocked a program file. Check your antivirus history, then update again.	A última atualização foi desfeita: um programa de segurança bloqueou um arquivo. Verifique o histórico do antivírus e atualize novamente.
+The last update was undone: the disk is full. Free some space, then update again.	A última atualização foi desfeita: o disco está cheio. Libere espaço e atualize novamente.
+The last update was undone: Windows asked for administrator rights to start the new version (error 740). Download it and copy the files from its folder into the game folder.	A última atualização foi desfeita: o Windows exigiu direitos de administrador para iniciar a nova versão (erro 740). Baixe-a e copie os arquivos da pasta dela para dentro da pasta do jogo.
+The last update was undone: the new version could not be started. The previous version was kept.	A última atualização foi desfeita: não foi possível iniciar a nova versão. A versão anterior foi mantida.
+The last update failed and the previous files could not be restored. Download the current release and copy the files from its folder into the game folder.	A última atualização falhou e não foi possível restaurar os arquivos anteriores. Baixe a versão atual e copie os arquivos da pasta dela para dentro da pasta do jogo.
+The last update did not start: the launcher did not close in time. Nothing was changed.	A última atualização não começou: o launcher não fechou a tempo. Nada foi alterado.
+An update was interrupted and some files may be mixed. Download the current release and copy the files from its folder into the game folder.	Uma atualização foi interrompida e pode haver arquivos misturados. Baixe a versão atual e copie os arquivos da pasta dela para dentro da pasta do jogo.
+The last update did not finish. Nothing was changed.	A última atualização não terminou. Nada foi alterado.
+The last update failed. About > Diagnostics > Open logs folder has the details.	A última atualização falhou. Os detalhes estão em Sobre > Diagnóstico > Abrir pasta de logs.
 Cannot find a temporary folder for the update.	Não foi possível encontrar uma pasta temporária para a atualização.
 Cannot find a free temporary folder for the update.	Não foi possível encontrar uma pasta temporária livre para a atualização.
 The update workspace cannot be inside the installation.	A área de trabalho da atualização não pode ficar dentro da instalação.
@@ -642,6 +659,190 @@ New save	Novo save
 Text	Texto
 Skip Intro: On	Pular introdução: ligado
 Unlock Bookshelf: On	Desbloquear Estante: ligado
-(Enter = OK, Esc = cancel)	(Enter = OK, Esc = cancelar))PTBR";
+(Enter = OK, Esc = cancel)	(Enter = OK, Esc = cancelar)
+Saves	Saves
+Your saves: backups, export, import and restore.	Seus saves: backups, exportação, importação e restauração.
+USA	EUA
+Japan	Japão
+Europe	Europa
+Asia/Hong Kong	Ásia/Hong Kong
+Unknown region	Região desconhecida
+Unknown origin	Origem desconhecida
+PS4 or this port	PS4 ou este port
+PS Vita	PS Vita
+PS3	PS3
+Odin Sphere Leifthrasir save (.DAT, ZIP)	Save de Odin Sphere Leifthrasir (.DAT, ZIP)
+Save backup (.DAT)	Backup de save (.DAT)
+Choose the folder to export OS2SAVEFILE00.DAT to	Escolha a pasta para onde exportar o OS2SAVEFILE00.DAT
+Choose the folder of the save	Escolha a pasta do save
+Choose a backup to import	Escolha um backup para importar
+Choose an OS2SAVEFILE00.DAT or a ZIP of a save	Escolha um OS2SAVEFILE00.DAT ou o ZIP de um save
+No matching files or folders here.	Nenhum arquivo ou pasta correspondente aqui.
+Select this folder	Selecionar esta pasta
+Open the folder, then select it. Controller: D-pad to move, A to open, B to cancel.	Abra a pasta e depois selecione-a. Controle: direcional para mover, A para abrir, B para cancelar.
+Choose the file. Controller: D-pad to move, A to choose, B to cancel.	Escolha o arquivo. Controle: direcional para mover, A para escolher, B para cancelar.
+Valid	Válido
+Invalid	Inválido
+Not checked	Não verificado
+Unreadable	Ilegível
+Invalid: not an Odin Sphere Leifthrasir save	Inválido: não é um save de Odin Sphere Leifthrasir
+Unsupported: another console's byte order	Não suportado: ordem de bytes de outro console
+Invalid: wrong file size	Inválido: tamanho de arquivo incorreto
+Unsupported save version	Versão de save não suportada
+Invalid: unexpected structure	Inválido: estrutura inesperada
+Corrupt: CRC mismatch	Corrompido: CRC não confere
+The source could not be read.	Não foi possível ler a fonte.
+The file is too large to be an Odin Sphere Leifthrasir save.	O arquivo é grande demais para ser um save de Odin Sphere Leifthrasir.
+No OS2SAVEFILE00.DAT was found. A PS4 or PS Vita save has to be decrypted before it can be imported.	Nenhum OS2SAVEFILE00.DAT foi encontrado. Um save de PS4 ou PS Vita precisa ser descriptografado antes de ser importado.
+More than one different OS2SAVEFILE00.DAT was found. Choose the folder or archive of a single save.	Mais de um OS2SAVEFILE00.DAT diferente foi encontrado. Escolha a pasta ou o arquivo compactado de um único save.
+There is no OS2SAVEFILE00.DAT here, but there are several .DAT files. Choose the one file to import instead.	Não há OS2SAVEFILE00.DAT aqui, mas há vários arquivos .DAT. Escolha o arquivo que deseja importar.
+RAR archives are not opened by the launcher. Extract it first, then import the extracted folder.	O launcher não abre arquivos RAR. Extraia-o primeiro e depois importe a pasta extraída.
+The archive could not be read as a ZIP file.	O arquivo não pôde ser lido como ZIP.
+The archive has an unsafe file path and was not opened.	O arquivo compactado tem um caminho de arquivo inseguro e não foi aberto.
+The archive names the same file more than once and was not opened.	O arquivo compactado repete o nome de um arquivo e não foi aberto.
+The archive or folder is too large, or holds too many files, to be a single save.	O arquivo compactado ou a pasta é grande demais, ou tem arquivos demais, para ser um único save.
+The archive is password protected.	O arquivo compactado é protegido por senha.
+This is a PS3 save. PS3 and RPCS3 saves cannot be imported yet because their format has not been validated.	Este é um save de PS3. Saves de PS3 e RPCS3 ainda não podem ser importados porque o formato deles não foi validado.
+This save is still encrypted. Export a decrypted OS2SAVEFILE00.DAT first.	Este save ainda está criptografado. Exporte antes um OS2SAVEFILE00.DAT descriptografado.
+This is not an Odin Sphere Leifthrasir save.	Este não é um save de Odin Sphere Leifthrasir.
+This save uses another console's byte order, like the PS3. PS3 and RPCS3 saves cannot be imported yet because their format has not been validated.	Este save usa a ordem de bytes de outro console, como o PS3. Saves de PS3 e RPCS3 ainda não podem ser importados porque o formato deles não foi validado.
+The save has the wrong size. It may be cut short or from an unsupported version of the game.	O tamanho do save está incorreto. Ele pode estar truncado ou ser de uma versão não suportada do jogo.
+This save version is not supported.	Esta versão de save não é suportada.
+The Classic mode data of this save is missing or of an unsupported version.	Os dados do modo Classic deste save estão ausentes ou são de uma versão não suportada.
+The save is corrupt: its checksum does not match its contents.	O save está corrompido: o checksum não corresponde ao conteúdo.
+This save	Este save
+No backup information	Sem informações do backup
+Unreadable backup information	Informações do backup ilegíveis
+No save yet	Ainda sem save
+Restore...	Restaurar...
+Import...	Importar...
+Delete...	Excluir...
+Play this version and save, or import a save below.	Jogue esta versão e salve, ou importe um save abaixo.
+Valid save	Save válido
+This save cannot be used	Este save não pode ser usado
+It is shown for reference only: nothing on this page will back it up or replace it.	Ele aparece só como referência: nada nesta página fará backup dele ou o substituirá.
+This is the save of the installed game.	Este é o save do jogo instalado.
+This is not the save of the installed game.	Este não é o save do jogo instalado.
+Backup created.	Backup criado.
+Save file or ZIP archive...	Arquivo de save ou ZIP...
+Folder of a save...	Pasta de um save...
+Save exported.	Save exportado.
+The chosen folder already has an OS2SAVEFILE00.DAT. Replace it with a copy of this save?	A pasta escolhida já tem um OS2SAVEFILE00.DAT. Substituí-lo por uma cópia deste save?
+Supported	Compatível
+Replaced after a backup	Substituído após um backup
+None; a new save is created	Nenhum; um novo save será criado
+Replace the selected save?	Substituir o save selecionado?
+Create a save from this source?	Criar um save a partir desta fonte?
+Source	Fonte
+Source type	Tipo de fonte
+Origin	Origem
+Destination	Destino
+The selected save is backed up first.	Antes é feito um backup do save selecionado.
+Delete this backup permanently?	Excluir este backup permanentemente?
+Restore this backup?	Restaurar este backup?
+Backup	Backup
+Backup deleted.	Backup excluído.
+Selected save	Save selecionado
+The saves of every supported region. Import and restore write to the one selected here; choosing one never changes it.	Os saves de todas as regiões suportadas. Importar e restaurar gravam no save selecionado aqui; apenas selecionar um nunca o altera.
+File	Arquivo
+Backup folder	Pasta de backup
+The selected save was left unchanged.	O save selecionado permaneceu intacto.
+No backups yet. The launcher also makes one before it replaces a save.	Ainda não há backups. O launcher também faz um antes de substituir um save.
+No backups match this filter.	Nenhum backup corresponde a este filtro.
+Details	Detalhes
+Overview	Visão geral
+Save Management	Gerenciamento de saves
+Export PS4 save	Exportar save de PS4
+Export PS4 save...	Exportar save de PS4...
+Import PS4 save	Importar save de PS4
+Import PS4 save...	Importar save de PS4...
+Import PS3 save	Importar save de PS3
+Not available yet	Ainda não disponível
+Import backup	Importar backup
+Import backup...	Importar backup...
+Backup list	Lista de backups
+Create backup	Criar backup
+Copies this save into the backup folder. The save is not changed.	Copia este save para a pasta de backup. O save não é alterado.
+Copies this OS2SAVEFILE00.DAT, byte for byte, into a folder you choose.	Copia este OS2SAVEFILE00.DAT, byte a byte, para uma pasta que você escolher.
+Imports a backup file of any supported region, from the backup folder or anywhere else.	Importa um arquivo de backup de qualquer região suportada, da pasta de backup ou de outro lugar.
+Backups	Backups
+Where the backups of every save are kept.	Onde ficam os backups de todos os saves.
+Open backup folder	Abrir pasta de backup
+Save files	Arquivos do save
+The folder of the selected save.	A pasta do save selecionado.
+Open save folder	Abrir pasta do save
+Cancel export	Cancelar exportação
+Cancel import	Cancelar importação
+Dismiss	Dispensar
+Replace existing file	Substituir arquivo existente
+The file in the chosen folder is replaced; the selected save is not changed.	O arquivo da pasta escolhida é substituído; o save selecionado não é alterado.
+Replace file...	Substituir arquivo...
+Replace the selected save	Substituir o save selecionado
+Your current save is backed up before it is replaced.	Seu save atual recebe um backup antes de ser substituído.
+Import and replace...	Importar e substituir...
+Import	Importar
+Create the save	Criar o save
+This region has no save yet, so nothing is replaced.	Esta região ainda não tem save, então nada é substituído.
+Could not create the backup.	Não foi possível criar o backup.
+Could not export the save.	Não foi possível exportar o save.
+Could not delete the backup.	Não foi possível excluir o backup.
+Delete backup	Excluir backup
+Restore	Restaurar
+Title ID	Title ID
+Save folder	Pasta do save
+CRC	CRC
+Slots in use	Slots em uso
+Modified	Modificado em
+File size	Tamanho do arquivo
+Refined %s of %s, Classic %s of %s	Refined: %s de %s, Classic: %s de %s
+Showing %s of %s backups	Mostrando %s de %s backups
+Brings a decrypted OS2SAVEFILE00.DAT of any region into the selected save: a PS4 save, a save of this port or a decrypted PS Vita save. Choose the file, a ZIP of it or its folder. You confirm before anything is replaced, and the selected save is backed up first.	Traz um OS2SAVEFILE00.DAT descriptografado de qualquer região para o save selecionado: um save de PS4, um save deste port ou um save de PS Vita descriptografado. Escolha o arquivo, um ZIP dele ou a pasta. Você confirma antes de qualquer substituição, e o save selecionado recebe um backup antes.
+Not available yet. The format of PS3 and RPCS3 saves has not been validated, so the launcher does not convert them.	Ainda não disponível. O formato dos saves de PS3 e RPCS3 não foi validado, então o launcher não os converte.
+The Classic mode data of PS Vita saves uses the layout of this version. Refined mode progress of a PS Vita save has not been verified.	Os dados do modo Classic dos saves de PS Vita usam o layout desta versão. O progresso do modo Refined de um save de PS Vita não foi verificado.
+This save comes from another region. Only the save file is imported; the selected region keeps its own save information.	Este save vem de outra região. Só o arquivo de save é importado; a região selecionada mantém suas próprias informações do save.
+Folder	Pasta
+ZIP archive	Arquivo ZIP
+RAR archive	Arquivo RAR
+Save file	Arquivo de save
+Backup file	Arquivo de backup
+Backup time	Data do backup
+Save status	Status do save
+Current save	Save atual
+Save imported. The previous save was backed up.	Save importado. O save anterior recebeu um backup.
+Save imported.	Save importado.
+Import failed.	A importação falhou.
+Backup restored. The previous save was backed up.	Backup restaurado. O save anterior recebeu um backup.
+Backup restored.	Backup restaurado.
+Restore failed.	A restauração falhou.
+the game is starting, or another copy of it is open	o jogo está iniciando ou outra cópia dele está aberta
+the save is no longer valid	o save não é mais válido
+the selected save is not valid	o save selecionado não é válido
+the selected save changed on disk since it was loaded	o save selecionado foi alterado no disco desde que foi carregado
+the import was planned for another save	a importação foi preparada para outro save
+the source did not pass the checks	a fonte não passou nas verificações
+the selected save could not be backed up, so it was not replaced	não foi possível fazer backup do save selecionado, então ele não foi substituído
+the new file could not be written	não foi possível gravar o novo arquivo
+the file is in use or write protected	o arquivo está em uso ou protegido contra gravação
+the export destination was refused	o destino da exportação foi recusado
+the chosen folder now has a save	a pasta escolhida agora tem um save
+the backup is not a valid save	o backup não é um save válido
+this backup belongs to another save; import it instead	este backup é de outro save; use Importar
+the backup is no longer in the backup folder	o backup não está mais na pasta de backup
+this backup changed since it was listed	este backup mudou desde que foi listado
+this backup is a link, not a file	este backup é um link, não um arquivo
+this is not a backup in the backup folder	este não é um backup da pasta de backup
+the backup file could not be deleted	não foi possível excluir o arquivo de backup
+the backup was deleted but its information file was not	o backup foi excluído, mas o arquivo de informações dele não
+All regions	Todas as regiões
+No save is selected.	Nenhum save selecionado.
+The game is starting, or another copy of it is open. Close it before you change saves.	O jogo está iniciando ou outra cópia dele está aberta. Feche-a antes de alterar os saves.
+There is no save here yet.	Ainda não há save aqui.
+This save is not valid, so it cannot be backed up, exported or replaced from here. To import over it, move the file out of its save folder first.	Este save não é válido, então não pode receber backup, ser exportado ou substituído por aqui. Para importar sobre ele, primeiro retire o arquivo da pasta do save.
+Choose an existing folder.	Escolha uma pasta existente.
+That is the selected save itself. Choose another folder.	Essa é a pasta do próprio save selecionado. Escolha outra pasta.
+Exporting into the launcher's savedata folder would replace a save without a backup. Use Import instead.	Exportar para a pasta savedata do launcher substituiria um save sem backup. Use Importar.
+That folder holds a folder named OS2SAVEFILE00.DAT. Choose another folder.	Essa pasta tem uma pasta chamada OS2SAVEFILE00.DAT. Escolha outra pasta.
+The source is the selected save itself.	A fonte é o próprio save selecionado.
+The source is identical to the selected save.	A fonte é idêntica ao save selecionado.)PTBR";
 
 } // namespace osl::localization

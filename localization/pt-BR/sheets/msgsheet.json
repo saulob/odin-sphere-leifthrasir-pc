@@ -10445,12 +10445,25 @@
   {
    "source_sha256": "a0c78e93fed50f3e860c4ae0c0ca3cea176aec595a54ce95acec5feebde7ab3d",
    "at": "msgsheet/SystemMsg.fms#741",
-   "pt_br": "Você precisa de %d %s."
+   "pt_br": "Você precisa de %d %s.",
+   "reordered": {
+    "pt_br": "Você precisa de %s x%d.",
+    "builds": [
+     "CUSA05262-1.00"
+    ]
+   }
   },
   {
    "source_sha256": "2d384dcac481c65f26e0caca894c83583b093e8f1bb66cb6d15e79d1b2174ac3",
    "at": "msgsheet/SystemMsg.fms#742",
-   "pt_br": "Usar %d %s: @#(33)+@#(100)"
+   "pt_br": "Usar %d %s: @#(33)+@#(100)",
+   "reordered": {
+    "pt_br": "Usar %s x%d: @#(33)+@#(100)",
+    "builds": [
+     "CUSA05262-1.00",
+     "CUSA05262-1.01"
+    ]
+   }
   },
   {
    "source_sha256": "6f3d71d6e373421b7524ca98672c37f2664f4fa99a56da2abd25bbe5df11e792",

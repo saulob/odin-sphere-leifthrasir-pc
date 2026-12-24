@@ -1,11 +1,13 @@
 #include "updater/install_transaction.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <set>
 #include <string>
 #include <system_error>
+#include <thread>
 #include <vector>
 
 #if defined(_WIN32)
@@ -121,9 +123,46 @@ bool ReplaceFile(const std::filesystem::path& from, const std::filesystem::path&
 #endif
 }
 
-bool ReplaceFileOr(const std::filesystem::path& from, const std::filesystem::path& to,
-                   const InstallOptions& options) {
-  return options.replace ? options.replace(from, to) : ReplaceFile(from, to);
+// Antivirus scans and a process that is still exiting hold files for a moment.
+template <typename Operation>
+bool RetryWhileBusy(const InstallOptions& options, unsigned long& code, Operation operation) {
+  for (int attempt = 0;; ++attempt) {
+    ClearSystemError();
+    if (operation()) {
+      return true;
+    }
+    code = LastSystemError();
+    if (attempt >= options.busy_retries || !IsFileBusyError(code)) {
+      return false;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(options.busy_delay_ms));
+  }
+}
+
+bool ReplaceWithRetry(const std::filesystem::path& from, const std::filesystem::path& to,
+                      const InstallOptions& options, unsigned long& code) {
+  return RetryWhileBusy(options, code, [&] {
+    return options.replace ? options.replace(from, to) : ReplaceFile(from, to);
+  });
+}
+
+bool CopyProgramFile(const std::filesystem::path& from, const std::filesystem::path& to, unsigned long& code) {
+#if defined(_WIN32)
+  if (CopyFileW(from.c_str(), to.c_str(), FALSE)) {
+    return true;
+  }
+  code = GetLastError();
+  return false;
+#else
+  std::error_code ec;
+  std::filesystem::copy_file(from, to, std::filesystem::copy_options::overwrite_existing, ec);
+  code = static_cast<unsigned long>(ec.value());
+  return !ec;
+#endif
+}
+
+std::string CodeSuffix(unsigned long code) {
+  return code ? " (" + SystemErrorText(code) + ")" : std::string();
 }
 
 bool MakeBackup(const std::vector<ManifestEntry>& entries, const InstallOptions& options, std::string& error) {
@@ -178,13 +217,20 @@ bool VerifyCopy(const ManifestEntry& entry, std::string& error) {
 bool Rollback(std::vector<ManifestEntry>& installed, const InstallOptions& options, std::string& error) {
   Log(options, "rollback start");
   bool ok = true;
+  const auto failed = [&](const ManifestEntry& entry, unsigned long code) {
+    ok = false;
+    Log(options, "rollback could not restore " + entry.relative + CodeSuffix(code));
+  };
   for (auto it = installed.rbegin(); it != installed.rend(); ++it) {
     ManifestEntry& entry = *it;
     std::error_code ec;
+    unsigned long code = 0;
     if (!entry.existed) {
-      std::filesystem::remove(entry.target, ec);
-      if (ec) {
-        ok = false;
+      if (!RetryWhileBusy(options, code, [&] {
+            std::filesystem::remove(entry.target, ec);
+            return !ec;
+          })) {
+        failed(entry, code);
       }
       continue;
     }
@@ -200,17 +246,16 @@ bool Rollback(std::vector<ManifestEntry>& installed, const InstallOptions& optio
       ec.clear();
     }
     if (!found) {
-      ok = false;
+      failed(entry, 0);
       continue;
     }
-    std::filesystem::copy_file(entry.backup, temporary, std::filesystem::copy_options::overwrite_existing, ec);
-    if (ec || !ReplaceFile(temporary, entry.target)) {
+    if (!CopyProgramFile(entry.backup, temporary, code) || !ReplaceWithRetry(temporary, entry.target, options, code)) {
       std::filesystem::remove(temporary, ec);
-      ok = false;
+      failed(entry, code);
     }
   }
   if (!ok) {
-    error = "The previous files could not be restored.";
+    error += " The previous files could not be restored.";
     Log(options, "rollback failed");
   } else {
     Log(options, "rollback complete");
@@ -219,6 +264,27 @@ bool Rollback(std::vector<ManifestEntry>& installed, const InstallOptions& optio
 }
 
 }  // namespace
+
+bool InstallationIsConsistent(InstallStatus status) {
+  return status != InstallStatus::kInstallFailedRollbackFailed &&
+         status != InstallStatus::kRestartFailedRollbackFailed;
+}
+
+const char* FailureReason(const InstallOutcome& outcome) {
+  if (!InstallationIsConsistent(outcome.status)) {
+    return kFailureRollback;
+  }
+  if (outcome.status == InstallStatus::kRestartFailedRolledBack) {
+    return outcome.system_error == kErrorElevationRequired ? kFailureElevation : kFailureRestart;
+  }
+  if (IsBlockedError(outcome.system_error)) {
+    return kFailureBlocked;
+  }
+  if (IsDiskFullError(outcome.system_error)) {
+    return kFailureDiskFull;
+  }
+  return IsFileBusyError(outcome.system_error) ? kFailureInUse : kFailureOther;
+}
 
 bool ValidateInstallJob(const UpdateJob& job, std::string& error) {
   error.clear();
@@ -315,8 +381,11 @@ InstallOutcome InstallFiles(const UpdateJob& job, const InstallOptions& options,
   for (size_t index = 0; index < entries.size(); ++index) {
     ManifestEntry& entry = entries[index];
     std::error_code ec;
+    outcome.file = entry.relative;
+    ClearSystemError();
     std::filesystem::create_directories(entry.target.parent_path(), ec);
     if (ec) {
+      outcome.system_error = LastSystemError();
       failure = "Cannot create the folder for " + entry.relative + ".";
       break;
     }
@@ -335,13 +404,12 @@ InstallOutcome InstallFiles(const UpdateJob& job, const InstallOptions& options,
       failure = "Cannot find a free temporary name for " + entry.relative + ".";
       break;
     }
-    std::filesystem::copy_file(entry.source, temporary, std::filesystem::copy_options::overwrite_existing, ec);
-    if (ec) {
+    if (!CopyProgramFile(entry.source, temporary, outcome.system_error)) {
       std::filesystem::remove(temporary, ec);
       failure = "Cannot write " + entry.relative + ".";
       break;
     }
-    if (!ReplaceFileOr(temporary, entry.target, options)) {
+    if (!ReplaceWithRetry(temporary, entry.target, options, outcome.system_error)) {
       std::filesystem::remove(temporary, ec);
       failure = "Cannot replace " + entry.relative + ".";
       break;
@@ -353,7 +421,7 @@ InstallOutcome InstallFiles(const UpdateJob& job, const InstallOptions& options,
   }
 
   if (!failure.empty()) {
-    Log(options, "install failed: " + failure);
+    Log(options, "install failed: " + failure + CodeSuffix(outcome.system_error));
     outcome.error = failure;
     const bool restored = Rollback(installed, options, outcome.error);
     if (restored) {
@@ -371,9 +439,11 @@ InstallOutcome InstallFiles(const UpdateJob& job, const InstallOptions& options,
   if (restart) {
     Log(options, "restart start");
     std::string restart_error;
-    if (!LaunchApplication(job.restart_executable, job.restart_arguments, job.install_dir, restart_error, true)) {
-      Log(options, "restart failed: " + restart_error);
+    if (!LaunchApplication(job.restart_executable, job.restart_arguments, job.install_dir, restart_error,
+                           &outcome.system_error, true)) {
+      Log(options, "restart failed: " + restart_error + CodeSuffix(outcome.system_error));
       outcome.error = restart_error;
+      outcome.file = restart_relative;
       const bool restored = Rollback(installed, options, outcome.error);
       if (restored) {
         std::error_code ec;
@@ -391,6 +461,8 @@ InstallOutcome InstallFiles(const UpdateJob& job, const InstallOptions& options,
   std::filesystem::remove_all(job.backup_dir, ec);
   std::filesystem::remove_all(job.staging_dir, ec);
   outcome.status = InstallStatus::kSuccess;
+  outcome.system_error = 0;
+  outcome.file.clear();
   return outcome;
 }
 

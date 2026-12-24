@@ -9,6 +9,7 @@
 #include "runtime.h"
 #include "trophies/trophy_runtime.h"
 #include "oslgpu.h"
+#include "osl_button_config.h"
 #include "osl_cheats.h"
 #include "runtime_cheats.h"
 #include "osl_launcher.h"
@@ -458,6 +459,13 @@ static void apply_title_menu_exit(const char *app0, const char *image_dir, unsig
     protect(stubs,stub_bytes,5);
     puts("Title menu Exit Game: installed");
 }
+static void apply_evade_buttons(int known_build, uint64_t size) {
+    char error[160]="not a supported game build";
+    if (known_build && osl_apply_evade_buttons(image,size,error,sizeof(error)))
+        puts("Button Config: Refined's Evade also takes the face buttons");
+    else
+        printf("Button Config: Refined's Evade keeps L1, R1, L2 and R2 only: %s\n",error);
+}
 /* Only the eboot's own code is searched: the bundled modules are linked after it. */
 static unsigned install_cheats(const char *settings_file, int known_build, const Segment *segments, uint64_t count,
                                uint64_t size, unsigned char *stubs, unsigned char *flags) {
@@ -705,7 +713,7 @@ static void install_text_translation(const char *settings_file, const char *imag
         for (size_t k=0;table && k<overlays[i].count;++k)
             table[k]=(RuntimeFilePatch){overlays[i].patches[k].offset,overlays[i].patches[k].size,overlays[i].patches[k].data};
         if (!table || runtime_file_overlay(guest,overlays[i].length,table,overlays[i].count))
-            printf("Menu & Subtitles: %s could not be overlaid, it keeps its own text\n",overlays[i].archive);
+            printf("Menu & Subtitles: %s could not be overlaid, it keeps its own text and button prompts\n",overlays[i].archive);
         free(table);
     }
     install_visual_watches();
@@ -744,6 +752,12 @@ static const char *command_line(int argc, char **argv) {
     return line;
 #endif
 }
+#ifdef _WIN32
+#define LAUNCHER_RENDERER_NAMES "auto|software|direct3d11"
+#else
+#define LAUNCHER_RENDERER_NAMES "auto|software"
+#endif
+
 int main(int argc, char **argv) {
     start_ms = monotonic_ms();
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -799,8 +813,8 @@ int main(int argc, char **argv) {
 #endif
     int cpu_only = 0, strict_imports = 0, check_imports = 0;
     unsigned timeout_seconds = 0;
-    int skip_launcher = 0, force_launcher = 0;
-    const char *boot=NULL, *app0=NULL, *user_dir=NULL, *logs_dir=NULL, *log_file=NULL;
+    int skip_launcher = 0, force_launcher = 0, keep_log = 0;
+    const char *boot=NULL, *app0=NULL, *user_dir=NULL, *logs_dir=NULL, *log_file=NULL, *launcher_renderer=NULL;
     int first_option = 1;
     if (argc > 1 && strncmp(argv[1], "--", 2)) { boot = argv[1]; first_option = 2; }
     for (int i = first_option; i < argc; ++i) {
@@ -813,9 +827,17 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--log") && i+1<argc) log_file=argv[++i];
         else if (!strcmp(argv[i], "--osl-skip-launcher")) skip_launcher = 1;
         else if (!strcmp(argv[i], "--launcher")) force_launcher = 1;
+        else if (!strcmp(argv[i], "--keep-log")) keep_log = 1;
+        else if (!strcmp(argv[i], "--launcher-renderer")) {
+            if (i+1>=argc || !osl_launcher_renderer_known(argv[i+1])) {
+                fprintf(stderr, "--launcher-renderer needs one of: %s\n", LAUNCHER_RENDERER_NAMES);
+                return 1;
+            }
+            launcher_renderer=argv[++i];
+        }
         else if (!strcmp(argv[i], "--timeout") && i+1<argc) timeout_seconds=(unsigned)strtoul(argv[++i],NULL,10);
         else {
-            fprintf(stderr, "Unknown option: %s\nUsage: %s [boot.bin] [--cpu-only] [--strict-imports] [--check-imports] [--app0 dir] [--user dir] [--logs dir] [--log file] [--osl-skip-launcher] [--launcher] [--timeout seconds]\n", argv[i], argv[0]);
+            fprintf(stderr, "Unknown option: %s\nUsage: %s [boot.bin] [--cpu-only] [--strict-imports] [--check-imports] [--app0 dir] [--user dir] [--logs dir] [--log file] [--osl-skip-launcher] [--launcher] [--keep-log] [--launcher-renderer %s] [--timeout seconds]\n", argv[i], argv[0], LAUNCHER_RENDERER_NAMES);
             return 1;
         }
     }
@@ -839,6 +861,7 @@ int main(int argc, char **argv) {
         log_host();
         atexit(runtime_log_flush);
         runtime_log_set_detailed(osl_detailed_logging(settings_file));
+        if (keep_log) runtime_log_keep();
         runtime_log_install_cleanup();
         if (!osl_logs_directory(paths.logs_dir,log_path,log_folder,sizeof(log_folder)))
             snprintf(log_folder,sizeof(log_folder),"%s",paths.logs_dir);
@@ -853,7 +876,7 @@ int main(int argc, char **argv) {
     log_cpu();
     if (!cpu_only && !check_imports) {
         renderer_settings_file=settings_file;
-        OslLauncherConfig launcher={app0,paths.image_dir,user_dir,settings_file,log_folder,skip_launcher,force_launcher,system_usable,log_path[0] ? log_path : NULL};
+        OslLauncherConfig launcher={app0,paths.image_dir,user_dir,settings_file,log_folder,skip_launcher,force_launcher,system_usable,log_path[0] ? log_path : NULL,launcher_renderer};
         OslLauncherResult launched=osl_launcher_run(&launcher);
         runtime_log_set_detailed(osl_detailed_logging(settings_file));
         if (launched==OSL_LAUNCHER_QUIT) { runtime_log_mark_clean_exit(); exit(0); }
@@ -1110,6 +1133,8 @@ int main(int argc, char **argv) {
                           round_page(size)+lzcnt_stub_bytes+bookshelf_stub_bytes,title_exit_stub_bytes,size);
     install_text_glyphs(image,size);
     install_prompt_word(image,size);
+    apply_evade_buttons(known_build,size);
+    if (known_build) runtime_shop_start(image,size);
     unsigned char *cheat_stubs=image+round_page(size)+lzcnt_stub_bytes+bookshelf_stub_bytes+title_exit_stub_bytes;
     if (install_cheats(settings_file,known_build,segments,ns,size,cheat_stubs,cheat_stubs+cheat_stub_bytes)) protect(cheat_stubs,cheat_stub_bytes,5);
 #ifdef _WIN32

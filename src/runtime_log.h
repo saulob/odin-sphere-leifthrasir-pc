@@ -30,6 +30,9 @@ void runtime_log_mark_clean_exit(void);
 /* Marks a crash or a hang report, so the log is kept even if the process exits through a normal path. */
 void runtime_log_mark_crash(void);
 
+/* This run's log stays whatever Detailed logging says (--keep-log). */
+void runtime_log_keep(void);
+
 /* Records the file this run writes and starts its retention state afresh; called by runtime_log_start. */
 void runtime_log_set_session_path(const char *path);
 

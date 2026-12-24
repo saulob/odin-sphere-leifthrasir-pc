@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iterator>
+#include <set>
 #include <sstream>
 #include <system_error>
 #include <utility>
@@ -34,6 +35,44 @@ constexpr long long kMaxDownloadBytes = 1ll << 30;
 constexpr int kCheckTimeoutMs = 30000;
 constexpr int kDownloadTimeoutMs = 30 * 60 * 1000;
 constexpr long long kMaxReleaseJsonBytes = 4ll << 20;
+constexpr char kHelperLog[] = "trg-updater.log";
+constexpr char kReportedMarker[] = "reported";
+
+constexpr char kNotWritableNote[] =
+    "Your account cannot write to the game folder. Move the whole folder to one you own, such as a folder in "
+    "Documents, then update.";
+constexpr char kInUseNote[] =
+    "The last update was undone: a program file was in use or protected. Close every copy of the game, then update "
+    "again.";
+constexpr char kBlockedNote[] =
+    "The last update was undone: security software blocked a program file. Check your antivirus history, then update "
+    "again.";
+constexpr char kDiskFullNote[] = "The last update was undone: the disk is full. Free some space, then update again.";
+constexpr char kRestartElevationNote[] =
+    "The last update was undone: Windows asked for administrator rights to start the new version (error 740). Download "
+    "it and copy the files from its folder into the game folder.";
+constexpr char kRestartNote[] =
+    "The last update was undone: the new version could not be started. The previous version was kept.";
+constexpr char kRollbackNote[] =
+    "The last update failed and the previous files could not be restored. Download the current release and copy the "
+    "files from its folder into the game folder.";
+constexpr char kParentNote[] =
+    "The last update did not start: the launcher did not close in time. Nothing was changed.";
+constexpr char kInterruptedNote[] =
+    "An update was interrupted and some files may be mixed. Download the current release and copy the files from its "
+    "folder into the game folder.";
+constexpr char kNotStartedNote[] = "The last update did not finish. Nothing was changed.";
+constexpr char kFailedNote[] = "The last update failed. About > Diagnostics > Open logs folder has the details.";
+#ifdef _WIN32
+constexpr char kReadOnlyNote[] =
+    "A program file in the game folder is read-only. Clear its Read-only property, then try again.";
+constexpr char kHelperElevationNote[] =
+    "Windows asked for administrator rights to start the update helper (error 740). Nothing was changed. Download the "
+    "new release and copy the files from its folder into the game folder.";
+constexpr char kHelperBlockedNote[] =
+    "Windows or security software blocked the update helper. Nothing was changed. Check your antivirus history, then "
+    "try again.";
+#endif
 
 bool IsAllowedHost(const UpdateConfig& config, std::string_view url) {
   return config.url_filter ? config.url_filter(std::string(url)) : UrlHostAllowed(url, config.allowed_hosts);
@@ -90,41 +129,122 @@ void Log(const UpdateConfig& config, std::string_view text) {
   }
 }
 
-// The helper's log ends with its exit code; a workspace whose update succeeded is no longer needed for diagnosis.
-bool UpdateSucceeded(const std::filesystem::path& workspace) {
-  std::ifstream log(workspace / "trg-updater.log", std::ios::binary);
-  const std::string text((std::istreambuf_iterator<char>(log)), std::istreambuf_iterator<char>());
-  return text.find("install result: success\n") != std::string::npos && text.ends_with("exit code: 0\n");
-}
-
-void CleanupStaleWorkspaces() {
+std::filesystem::path WorkspaceRoot(const UpdateConfig& config) {
+  if (!config.workspace_root.empty()) {
+    return config.workspace_root;
+  }
   std::error_code ec;
   const std::filesystem::path root = std::filesystem::temp_directory_path(ec);
-  if (ec || root.empty()) {
-    return;
-  }
-  const auto cutoff = std::filesystem::file_time_type::clock::now() - std::chrono::hours(24);
+  return ec ? std::filesystem::path() : root;
+}
+
+std::vector<std::filesystem::path> UpdateWorkspaces(const std::filesystem::path& root) {
+  std::vector<std::filesystem::path> workspaces;
+  std::error_code ec;
   for (std::filesystem::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
-    const std::string name = Utf8Path(it->path().filename());
-    if (name.rfind("trg-update-", 0) != 0) {
-      continue;
+    std::error_code entry_error;
+    if (Utf8Path(it->path().filename()).rfind("trg-update-", 0) == 0 &&
+        std::filesystem::is_directory(it->symlink_status(entry_error))) {
+      workspaces.push_back(it->path());
     }
-    const std::filesystem::file_status status = it->symlink_status(ec);
-    if (ec || !std::filesystem::is_directory(status)) {
-      ec.clear();
-      continue;
+  }
+  return workspaces;
+}
+
+std::string HelperLog(const std::filesystem::path& workspace) {
+  std::ifstream log(workspace / kHelperLog, std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(log)), std::istreambuf_iterator<char>());
+}
+
+// The helper's log ends with its exit code; a workspace whose update succeeded is no longer needed for diagnosis.
+bool UpdateSucceeded(const std::string& log) {
+  return log.find("install result: success\n") != std::string::npos && log.ends_with("exit code: 0\n");
+}
+
+bool HoldsFiles(const std::filesystem::path& folder) {
+  std::error_code ec;
+  for (std::filesystem::recursive_directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+    std::error_code entry_error;
+    if (it->is_regular_file(entry_error)) {
+      return true;
     }
-    const std::filesystem::file_time_type modified = it->last_write_time(ec);
+  }
+  return false;
+}
+
+void CleanupStaleWorkspaces(const std::filesystem::path& root) {
+  const auto now = std::filesystem::file_time_type::clock::now();
+  for (const std::filesystem::path& workspace : UpdateWorkspaces(root)) {
+    std::error_code ec;
+    const std::filesystem::file_time_type modified = std::filesystem::last_write_time(workspace, ec);
     if (ec) {
-      ec.clear();
       continue;
     }
-    if (modified < cutoff || UpdateSucceeded(it->path())) {
-      std::filesystem::remove_all(it->path(), ec);
-      ec.clear();
+    // A backup that was never restored may be the only copy of the previous program files.
+    const auto kept = std::chrono::hours(HoldsFiles(workspace / "backup") ? 24 * 30 : 24);
+    if (modified < now - kept || UpdateSucceeded(HelperLog(workspace))) {
+      std::filesystem::remove_all(workspace, ec);
     }
   }
 }
+
+const char* PreviousUpdateNotice(const std::string& log) {
+  if (log.find("\nexit code: ") == std::string::npos) {
+    return log.find("\nreplacing ") != std::string::npos ? kInterruptedNote : kNotStartedNote;
+  }
+  constexpr std::string_view kField = "\nfailure: ";
+  const size_t at = log.find(kField);
+  if (at == std::string::npos) {
+    return kFailedNote;
+  }
+  const size_t from = at + kField.size();
+  const std::string reason = log.substr(from, log.find_first_of(" \r\n", from) - from);
+  const std::pair<std::string_view, const char*> notes[] = {
+      {kFailureInUse, kInUseNote},           {kFailureBlocked, kBlockedNote}, {kFailureDiskFull, kDiskFullNote},
+      {kFailureElevation, kRestartElevationNote}, {kFailureRestart, kRestartNote},
+      {kFailureRollback, kRollbackNote},     {kFailureParent, kParentNote}};
+  for (const auto& [name, note] : notes) {
+    if (reason == name) {
+      return note;
+    }
+  }
+  return kFailedNote;
+}
+
+#ifdef _WIN32
+// False with the first folder that refuses new files (code set) or read-only program file (code 0).
+bool CheckInstallAccess(const std::filesystem::path& install, const std::filesystem::path& manifest,
+                        std::filesystem::path& refused, unsigned long& code) {
+  code = 0;
+  std::ifstream in(manifest, std::ios::binary);
+  std::set<std::filesystem::path> folders{install};
+  for (std::string line; std::getline(in, line);) {
+    if (line.empty()) {
+      continue;
+    }
+    const std::filesystem::path target = install / PathFromUtf8(line);
+    std::error_code ec;
+    const std::filesystem::file_status status = std::filesystem::status(target, ec);
+    if (!ec && std::filesystem::is_regular_file(status) &&
+        (status.permissions() & std::filesystem::perms::owner_write) == std::filesystem::perms::none) {
+      refused = target;
+      return false;
+    }
+    std::filesystem::path folder = target.parent_path();
+    while (folder != folder.parent_path() && !std::filesystem::is_directory(folder, ec)) {
+      folder = folder.parent_path();
+    }
+    folders.insert(folder);
+  }
+  for (const std::filesystem::path& folder : folders) {
+    if (!CanWriteDirectory(folder, code)) {
+      refused = folder;
+      return false;
+    }
+  }
+  return true;
+}
+#endif
 
 std::string DownloadExtension(const std::string& asset_name) {
   const size_t dot = asset_name.rfind('.');
@@ -143,9 +263,9 @@ std::string DownloadExtension(const std::string& asset_name) {
 }  // namespace
 
 bool ShowsUpdateBanner(const UpdateSnapshot& snapshot) {
-  return snapshot.state == UpdateState::kAvailable || snapshot.state == UpdateState::kDownloading ||
-         snapshot.state == UpdateState::kVerifying || snapshot.state == UpdateState::kReadyToRestart ||
-         snapshot.state == UpdateState::kFailed ||
+  return !snapshot.notice.empty() || snapshot.state == UpdateState::kAvailable ||
+         snapshot.state == UpdateState::kDownloading || snapshot.state == UpdateState::kVerifying ||
+         snapshot.state == UpdateState::kReadyToRestart || snapshot.state == UpdateState::kFailed ||
          (snapshot.state == UpdateState::kChecking && snapshot.manual_check);
 }
 
@@ -176,7 +296,8 @@ UpdateController::WorkspaceCleanup::~WorkspaceCleanup() {
 }
 
 UpdateController::UpdateController(UpdateConfig config) : config_(std::move(config)) {
-  CleanupStaleWorkspaces();
+  ReportPreviousUpdates();
+  CleanupStaleWorkspaces(WorkspaceRoot(config_));
   snapshot_.current_version = config_.current_version;
   snapshot_.install_supported = config_.install_supported;
   snapshot_.install_unsupported_reason = config_.install_unsupported_reason;
@@ -190,6 +311,39 @@ UpdateController::UpdateController(UpdateConfig config) : config_(std::move(conf
 
 UpdateController::~UpdateController() {
   task_.Cancel();
+}
+
+void UpdateController::ReportPreviousUpdates() {
+  if (config_.package_kind != UpdatePackageKind::kZip || config_.install_dir.empty()) {
+    return;
+  }
+  const std::string this_install = "\ninstall root: " + Utf8Path(config_.install_dir) + "\n";
+  std::filesystem::file_time_type newest{};
+  for (const std::filesystem::path& workspace : UpdateWorkspaces(WorkspaceRoot(config_))) {
+    const std::string log = HelperLog(workspace);
+    std::error_code ec;
+    if (log.find(this_install) == std::string::npos || UpdateSucceeded(log) ||
+        std::filesystem::exists(workspace / kReportedMarker, ec)) {
+      continue;
+    }
+    if (log.find("\nexit code: ") == std::string::npos && IsProgramRunning(workspace / "trg-updater.exe")) {
+      continue;
+    }
+    Log(config_, "The previous update did not succeed; helper log " + Utf8Path(workspace / kHelperLog));
+    std::istringstream lines(log);
+    for (std::string line; std::getline(lines, line);) {
+      Log(config_, "previous update: " + line);
+    }
+    std::ofstream(workspace / kReportedMarker, std::ios::binary) << "reported\n";
+    const std::filesystem::file_time_type written = std::filesystem::last_write_time(workspace / kHelperLog, ec);
+    if (snapshot_.notice.empty() || written > newest) {
+      newest = written;
+      snapshot_.notice = PreviousUpdateNotice(log);
+    }
+  }
+  if (!snapshot_.notice.empty() && config_.keep_log) {
+    config_.keep_log();
+  }
 }
 
 void UpdateController::StartCheck(bool manual) {
@@ -355,6 +509,15 @@ void UpdateController::StartDownload() {
     return;
   }
 
+  snapshot_.notice.clear();
+  unsigned long code = 0;
+  if (config_.package_kind == UpdatePackageKind::kZip && !CanWriteDirectory(config_.install_dir, code)) {
+    Log(config_, "Update not started: cannot write to " + Utf8Path(config_.install_dir) + " (" + SystemErrorText(code) +
+                     "); nothing was changed");
+    Fail(kNotWritableNote, RetryKind::kDownload, false);
+    return;
+  }
+
   std::string error;
   if (!MakeWorkspace(error)) {
     Fail(error, RetryKind::kDownload, false);
@@ -506,9 +669,18 @@ bool UpdateController::BeginInstall() {
 #ifdef _WIN32
     const std::filesystem::path helper_source = config_.install_dir / "trg-updater.exe";
     const std::filesystem::path helper = workspace_ / "trg-updater.exe";
+    std::filesystem::path refused;
+    unsigned long code = 0;
+    if (!CheckInstallAccess(config_.install_dir, manifest_path_, refused, code)) {
+      Log(config_, "Update not installed: cannot replace " + Utf8Path(refused) + " (" +
+                       (code ? SystemErrorText(code) : std::string("read-only")) + "); nothing was changed");
+      Fail(code ? kNotWritableNote : kReadOnlyNote, RetryKind::kInstall, false);
+      return false;
+    }
     std::error_code ec;
     std::filesystem::copy_file(helper_source, helper, std::filesystem::copy_options::overwrite_existing, ec);
     if (ec) {
+      Log(config_, "Cannot copy " + Utf8Path(helper_source) + " to " + Utf8Path(helper) + ": " + ec.message());
       Fail("The update helper is missing from this installation.", RetryKind::kInstall, false);
       return false;
     }
@@ -526,7 +698,18 @@ bool UpdateController::BeginInstall() {
       Fail(error, RetryKind::kInstall, false);
       return false;
     }
-    if (!LaunchUpdateHelper(helper, job_file, error)) {
+    Log(config_, "Starting update helper " + Utf8Path(helper) + " (log " + Utf8Path(job.log_file) + ")");
+    Log(config_, "Update target " + Utf8Path(job.install_dir) + ", restart " + Utf8Path(job.restart_executable));
+    code = 0;
+    if (!LaunchUpdateHelper(helper, job_file, error, &code)) {
+      if (code) {
+        Log(config_, "Update helper start failed: " + SystemErrorText(code) + "; nothing was changed");
+      }
+      if (code == kErrorElevationRequired) {
+        error = kHelperElevationNote;
+      } else if (IsBlockedError(code) || IsFileBusyError(code)) {
+        error = kHelperBlockedNote;
+      }
       Fail(error, RetryKind::kInstall, false);
       return false;
     }
@@ -588,13 +771,16 @@ void UpdateController::Fail(std::string error, RetryKind retry, bool check_failu
   snapshot_.retry_check = check_failure;
   retry_kind_ = retry;
   Log(config_, "Update error: " + snapshot_.error);
+  if (!check_failure && config_.keep_log) {
+    config_.keep_log();
+  }
 }
 
 bool UpdateController::MakeWorkspace(std::string& error) {
   CleanupWorkspace();
   std::error_code ec;
-  const std::filesystem::path root = std::filesystem::temp_directory_path(ec);
-  if (ec || root.empty()) {
+  const std::filesystem::path root = WorkspaceRoot(config_);
+  if (root.empty()) {
     error = "Cannot find a temporary folder for the update.";
     return false;
   }

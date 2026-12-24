@@ -38,13 +38,16 @@
 #include "launcher_quit.h"
 #include "localization/ui_text.h"
 #include "options.h"
+#include "other_process.h"
 #include "pad_capture.h"
 #include "package_browser.h"
 #include "page_icons.h"
 #include "placement.h"
 #include "play_gate.h"
 #include "problem_dialog.h"
+#include "runtime_log.h"
 #include "prompts_patch.h"
+#include "save_page.h"
 #include "title_exit_assets.h"
 #include "title_patch.h"
 #include "settings.h"
@@ -165,6 +168,24 @@ constexpr char kControllerBindingsHelp[] =
     "Click a row, then press a controller button or pull a trigger. Esc cancels. Each row is a PlayStation button, "
     "which is what the game receives; the controller button shown presses it. The bindings apply to every connected "
     "controller, and a controller button can be used for more than one row.";
+constexpr char kActionBindingsHelp[] =
+    "The game's prompts show the controller button of each row. To choose which button an action uses, such as Evade on "
+    "B, open Button Config in the game's own options: the prompts follow it too.";
+constexpr char kSharedPadHelp[] = "Another row uses the same controller button: one press sends both.";
+
+std::string RequestedRenderer(const OslLauncherConfig& config) {
+    return config.launcher_renderer && *config.launcher_renderer ? config.launcher_renderer : std::string(kLauncherRendererAuto);
+}
+
+bool SoftwareRecovery(const OslLauncherConfig& config) {
+    return RequestedRenderer(config) == kLauncherRendererSoftware;
+}
+
+// A launcher window opened from the user folder remembers a renderer attempt that never returned (kRendererMarker).
+void RecordRendererAttempts(HostOptions& options, const OslLauncherConfig& config) {
+    options.renderer_marker = PathFromUtf8(config.user_dir ? config.user_dir : "user") / kRendererMarker;
+    options.another_instance = [] { return OtherProcessRunning(trg::update::CurrentExecutablePath()); };
+}
 
 std::vector<std::string> ListGpuNames() {
     char names[16][256] = {};
@@ -304,6 +325,8 @@ public:
         : config_(config), settings_(settings), paths_(std::move(paths)), files_(check.state), build_(check.build),
           features_(FeaturesOf(check.build, paths_.image_dir)) {}
 
+    const std::string& failure_text() const { return host_.FailureText(); }
+
     // Runs the launcher window until Play or Quit. False when no window could be opened.
     bool Run(Outcome& outcome) {
         HostOptions options;
@@ -315,11 +338,17 @@ public:
         // OSL_LAUNCHER_SHOTS=<folder>: every page into the folder, hidden, then quit (development aid).
         const char* shots = std::getenv("OSL_LAUNCHER_SHOTS");
         options.hidden = shots != nullptr;
+        options.renderer = RequestedRenderer(config_);
+        if (!options.hidden) {
+            RecordRendererAttempts(options, config_);
+        }
         if (!host_.Open(options)) {
             return false;
         }
         displays_ = ListDisplays();
-        gpu_names_ = ListGpuNames();
+        if (!SoftwareRecovery(config_)) {
+            gpu_names_ = ListGpuNames();
+        }
         SelectListedGpu();
         prompts_installed_ = InstalledPrompts();
         Log("controller prompts: %s installed", PromptStyleKey(prompts_installed_));
@@ -330,12 +359,15 @@ public:
         }
         sponsor_icon_ = LoadSponsorIcon(host_);
         trophy_page_ = std::make_unique<TrophyPage>(host_, UserDir());
+        save_page_ = std::make_unique<SavePage>(UserDir(), SaveHooks());
         incident_page_ = std::make_unique<IncidentPage>(IncidentPlaces());
         incident_page_->CheckReports();
         trg::SetTranslator(&localization::TranslateLauncherText);
         UseTextLanguageOf(settings_);
         launcher_ = std::make_unique<trg::Launcher>(MakeConfig());
-        updater_ = std::make_unique<trg::update::UpdateController>(MakeUpdateConfig(InstallDir(), OSL_PORT_VERSION));
+        trg::update::UpdateConfig update_config = MakeUpdateConfig(InstallDir(), OSL_PORT_VERSION);
+        update_config.keep_log = runtime_log_keep;
+        updater_ = std::make_unique<trg::update::UpdateController>(std::move(update_config));
         updater_->StartCheck();
         ApplySavedPrompts();
 
@@ -347,13 +379,9 @@ public:
         Log("shown");
 
         while (outcome == Outcome::kRunning) {
-            if (!host_.PumpEvents()) {
+            if (!host_.WaitForFrame()) {
                 outcome = Outcome::kQuit;
                 break;
-            }
-            if (host_.Minimized()) {
-                SDL_Delay(30);
-                continue;
             }
             host_.BeginFrame();
             outcome = Frame();
@@ -382,6 +410,7 @@ public:
         }
         launcher_.reset();
         trophy_page_.reset();
+        save_page_.reset();
         incident_page_.reset();
         controllers_.Close();
         host_.Close();
@@ -414,7 +443,14 @@ private:
             return Outcome::kQuit;
         }
         if (const std::optional<std::filesystem::path> picked = browser_.Draw(fonts_.regular, fonts_.size, LauncherTheme())) {
-            StartInstall(Utf8(*picked));
+            if (browser_save_pick_) {
+                save_page_->Picked(*browser_save_pick_, *picked);
+            } else {
+                StartInstall(Utf8(*picked));
+            }
+        }
+        if (!browser_.active()) {
+            browser_save_pick_.reset();
         }
         if (play_.starting()) {
             DrawStartingMessage();
@@ -647,6 +683,9 @@ private:
             return {name, "Language and readouts.", [this](trg::Ui& ui) { PageGameplay(ui); }, nullptr, nullptr};
         case PageId::kCheats:
             return {name, kCheatsSubtitle, [this](trg::Ui& ui) { PageCheats(ui); }, nullptr, nullptr};
+        case PageId::kSaves:
+            return {name, "Your saves: backups, export, import and restore.", [this](trg::Ui& ui) { save_page_->Draw(ui); },
+                    nullptr, nullptr};
         case PageId::kControls:
             return {name, "Controller and keyboard.", [this](trg::Ui& ui) { PageControls(ui); }, nullptr, nullptr};
         case PageId::kTrophies:
@@ -712,11 +751,68 @@ private:
             return;
         }
         if (UseBuiltInChooser()) {
+            browser_save_pick_.reset();
             browser_.Open(paths_.app0.parent_path().parent_path().parent_path());
             return;
         }
         StartInstall(trg::BrowseForFile(Tr("Select your Odin Sphere Leifthrasir package"),
                                         {{Tr("PS4 packages (*.pkg)"), "*.pkg"}}));
+    }
+
+    SavePageHooks SaveHooks() {
+        SavePageHooks hooks;
+        hooks.choose = [this](SavePick pick) { ChooseForSavePage(pick); };
+        hooks.open_folder = [](const std::filesystem::path& folder) { trg::OpenInFileManager(Utf8(folder)); };
+        hooks.play_starting = [this] { return play_.starting(); };
+        hooks.other_copy_running = [] { return OtherCopyRunning(trg::update::CurrentExecutablePath()); };
+        hooks.installed_title = [this] { return std::string(build_ && files_ == GameFileState::kValid ? build_->title_id : ""); };
+        hooks.log = [](const std::string& line) { Log("saves: %s", line.c_str()); };
+        return hooks;
+    }
+
+    void ChooseForSavePage(SavePick pick) {
+        if (browser_.active()) {
+            return;
+        }
+        const bool exporting = pick == SavePick::kExportFolder;
+        const char* title = exporting                         ? "Choose the folder to export OS2SAVEFILE00.DAT to"
+                            : pick == SavePick::kImportFolder ? "Choose the folder of the save"
+                            : pick == SavePick::kImportBackup ? "Choose a backup to import"
+                                                              : "Choose an OS2SAVEFILE00.DAT or a ZIP of a save";
+        const bool folder = exporting || pick == SavePick::kImportFolder;
+        const ImportMode mode = pick == SavePick::kImportBackup ? ImportMode::kBackup : ImportMode::kSave;
+        if (UseBuiltInChooser()) {
+            browser_save_pick_ = pick;
+            std::error_code ec;
+            const std::filesystem::path backups = BackupFolder(UserDir());
+            const std::filesystem::path start =
+                mode == ImportMode::kBackup && std::filesystem::is_directory(backups, ec) ? backups
+                                                                                          : UserDir().parent_path();
+            if (folder) {
+                browser_.OpenFolders(start, title);
+            } else {
+                browser_.OpenFiles(start, ImportChooserExtensions(mode), title);
+            }
+            return;
+        }
+        std::string picked;
+        if (folder) {
+            picked = trg::BrowseForFolder(Tr(title));
+        } else {
+#ifdef _WIN32
+            constexpr ChooserPlatform kPlatform = ChooserPlatform::kWindows;
+#else
+            constexpr ChooserPlatform kPlatform = ChooserPlatform::kLinux;
+#endif
+            std::vector<trg::FileFilter> filters;
+            for (const auto& [name, patterns] : ImportChooserFilters(mode, kPlatform)) {
+                filters.push_back({Tr(name), patterns});
+            }
+            picked = trg::BrowseForFile(Tr(title), filters);
+        }
+        if (!picked.empty()) {
+            save_page_->Picked(pick, PathFromUtf8(picked));
+        }
     }
 
     void StartInstall(const std::string& picked) {
@@ -796,8 +892,6 @@ private:
         launcher_->SetStatus(TrValue("Install failed: " + Tr(install_failure_)), 8.0);
     }
 
-    const Display* SelectedDisplay() const { return DisplayForSetting(displays_, settings_.GetInt(kMonitorKey, 1)); }
-
     const OslAspectRatio& SavedAspectRatio() const {
         return osl_aspect_ratios[osl_aspect_index(settings_.Get(kAspectRatioKey, kDefaultAspectRatio).c_str())];
     }
@@ -863,13 +957,9 @@ private:
             height = kDefaultWindowHeight;
         }
         const WindowSize current{width, height};
-        const Display* display = SelectedDisplay();
         if (ImGui::BeginCombo("##window_size", WindowSizeLabel(current).c_str())) {
             for (const WindowSize size : WindowSizesFor(SavedAspectRatio())) {
                 const bool selected = size == current;
-                if (!selected && display && !WindowSizeFits(size, *display)) {
-                    continue;
-                }
                 if (ImGui::Selectable(WindowSizeLabel(size).c_str(), selected) && !selected) {
                     settings_.SetInt(kWindowWidthKey, size.width);
                     settings_.SetInt(kWindowHeightKey, size.height);
@@ -888,8 +978,9 @@ private:
 
     void GraphicsCardCombo() {
         const std::string current = settings_.Get(kGraphicsCardKey);
+        const char* empty = SoftwareRecovery(config_) ? "Graphics card detection is off in software recovery mode" : "None found";
         ImGui::BeginDisabled(gpu_names_.empty());
-        if (ImGui::BeginCombo("##graphics_card", gpu_names_.empty() ? Tr("None found") : current.c_str())) {
+        if (ImGui::BeginCombo("##graphics_card", gpu_names_.empty() ? Tr(empty) : current.c_str())) {
             for (const std::string& name : gpu_names_) {
                 if (ImGui::Selectable(name.c_str(), name == current) && name != current) {
                     settings_.Set(kGraphicsCardKey, name);
@@ -1004,6 +1095,7 @@ private:
         }
         if (ui.Section("Controller bindings", true)) {
             ui.Help(kControllerBindingsHelp);
+            ui.Help(kActionBindingsHelp);
             for (int action = 0; action < OSL_PAD_COUNT; ++action) {
                 PadRow(ui, static_cast<OslPadAction>(action));
             }
@@ -1044,7 +1136,7 @@ private:
     }
 
     void PadRow(trg::Ui& ui, OslPadAction action) {
-        ui.Row(osl_pad_actions[action].label, nullptr);
+        ui.Row(osl_pad_actions[action].label, PadSourceShared(settings_, action) ? kSharedPadHelp : nullptr);
         ImGui::PushID(osl_pad_actions[action].ini_key);
         if (pad_capture_.active() && pad_capture_.action() == action) {
             pad_capture_drawn_ = true;
@@ -1327,6 +1419,8 @@ private:
     std::map<std::pair<PageId, int>, ImTextureID> page_icons_;
     std::unique_ptr<trg::Launcher> launcher_;
     std::unique_ptr<TrophyPage> trophy_page_;
+    std::unique_ptr<SavePage> save_page_;
+    std::optional<SavePick> browser_save_pick_;
     std::unique_ptr<IncidentPage> incident_page_;
     std::unique_ptr<trg::update::UpdateController> updater_;
     PlayGate play_;
@@ -1348,6 +1442,16 @@ private:
     std::string install_failure_text_;
 };
 
+OslLauncherResult ReportLauncherFailure(const std::string& detail, bool software_tried) {
+    std::fprintf(stderr, "Launcher: could not open its window (%s); the game was not started\n", detail.c_str());
+    std::string text = detail + "\n\nThe game was not started.";
+    if (!software_tried) {
+        text += "\nTo open the launcher with software rendering, run this program with: --launcher --launcher-renderer software";
+    }
+    ShowNativeError(kPortTitle, text);
+    return OSL_LAUNCHER_BLOCKED;
+}
+
 // Play without the launcher on screen: the same check, explained in a window of its own.
 OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
     char cause[320] = "", advice[320] = "";
@@ -1356,13 +1460,17 @@ OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
     }
     LauncherHost host;
     HostOptions options;
+    options.renderer = RequestedRenderer(config);
+    RecordRendererAttempts(options, config);
     options.title = kPortTitle;
     options.width = 640;
     options.height = 300;
     options.min_width = 360;
     options.min_height = 220;
     if (!host.Open(options)) {
-        std::fprintf(stderr, "System: %s %s\n", cause, advice);
+        const std::string report = std::string("System: ") + cause + " " + advice;
+        std::fprintf(stderr, "%s\n", report.c_str());
+        ShowNativeError(kPortTitle, report);
         return OSL_LAUNCHER_BLOCKED;
     }
     const trg::Fonts fonts = trg::LoadSystemFonts(18.0f);
@@ -1373,11 +1481,7 @@ OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
     dialog.Draw(fonts, theme);
     host.EndFrame(theme.bg);
     host.Show();
-    while (dialog.open() && host.PumpEvents()) {
-        if (host.Minimized()) {
-            SDL_Delay(30);
-            continue;
-        }
+    while (dialog.open() && host.WaitForFrame()) {
         host.BeginFrame();
         dialog.Draw(fonts, theme);
         host.EndFrame(theme.bg);
@@ -1387,6 +1491,15 @@ OslLauncherResult PlayOrExplain(const OslLauncherConfig& config) {
 
 } // namespace
 } // namespace osl
+
+extern "C" int osl_launcher_renderer_known(const char* value) {
+#ifdef _WIN32
+    constexpr bool kWindows = true;
+#else
+    constexpr bool kWindows = false;
+#endif
+    return value && osl::ParseLauncherRenderer(value, kWindows) ? 1 : 0;
+}
 
 extern "C" OslLauncherResult osl_launcher_run(const OslLauncherConfig* config) {
     using namespace osl;
@@ -1400,6 +1513,15 @@ extern "C" OslLauncherResult osl_launcher_run(const OslLauncherConfig* config) {
     const bool shift = ShiftHeldAtStart() || config->force_show != 0;
     if (!LauncherWanted(ready, show_setting, shift, config->skip_once != 0)) {
         Log("skipped (show_launcher %s%s)", show_setting ? "on" : "off", config->skip_once ? ", skip requested" : "");
+        if (check.build) {
+            const TitleExitResult title = UpdateTitleExit(paths.app0, *check.build, TitleExitPatch());
+            for (const std::string& line : title.unsupported) {
+                Log("%s", line.c_str());
+            }
+            if (!title.detail.empty()) {
+                Log("title menu: %s", title.detail.c_str());
+            }
+        }
         return PlayOrExplain(*config);
     }
     Log("settings file %s", Utf8(settings.file()).c_str());
@@ -1409,8 +1531,7 @@ extern "C" OslLauncherResult osl_launcher_run(const OslLauncherConfig* config) {
     LauncherApp app(*config, settings, paths, check);
     Outcome outcome = Outcome::kRunning;
     if (!app.Run(outcome)) {
-        std::fprintf(stderr, "Launcher: could not open its window; %s\n", ready ? "starting the game" : "game files are not ready");
-        return ready ? PlayOrExplain(*config) : OSL_LAUNCHER_QUIT;
+        return ReportLauncherFailure(app.failure_text(), SoftwareRecovery(*config));
     }
     return outcome == Outcome::kPlay ? OSL_LAUNCHER_PLAY : OSL_LAUNCHER_QUIT;
 }

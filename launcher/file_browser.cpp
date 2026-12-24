@@ -18,8 +18,10 @@ std::string Lower(std::string text) {
     return text;
 }
 
-bool HasExtension(const fs::path& name, std::string_view extension) {
-    return extension.empty() || Lower(Utf8(name.extension())) == Lower(std::string(extension));
+bool HasExtension(const fs::path& name, std::span<const std::string> extensions) {
+    const std::string own = Lower(Utf8(name.extension()));
+    return extensions.empty() ||
+           std::any_of(extensions.begin(), extensions.end(), [&](const std::string& extension) { return own == Lower(extension); });
 }
 
 fs::path HomeFolder() {
@@ -64,6 +66,11 @@ void AddChildren(std::vector<Place>& places, const fs::path& parent) {
 } // namespace
 
 FolderListing ListFolder(const fs::path& folder, std::string_view extension, bool show_hidden) {
+    const std::string wanted(extension);
+    return ListFolder(folder, extension.empty() ? std::span<const std::string>() : std::span(&wanted, 1), show_hidden);
+}
+
+FolderListing ListFolder(const fs::path& folder, std::span<const std::string> extensions, bool show_hidden) {
     FolderListing listing;
     listing.folder = folder;
     std::error_code ec;
@@ -85,7 +92,7 @@ FolderListing ListFolder(const fs::path& folder, std::string_view extension, boo
         }
         entry.directory = it->is_directory(type_ec);
         if (!entry.directory) {
-            if (!it->is_regular_file(type_ec) || !HasExtension(name, extension)) {
+            if (!it->is_regular_file(type_ec) || !HasExtension(name, extensions)) {
                 continue;
             }
             const uintmax_t size = it->file_size(type_ec);

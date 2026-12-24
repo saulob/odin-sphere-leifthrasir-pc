@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <cwchar>
 #include <iterator>
 #include <string>
@@ -88,6 +89,76 @@ bool HasOriginalAppImage(std::filesystem::path&) {
   return false;
 }
 
+unsigned long LastSystemError() {
+  return GetLastError();
+}
+
+void ClearSystemError() {
+  SetLastError(ERROR_SUCCESS);
+}
+
+std::string SystemErrorText(unsigned long code) {
+  std::string text = "Win32 error " + std::to_string(code);
+  wchar_t* message = nullptr;
+  DWORD length = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                                nullptr, DWORD(code), 0, reinterpret_cast<LPWSTR>(&message), 0, nullptr);
+  while (length > 0 && std::wcschr(L"\r\n .", message[length - 1])) {
+    --length;
+  }
+  if (length > 0) {
+    const int size = WideCharToMultiByte(CP_UTF8, 0, message, int(length), nullptr, 0, nullptr, nullptr);
+    std::string utf8(size_t(std::max(size, 0)), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, message, int(length), utf8.data(), size, nullptr, nullptr);
+    text += ": " + utf8;
+  }
+  LocalFree(message);
+  return text;
+}
+
+bool IsFileBusyError(unsigned long code) {
+  return code == ERROR_ACCESS_DENIED || code == ERROR_SHARING_VIOLATION || code == ERROR_LOCK_VIOLATION ||
+         code == ERROR_USER_MAPPED_FILE;
+}
+
+bool IsBlockedError(unsigned long code) {
+  return code == ERROR_VIRUS_INFECTED || code == ERROR_VIRUS_DELETED || code == ERROR_ACCESS_DISABLED_BY_POLICY ||
+         code == 4551;  // ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION
+}
+
+bool IsDiskFullError(unsigned long code) {
+  return code == ERROR_DISK_FULL || code == ERROR_HANDLE_DISK_FULL;
+}
+
+bool CanWriteDirectory(const std::filesystem::path& directory, unsigned long& code) {
+  code = 0;
+  for (int attempt = 0; attempt < 16; ++attempt) {
+    const std::filesystem::path probe = directory / (".trg-update-probe-" + std::to_string(CurrentProcessId()) + "-" +
+                                                     std::to_string(attempt) + ".tmp");
+    const HANDLE file = CreateFileW(probe.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
+                                    FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+    if (file != INVALID_HANDLE_VALUE) {
+      CloseHandle(file);
+      return true;
+    }
+    code = GetLastError();
+    if (code != ERROR_FILE_EXISTS) {
+      return code != ERROR_ACCESS_DENIED && code != ERROR_WRITE_PROTECT && code != ERROR_NETWORK_ACCESS_DENIED;
+    }
+  }
+  return true;
+}
+
+bool IsProgramRunning(const std::filesystem::path& executable) {
+  const HANDLE file = CreateFileW(executable.c_str(), GENERIC_WRITE,
+                                  FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0,
+                                  nullptr);
+  if (file == INVALID_HANDLE_VALUE) {
+    return GetLastError() == ERROR_SHARING_VIOLATION;
+  }
+  CloseHandle(file);
+  return false;
+}
+
 #if defined(OSL_UPDATER_HELPER_BUILD)
 namespace {
 
@@ -129,9 +200,10 @@ std::vector<wchar_t> FilteredEnvironment() {
 bool LaunchApplication(const std::filesystem::path& executable, const std::vector<std::string>& arguments,
 #if defined(OSL_UPDATER_HELPER_BUILD)
                        const std::filesystem::path& working_directory, std::string& error,
-                       bool clear_update_test_environment) {
+                       unsigned long* system_error, bool clear_update_test_environment) {
 #else
-                       const std::filesystem::path& working_directory, std::string& error) {
+                       const std::filesystem::path& working_directory, std::string& error,
+                       unsigned long* system_error) {
 #endif
   auto quote = [](const std::wstring& argument) {
     if (argument.find_first_of(L" \t\n\v\"") == std::wstring::npos) {
@@ -190,7 +262,11 @@ bool LaunchApplication(const std::filesystem::path& executable, const std::vecto
   if (!CreateProcessW(executable.c_str(), command_line.data(), nullptr, nullptr, FALSE, 0, nullptr,
                       working_directory.c_str(), &startup, &process)) {
 #endif
-    error = "Could not start the program (" + std::to_string(GetLastError()) + ").";
+    const DWORD code = GetLastError();
+    if (system_error) {
+      *system_error = code;
+    }
+    error = "Could not start the program (" + std::to_string(code) + ").";
     return false;
   }
   CloseHandle(process.hThread);
@@ -199,12 +275,12 @@ bool LaunchApplication(const std::filesystem::path& executable, const std::vecto
 }
 
 bool LaunchUpdateHelper(const std::filesystem::path& helper, const std::filesystem::path& job_file,
-                        std::string& error) {
+                        std::string& error, unsigned long* system_error) {
   if (!IsRegularFile(helper) || !IsRegularFile(job_file)) {
     error = "The update helper is missing from this installation.";
     return false;
   }
-  return LaunchApplication(helper, {"--job", Utf8Path(job_file)}, job_file.parent_path(), error);
+  return LaunchApplication(helper, {"--job", Utf8Path(job_file)}, job_file.parent_path(), error, system_error);
 }
 
 bool WaitForProcess(unsigned long pid, int timeout_ms, std::string& error) {
@@ -273,6 +349,39 @@ std::filesystem::path CurrentExecutablePath() {
   }
 }
 
+unsigned long LastSystemError() {
+  return static_cast<unsigned long>(errno);
+}
+
+void ClearSystemError() {
+  errno = 0;
+}
+
+std::string SystemErrorText(unsigned long code) {
+  return "error " + std::to_string(code) + ": " + std::strerror(int(code));
+}
+
+bool IsFileBusyError(unsigned long) {
+  return false;
+}
+
+bool IsBlockedError(unsigned long) {
+  return false;
+}
+
+bool IsDiskFullError(unsigned long code) {
+  return code == ENOSPC;
+}
+
+bool CanWriteDirectory(const std::filesystem::path&, unsigned long& code) {
+  code = 0;
+  return true;
+}
+
+bool IsProgramRunning(const std::filesystem::path&) {
+  return false;
+}
+
 bool HasOriginalAppImage(std::filesystem::path& path) {
   const char* appimage = std::getenv("APPIMAGE");
   const char* appdir = std::getenv("APPDIR");
@@ -299,7 +408,8 @@ bool IsUpdateTestVariable(std::string_view entry) {
 }  // namespace
 
 bool LaunchApplication(const std::filesystem::path& executable, const std::vector<std::string>& arguments,
-                       const std::filesystem::path&, std::string& error, bool clear_update_test_environment) {
+                       const std::filesystem::path&, std::string& error, unsigned long* system_error,
+                       bool clear_update_test_environment) {
   std::vector<char*> environment;
   for (char** entry = environ; entry && *entry; ++entry) {
     if (!clear_update_test_environment || !IsUpdateTestVariable(*entry)) {
@@ -320,13 +430,17 @@ bool LaunchApplication(const std::filesystem::path& executable, const std::vecto
   pid_t pid = 0;
   const int result = posix_spawn(&pid, storage.front().c_str(), nullptr, nullptr, argv.data(), environment.data());
   if (result != 0) {
+    if (system_error) {
+      *system_error = static_cast<unsigned long>(result);
+    }
     error = "Could not start the program (" + std::to_string(result) + ").";
     return false;
   }
   return true;
 }
 
-bool LaunchUpdateHelper(const std::filesystem::path&, const std::filesystem::path&, std::string& error) {
+bool LaunchUpdateHelper(const std::filesystem::path&, const std::filesystem::path&, std::string& error,
+                        unsigned long*) {
   error = "The update helper is only used on Windows.";
   return false;
 }
@@ -433,7 +547,7 @@ bool ApplyAppImageUpdate(const std::filesystem::path& downloaded, const std::fil
   }
 
   std::string launch_error;
-  if (!LaunchApplication(appimage, arguments, folder, launch_error, true)) {
+  if (!LaunchApplication(appimage, arguments, folder, launch_error, nullptr, true)) {
     if (rename(backup.c_str(), appimage.c_str()) != 0) {
       error = launch_error + " The previous AppImage could not be restored.";
     } else {

@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <mutex>
 #include <string>
@@ -18,6 +19,7 @@
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <aclapi.h>
 #else
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -608,6 +610,191 @@ void TestAddressPolicy() {
     CHECK(fixture.server.Requests() == 0);
 }
 
+#ifdef _WIN32
+bool Elevated() {
+    HANDLE token = nullptr;
+    TOKEN_ELEVATION elevation{};
+    DWORD size = 0;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+        return false;
+    }
+    const BOOL read = GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size);
+    CloseHandle(token);
+    return read && elevation.TokenIsElevated != 0;
+}
+
+// Denies new files in a folder the test made, and gives the folder its permissions back.
+class DeniedNewFiles {
+public:
+    explicit DeniedNewFiles(const std::filesystem::path& folder) : folder_(folder.wstring()) {
+        BYTE everyone[SECURITY_MAX_SID_SIZE];
+        DWORD size = sizeof(everyone);
+        if (!CreateWellKnownSid(WinWorldSid, nullptr, everyone, &size) ||
+            GetNamedSecurityInfoW(folder_.data(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, nullptr, nullptr,
+                                  &original_, nullptr, &descriptor_) != ERROR_SUCCESS) {
+            return;
+        }
+        EXPLICIT_ACCESSW entry{};
+        entry.grfAccessPermissions = FILE_ADD_FILE | FILE_ADD_SUBDIRECTORY;
+        entry.grfAccessMode = DENY_ACCESS;
+        entry.grfInheritance = NO_INHERITANCE;
+        BuildTrusteeWithSidW(&entry.Trustee, everyone);
+        PACL denied = nullptr;
+        if (SetEntriesInAclW(1, &entry, original_, &denied) == ERROR_SUCCESS) {
+            applied_ = SetNamedSecurityInfoW(folder_.data(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, nullptr,
+                                             nullptr, denied, nullptr) == ERROR_SUCCESS;
+            LocalFree(denied);
+        }
+    }
+    ~DeniedNewFiles() {
+        Restore();
+        LocalFree(descriptor_);
+    }
+    bool applied() const { return applied_; }
+    void Restore() {
+        if (applied_) {
+            SetNamedSecurityInfoW(folder_.data(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, nullptr, nullptr, original_,
+                                  nullptr);
+            applied_ = false;
+        }
+    }
+
+private:
+    std::wstring folder_;
+    PACL original_ = nullptr;
+    PSECURITY_DESCRIPTOR descriptor_ = nullptr;
+    bool applied_ = false;
+};
+
+std::string FileText(const std::filesystem::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+}
+
+// An installed launcher with the given update helper, ready to download the served release.
+struct Installed {
+    Fixture fixture;
+    std::string log;
+    int kept = 0;
+    std::filesystem::path install = fixture.temp.path / "install";
+    std::filesystem::path workspaces = fixture.temp.path / "workspaces";
+    std::filesystem::path program = install / kExecutable;
+    std::filesystem::path helper = install / "trg-updater.exe";
+
+    explicit Installed(const std::filesystem::path& helper_source) {
+        std::filesystem::create_directories(install);
+        std::filesystem::create_directories(workspaces);
+        std::ofstream(program, std::ios::binary) << "old launcher";
+        if (!helper_source.empty()) {
+            std::filesystem::copy_file(helper_source, helper);
+        }
+        fixture.ServeRelease(true);
+        fixture.server.Script("/package", {Body(fixture.package)});
+    }
+
+    UpdateConfig Config() {
+        UpdateConfig config = fixture.Config();
+        config.workspace_root = workspaces;
+        config.log = [this](std::string_view text) { log += std::string(text) + "\n"; };
+        config.keep_log = [this] { ++kept; };
+        return config;
+    }
+
+    // The marker that stands in for a working helper writes its arguments to "--job" in the workspace.
+    bool HelperRan() {
+        for (int i = 0; i < 200; ++i) {
+            std::error_code ec;
+            for (std::filesystem::directory_iterator it(workspaces, ec), end; !ec && it != end; it.increment(ec)) {
+                if (Contains(FileText(it->path() / "--job"), "done=1\n") &&
+                    !IsProgramRunning(it->path() / "trg-updater.exe")) {
+                    return true;
+                }
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        return false;
+    }
+};
+
+void TestInstallHandover() {
+    std::printf("starting the update helper: success, error 740, broken helper, read-only and unwritable installs\n");
+    {
+        Installed installed(OSL_MARKER_EXE);
+        UpdateController controller(installed.Config());
+        CHECK(CheckAndSettle(controller).state == UpdateState::kAvailable);
+        CHECK(DownloadAndSettle(controller).state == UpdateState::kReadyToRestart);
+        CHECK(controller.BeginInstall());
+        CHECK(Contains(installed.log, "Starting update helper "));
+        CHECK(installed.HelperRan());
+        CHECK(installed.kept == 0);
+    }
+    if (!Elevated()) {
+        Installed installed(OSL_ELEVATED_EXE);
+        UpdateController controller(installed.Config());
+        CHECK(CheckAndSettle(controller).state == UpdateState::kAvailable);
+        CHECK(DownloadAndSettle(controller).state == UpdateState::kReadyToRestart);
+        for (int attempt = 0; attempt < 2; ++attempt) {
+            CHECK(!(attempt == 0 ? controller.BeginInstall() : controller.Retry()));
+            const UpdateSnapshot& snapshot = controller.snapshot();
+            ExpectFailedWithRetry(snapshot);
+            CHECK(Contains(snapshot.error, "(error 740). Nothing was changed."));
+            CHECK(controller.RetryNeedsInstall());
+        }
+        CHECK(Contains(installed.log, "Update helper start failed: Win32 error 740: "));
+        CHECK(installed.kept == 2);
+        CHECK(FileText(installed.program) == "old launcher");
+    } else {
+        std::printf("not covered: error 740, because the tests run elevated\n");
+    }
+    {
+        Installed installed({});
+        std::ofstream(installed.helper, std::ios::binary) << "not a program";
+        UpdateController controller(installed.Config());
+        CHECK(CheckAndSettle(controller).state == UpdateState::kAvailable);
+        CHECK(DownloadAndSettle(controller).state == UpdateState::kReadyToRestart);
+        CHECK(!controller.BeginInstall());
+        ExpectFailedWithRetry(controller.snapshot());
+        CHECK(Contains(controller.snapshot().error, "Could not start the program ("));
+        CHECK(FileText(installed.program) == "old launcher");
+    }
+    {
+        Installed installed(OSL_MARKER_EXE);
+        UpdateController controller(installed.Config());
+        CHECK(CheckAndSettle(controller).state == UpdateState::kAvailable);
+        CHECK(DownloadAndSettle(controller).state == UpdateState::kReadyToRestart);
+        CHECK(SetFileAttributesW(installed.program.c_str(), FILE_ATTRIBUTE_READONLY));
+        CHECK(!controller.BeginInstall());
+        ExpectFailedWithRetry(controller.snapshot());
+        CHECK(Contains(controller.snapshot().error, "is read-only"));
+        CHECK(!Contains(installed.log, "Starting update helper "));
+        CHECK(SetFileAttributesW(installed.program.c_str(), FILE_ATTRIBUTE_NORMAL));
+        CHECK(controller.Retry());
+        CHECK(installed.HelperRan());
+    }
+    {
+        Installed installed(OSL_MARKER_EXE);
+        UpdateController controller(installed.Config());
+        CHECK(CheckAndSettle(controller).state == UpdateState::kAvailable);
+        DeniedNewFiles denied(installed.install);
+        CHECK(denied.applied());
+        UpdateSnapshot snapshot = DownloadAndSettle(controller);
+        ExpectFailedWithRetry(snapshot);
+        CHECK(Contains(snapshot.error, "cannot write to the game folder"));
+        CHECK(installed.fixture.server.Requests("/package") == 0);
+        CHECK(std::filesystem::is_empty(installed.workspaces));
+        denied.Restore();
+        CHECK(RetryAndSettle(controller).state == UpdateState::kReadyToRestart);
+
+        DeniedNewFiles again(installed.install);
+        CHECK(again.applied());
+        CHECK(!controller.BeginInstall());
+        CHECK(Contains(controller.snapshot().error, "cannot write to the game folder"));
+        CHECK(!Contains(installed.log, "Starting update helper "));
+        CHECK(FileText(installed.program) == "old launcher");
+    }
+}
+#endif
+
 void TestTransportTimeouts() {
     std::printf("transport timeouts\n");
     Fixture fixture;
@@ -640,6 +827,9 @@ int main() {
     TestRedirects();
     TestAddressPolicy();
     TestTransportTimeouts();
+#ifdef _WIN32
+    TestInstallHandover();
+#endif
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

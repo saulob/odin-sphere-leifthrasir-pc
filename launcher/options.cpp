@@ -35,21 +35,13 @@ const char* PageName(PageId page) {
     case PageId::kGraphics: return "Graphics";
     case PageId::kGameplay: return "Gameplay";
     case PageId::kCheats: return "Cheats";
+    case PageId::kSaves: return "Saves";
     case PageId::kControls: return "Controls";
     case PageId::kTrophies: return "Trophies";
     case PageId::kBugReport: return "Bug Report";
     case PageId::kAbout: return "About";
     }
     return "";
-}
-
-WindowSize FitGameWindow(WindowSize requested, const Display& display) {
-    FitToDisplay(requested.width, requested.height, display);
-    return requested;
-}
-
-bool WindowSizeFits(WindowSize size, const Display& display) {
-    return FitGameWindow(size, display) == size;
 }
 
 std::string ResolutionLabel(const OslResolution& resolution) {
@@ -122,6 +114,14 @@ void SetPadSource(trg::SettingsStore& settings, OslPadAction action, int source)
     if (osl_pad_source_name(source, name, sizeof(name))[0]) {
         settings.Set(osl_pad_actions[action].ini_key, name);
     }
+}
+
+bool PadSourceShared(const trg::SettingsStore& settings, OslPadAction action) {
+    OslPadMap map;
+    for (int i = 0; i < OSL_PAD_COUNT; ++i) {
+        map.source[i] = SavedPadSource(settings, static_cast<OslPadAction>(i));
+    }
+    return osl_pad_shared(&map, action) != 0;
 }
 
 void ResetPads(trg::SettingsStore& settings) {

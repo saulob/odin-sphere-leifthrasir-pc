@@ -30,11 +30,13 @@ target_link_libraries(osl_imgui_sdl PUBLIC SDL3::SDL3)
 # Display options: no window needed (tests link only this).
 find_package(ZLIB REQUIRED)
 add_library(osl_launcher_core STATIC bookshelf.c boot_image.cpp build_diagnostics.cpp build_scan.cpp controller_prompts.cpp cpk_patch.cpp file_browser.cpp game_files.cpp
-    game_install.cpp game_profile.cpp game_source.cpp game_text.cpp game_translation.cpp header_art.cpp latin_font.cpp http_post.cpp incident_client.cpp incident_report.cpp json_lite.cpp log_scrubber.cpp options.cpp
+    game_install.cpp game_profile.cpp game_source.cpp game_text.cpp game_translation.cpp header_art.cpp latin_font.cpp http_post.cpp incident_client.cpp incident_report.cpp json_lite.cpp log_scrubber.cpp options.cpp other_process.cpp
     prologue_translation.cpp
     localization/ui_text.cpp localization/pt_br_ui_text.cpp
-    page_icons.cpp pad_capture.cpp paths.cpp pkg_extract.cpp report_history.cpp resolution.c settings.cpp skip_intro.c title_exit_assets.cpp title_menu_exit.c
+    page_icons.cpp pad_capture.cpp paths.cpp pkg_extract.cpp prompt_layouts.cpp prompt_text.cpp report_history.cpp resolution.c settings.cpp skip_intro.c title_exit_assets.cpp title_menu_exit.c
+    save_backup.cpp save_data.cpp save_discovery.cpp save_file_io.cpp save_import.cpp save_page_model.cpp save_sfo.cpp save_zip.cpp
     trophy_content.cpp ${PROJECT_SOURCE_DIR}/src/lzcnt_compat.c ${PROJECT_SOURCE_DIR}/src/cheats.c
+    ${PROJECT_SOURCE_DIR}/src/button_config.c ${PROJECT_SOURCE_DIR}/src/shop_watch.c
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_data.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_key.cpp
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_pack.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_runtime.cpp
     ${PROJECT_SOURCE_DIR}/src/trophies/trophy_service.cpp ${PROJECT_SOURCE_DIR}/src/trophies/trophy_store.cpp
@@ -122,7 +124,7 @@ add_custom_command(OUTPUT ${OSL_TITLE_PATCH_SOURCE}
 set(OSL_UPDATER_SOURCES updater/github_release.cpp updater/json.cpp updater/sha256.cpp updater/update_controller.cpp
     updater/update_job.cpp updater/update_paths.cpp updater/update_platform.cpp updater/update_zip.cpp updater/version.cpp)
 
-add_library(osl_launcher STATIC host.cpp incident_page.cpp launcher.cpp my_reports_page.cpp package_browser.cpp problem_dialog.cpp shift_key.cpp
+add_library(osl_launcher STATIC host.cpp incident_page.cpp launcher.cpp my_reports_page.cpp package_browser.cpp problem_dialog.cpp save_page.cpp shift_key.cpp
     trophy_page.cpp
     update_config.cpp ${OSL_UPDATER_SOURCES} updater/update_ui.cpp ${OSL_PROMPTS_PATCH_SOURCE}
     ${OSL_TITLE_PATCH_SOURCE})
@@ -136,11 +138,13 @@ target_link_libraries(osl_launcher PUBLIC osl_launcher_core trg_launcher osl_img
 if (WIN32)
     set(OSL_UPDATER_HELPER_SOURCES updater/helper_main.cpp updater/install_transaction.cpp updater/sha256.cpp
         updater/update_job.cpp updater/update_paths.cpp updater/update_platform.cpp)
-    add_executable(trg-updater WIN32 ${OSL_UPDATER_HELPER_SOURCES})
+    set_source_files_properties(updater/trg-updater.rc PROPERTIES OBJECT_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/updater/trg-updater.manifest")
+    add_executable(trg-updater WIN32 ${OSL_UPDATER_HELPER_SOURCES} updater/trg-updater.rc)
     target_include_directories(trg-updater PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_compile_definitions(trg-updater PRIVATE OSL_UPDATER_HELPER_BUILD=1)
     target_compile_options(trg-updater PRIVATE -Wall -Wextra)
-    target_link_libraries(trg-updater PRIVATE shell32)
+    target_link_libraries(trg-updater PRIVATE shell32 user32)
     target_link_options(trg-updater PRIVATE -static)
     set_target_properties(trg-updater PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 endif()
@@ -186,9 +190,39 @@ if (WIN32)
         OSL_MARKER_EXE="$<TARGET_FILE:osl-update-restart-marker>")
     target_link_libraries(osl-update-helper-tests PRIVATE shell32)
     add_dependencies(osl-update-helper-tests trg-updater osl-update-restart-marker)
+
+    # A program that requires elevation: CreateProcess fails with error 740 without showing a prompt.
+    add_executable(osl-update-elevated-marker EXCLUDE_FROM_ALL WIN32 ../tests/update_restart_marker.cpp
+        ../tests/update_elevated_marker.rc)
+    set_source_files_properties(../tests/update_elevated_marker.rc PROPERTIES OBJECT_DEPENDS
+        "${PROJECT_SOURCE_DIR}/tests/update_elevated_marker.manifest")
+    target_link_libraries(osl-update-elevated-marker PRIVATE shell32)
+    target_link_options(osl-update-elevated-marker PRIVATE -static)
+    set_target_properties(osl-update-elevated-marker PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF)
+    target_compile_options(osl-update-elevated-marker PRIVATE -Wall -Wextra)
+
+    # asInvoker manifests keep Windows' elevation heuristics away from test programs that provoke error 740.
+    foreach (test osl-update-tests osl-update-network-tests osl-update-helper-tests)
+        target_sources(${test} PRIVATE updater/trg-updater.rc)
+        target_compile_definitions(${test} PRIVATE OSL_ELEVATED_EXE="$<TARGET_FILE:osl-update-elevated-marker>")
+        add_dependencies(${test} osl-update-elevated-marker)
+    endforeach()
+    target_compile_definitions(osl-update-tests PRIVATE OSL_MARKER_EXE="$<TARGET_FILE:osl-update-restart-marker>")
+    target_compile_definitions(osl-update-network-tests PRIVATE OSL_MARKER_EXE="$<TARGET_FILE:osl-update-restart-marker>")
+    add_dependencies(osl-update-tests osl-update-restart-marker)
+    add_dependencies(osl-update-network-tests osl-update-restart-marker)
+    target_link_libraries(osl-update-network-tests PRIVATE advapi32)
     set_target_properties(osl-update-helper-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
     target_compile_options(osl-update-helper-tests PRIVATE -Wall -Wextra)
 endif()
+
+# The launcher window's renderer selection, fallback, frame pacing and telemetry; no window.
+add_executable(osl-launcher-frame-tests EXCLUDE_FROM_ALL ../tests/launcher_frame_tests.cpp)
+target_compile_definitions(osl-launcher-frame-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-launcher-frame-tests PRIVATE osl_launcher_core)
+set_target_properties(osl-launcher-frame-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-launcher-frame-tests PRIVATE -Wall -Wextra -Werror)
 
 # The Bug Report page's logic against a stand-in transport and synthetic logs: no window, no network (tools\test.ps1).
 add_executable(osl-bug-report-tests EXCLUDE_FROM_ALL ../tests/bug_report_tests.cpp)
@@ -214,6 +248,27 @@ target_include_directories(osl-cheats-tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_link_libraries(osl-cheats-tests PRIVATE osl_launcher_core)
 set_target_properties(osl-cheats-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 target_compile_options(osl-cheats-tests PRIVATE -Wall -Wextra -Werror)
+
+# Refined's shop sale: the local prepared builds' own routines run in memory, and the sale watch; no window, no game.
+add_executable(osl-shop-tests EXCLUDE_FROM_ALL ../tests/shop_sale_tests.cpp)
+target_compile_definitions(osl-shop-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-shop-tests PRIVATE osl_launcher_core)
+set_target_properties(osl-shop-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-shop-tests PRIVATE -Wall -Wextra -Werror)
+
+# The key door prompt: the local prepared builds' own routine and C library over the text served; no window, no game.
+add_executable(osl-key-door-tests EXCLUDE_FROM_ALL ../tests/key_door_tests.cpp)
+target_compile_definitions(osl-key-door-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-key-door-tests PRIVATE osl_launcher_core)
+set_target_properties(osl-key-door-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-key-door-tests PRIVATE -Wall -Wextra -Werror)
+
+# The Saves page's logic on synthetic saves in a temporary folder; no window, no game (tools\test.ps1).
+add_executable(osl-save-page-tests EXCLUDE_FROM_ALL ../tests/save_page_tests.cpp)
+target_compile_definitions(osl-save-page-tests PRIVATE OSL_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(osl-save-page-tests PRIVATE osl_launcher_core ZLIB::ZLIB)
+set_target_properties(osl-save-page-tests PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+target_compile_options(osl-save-page-tests PRIVATE -Wall -Wextra -Werror)
 
 # The sidebar's page icons and the header art: lookup, rasterizing, placement and scaling; no window.
 add_executable(osl-launcher-asset-tests EXCLUDE_FROM_ALL ../tests/launcher_asset_tests.cpp)

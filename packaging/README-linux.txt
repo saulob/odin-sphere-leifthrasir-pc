@@ -79,7 +79,17 @@ The launcher asks GitHub once per start whether a newer release exists. When
 one does, the header shows it; nothing is installed until you choose UPDATE
 NOW. The update replaces the AppImage you started from, verified by its SHA-256
 checksum, and restarts it. The game files, saves, settings, trophies, shader
-cache and logs in the folders beside the AppImage are kept.
+cache and logs in the folders beside the AppImage are kept. To update by hand,
+put the new AppImage in the same folder as the old one and make it executable.
+
+
+SAVES
+-----
+The launcher's Saves page backs up, restores, exports and imports your saves:
+a PS4 save, a save from this port or a decrypted PS Vita save. A save that is
+replaced is backed up first, to the "user/save_backups" folder. Encrypted
+console saves must be decrypted first. PS3 and RPCS3 saves cannot be imported
+yet.
 
 
 PLAYING
@@ -87,8 +97,10 @@ PLAYING
 - F11 switches between Windowed and Borderless Fullscreen.
 - Controllers are read through SDL's gamepad support.
 - The keyboard works too; the launcher's Controls page lists the keys.
-- The Controls page also chooses the button prompts the game shows:
-  PlayStation (the original) or Xbox, and rebinds every controller button.
+- The Controls page also chooses the button prompts the game shows: PlayStation
+  (the original) or Xbox, and rebinds every controller button; the prompts
+  follow. To choose the button of an action (Evade on B, for example), use
+  System > Button Config in the game.
 - F10 opens the in-game Cheats menu (optional cheats and an Experience
   Multiplier, all off by default; the Cheats page of the launcher sets how the
   game starts).

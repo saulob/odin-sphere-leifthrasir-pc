@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 const OslPadInfo osl_pad_actions[OSL_PAD_COUNT] = {
@@ -125,6 +126,23 @@ int osl_pad_apply_spec(OslPadMap *map, const char *spec) {
         ++used;
     }
     return used;
+}
+
+void osl_pad_load_effective(const char *path, OslPadMap *map) {
+    osl_pad_load(path,map);
+    osl_pad_apply_spec(map,getenv("OSL_PAD_MAP"));
+}
+
+/* The Touchpad row on View/Back also takes the touchpad click (osl_pad_translate). */
+static int takes(const OslPadMap *map, int action, int source) {
+    return map->source[action]==source || (action==OSL_PAD_TOUCHPAD &&
+        map->source[action]==SDL_GAMEPAD_BUTTON_BACK && source==SDL_GAMEPAD_BUTTON_TOUCHPAD);
+}
+
+int osl_pad_shared(const OslPadMap *map, int action) {
+    for (int i=0;i<OSL_PAD_COUNT;++i)
+        if (i!=action && (takes(map,i,map->source[action]) || takes(map,action,map->source[i]))) return 1;
+    return 0;
 }
 
 int osl_pad_changed(const OslPadMap *map) {

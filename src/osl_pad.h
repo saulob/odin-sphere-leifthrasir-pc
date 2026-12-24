@@ -56,6 +56,10 @@ void osl_pad_load(const char *path, OslPadMap *map);
 /* Applies an OSL_PAD_MAP value ("cross=b,circle=a") on top of the map; returns the entries used. Bad entries are
  * logged and skipped. */
 int osl_pad_apply_spec(OslPadMap *map, const char *spec);
+/* The bindings in effect: osl_pad_load, then OSL_PAD_MAP. */
+void osl_pad_load_effective(const char *path, OslPadMap *map);
+/* Whether another action is bound to this action's source. */
+int osl_pad_shared(const OslPadMap *map, int action);
 /* How many actions are bound to something other than their default. */
 int osl_pad_changed(const OslPadMap *map);
 

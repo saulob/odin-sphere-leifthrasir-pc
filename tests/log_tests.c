@@ -132,6 +132,21 @@ int main(void) {
     CHECK(exists(detailed) && holds(detailed, "detailed run\n"));
 
     CHECK(exists(kept) && holds(kept, "crashed run\n"));
+
+    char requested[4200], following[4200];
+    CHECK(start(dir, "kept run", requested, sizeof(requested)));
+    runtime_log_set_detailed(0);
+    runtime_log_keep();
+    runtime_log_mark_clean_exit();
+    runtime_log_finalize();
+    CHECK(exists(requested) && holds(requested, "kept run\n"));
+    CHECK(strcmp(requested, detailed) != 0 && exists(detailed));
+    CHECK(start(dir, "next run", following, sizeof(following)));
+    runtime_log_set_detailed(0);
+    runtime_log_mark_clean_exit();
+    runtime_log_finalize();
+    CHECK(!exists(following));
+    remove(requested);
     remove(kept);
     remove(detailed);
 #ifdef _WIN32

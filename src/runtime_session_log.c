@@ -6,6 +6,7 @@ static char session_log_path[4200];
 static int detailed_logging = 1;
 static int clean_exit;
 static int crash_reported;
+static int kept;
 static int finalized;
 
 int runtime_log_should_remove(int detailed, int clean, int crashed) {
@@ -18,17 +19,20 @@ void runtime_log_mark_clean_exit(void) { clean_exit = 1; }
 
 void runtime_log_mark_crash(void) { crash_reported = 1; }
 
+void runtime_log_keep(void) { kept = 1; }
+
 void runtime_log_set_session_path(const char *path) {
     snprintf(session_log_path, sizeof(session_log_path), "%s", path ? path : "");
     clean_exit = 0;
     crash_reported = 0;
+    kept = 0;
     finalized = 0;
 }
 
 void runtime_log_finalize(void) {
     if (finalized) return;
     finalized = 1;
-    if (!runtime_log_should_remove(detailed_logging, clean_exit, crash_reported)) return;
+    if (kept || !runtime_log_should_remove(detailed_logging, clean_exit, crash_reported)) return;
     if (!session_log_path[0]) return;
     runtime_log_flush();
     remove(session_log_path);

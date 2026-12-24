@@ -99,6 +99,35 @@ std::string ReadFile(const std::filesystem::path& path) {
 
 bool Contains(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
+std::string EmbeddedManifest(const std::filesystem::path& executable) {
+    std::string manifest;
+    const HMODULE module =
+        LoadLibraryExW(executable.c_str(), nullptr, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+    if (!module) {
+        return manifest;
+    }
+    if (const HRSRC found = FindResourceW(module, MAKEINTRESOURCEW(1), MAKEINTRESOURCEW(24))) {
+        if (const HGLOBAL data = LoadResource(module, found)) {
+            manifest.assign(static_cast<const char*>(LockResource(data)), SizeofResource(module, found));
+        }
+    }
+    FreeLibrary(module);
+    return manifest;
+}
+
+bool Elevated() {
+    HANDLE token = nullptr;
+    TOKEN_ELEVATION elevation{};
+    DWORD size = 0;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+        return false;
+    }
+    const BOOL read = GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size);
+    CloseHandle(token);
+    return read && elevation.TokenIsElevated != 0;
+}
+
+
 std::wstring Quote(const std::wstring& argument) {
     if (argument.find_first_of(L" \t\n\v\"") == std::wstring::npos) {
         return argument;
@@ -159,6 +188,11 @@ bool Run(const std::filesystem::path& program, const std::wstring& arguments, co
     CloseHandle(process.hThread);
     CloseHandle(process.hProcess);
     return true;
+}
+
+// The tests never let the helper open a message box.
+std::wstring HelperArguments(const std::filesystem::path& job) {
+    return L"--no-dialog --job " + Quote(job.wstring());
 }
 
 // A running marker that holds for a moment: the launcher process the helper waits for.
@@ -307,6 +341,9 @@ void TestStandalone(const std::filesystem::path& helper, const std::filesystem::
     for (const auto& entry : std::filesystem::directory_iterator(helper.parent_path(), ec)) {
         CHECK(entry.path().filename() == "trg-updater.exe");
     }
+    const std::string manifest = EmbeddedManifest(helper);
+    CHECK(Contains(manifest, "requestedExecutionLevel level=\"asInvoker\""));
+    CHECK(!Contains(manifest, "requireAdministrator") && !Contains(manifest, "highestAvailable"));
     const std::vector<std::string> imports = ImportedLibraries(helper);
     CHECK(!imports.empty());
     for (const std::string& library : imports) {
@@ -320,7 +357,7 @@ void TestStandalone(const std::filesystem::path& helper, const std::filesystem::
     std::filesystem::create_directories(standalone, ec);
     std::vector<wchar_t> environment = SystemOnlyEnvironment();
     DWORD exit_code = 1;
-    CHECK(Run(helper, L"--job " + Quote((standalone / "missing job.txt").wstring()), standalone, exit_code, &environment));
+    CHECK(Run(helper, HelperArguments(standalone / "missing job.txt"), standalone, exit_code, &environment));
     CHECK(exit_code == 2);
     const std::string log = ReadFile(standalone / "trg-updater.log");
     CHECK(Contains(log, "trg-updater starting\n"));
@@ -354,7 +391,7 @@ void TestInstallAndRestart(const std::filesystem::path& helper, const std::files
     WriteJob(layout, parent.dwProcessId,
              {marker_output.string(), "--user", "C:\\with space\\", "--name=say \"hi\"", "", "--launcher"});
     DWORD exit_code = 1;
-    CHECK(Run(helper, L"--job " + Quote(layout.job.wstring()), layout.workspace, exit_code));
+    CHECK(Run(helper, HelperArguments(layout.job), layout.workspace, exit_code));
     FinishParent(parent);
     CHECK(exit_code == 0);
 
@@ -424,7 +461,7 @@ void TestRestartFailureRollsBack(const std::filesystem::path& helper, const std:
     PROCESS_INFORMATION parent = StartParent(marker, parent_output, root);
     WriteJob(layout, parent.dwProcessId, {marker_output.string(), "--launcher"});
     DWORD exit_code = 0;
-    CHECK(Run(helper, L"--job " + Quote(layout.job.wstring()), layout.workspace, exit_code));
+    CHECK(Run(helper, HelperArguments(layout.job), layout.workspace, exit_code));
     FinishParent(parent);
     CHECK(exit_code == 7);
 
@@ -439,8 +476,109 @@ void TestRestartFailureRollsBack(const std::filesystem::path& helper, const std:
     CHECK(Contains(log, "rollback complete\n"));
     CHECK(Contains(log, "previous launcher restarted\n"));
     CHECK(Contains(log, "exit code: 7\n"));
+    CHECK(Contains(log, "failure: restart odin_sphere_leifthrasir.exe\n"));
+    CHECK(Contains(log, "installation: previous files in place\n"));
+    CHECK(log.find("exit code: 7\n") < log.find("previous launcher restarted\n"));
     // A failed update keeps its workspace for diagnosis.
     CHECK(std::filesystem::exists(layout.job));
+}
+
+// An installation whose launcher is the marker, a staged release and the player's files.
+void PrepareUpdate(const Layout& layout, const std::filesystem::path& marker,
+                   const std::filesystem::path& staged_program) {
+    std::error_code ec;
+    std::filesystem::create_directories(layout.staging, ec);
+    std::filesystem::create_directories(layout.install, ec);
+    std::filesystem::copy_file(marker, layout.install / "odin_sphere_leifthrasir.exe", ec);
+    CHECK(!ec);
+    WriteFile(layout.install / "SDL3.dll", "old sdl");
+    for (const auto& [relative, content] : kPlayerFiles) {
+        WriteFile(layout.install / relative, content);
+    }
+    std::filesystem::copy_file(staged_program, layout.staging / "odin_sphere_leifthrasir.exe", ec);
+    CHECK(!ec);
+    WriteFile(layout.staging / "SDL3.dll", "new sdl");
+    WriteFile(layout.manifest, "odin_sphere_leifthrasir.exe\nSDL3.dll\n");
+}
+
+int RunUpdate(const std::filesystem::path& helper, const std::filesystem::path& marker,
+              const std::filesystem::path& root, const Layout& layout, const std::filesystem::path& restarted) {
+    PROCESS_INFORMATION parent = StartParent(marker, root / "scenario parent.txt", root);
+    WriteJob(layout, parent.dwProcessId, {restarted.string(), "--launcher"});
+    DWORD exit_code = 0;
+    CHECK(Run(helper, HelperArguments(layout.job), layout.workspace, exit_code));
+    FinishParent(parent);
+    return static_cast<int>(exit_code);
+}
+
+void CheckPreviousProgramRestarted(const Layout& layout, const std::filesystem::path& marker,
+                                   const std::filesystem::path& restarted) {
+    CHECK(ReadFile(layout.install / "odin_sphere_leifthrasir.exe") == ReadFile(marker));
+    CHECK(ReadFile(layout.install / "SDL3.dll") == "old sdl");
+    CheckPlayerFiles(layout.install);
+    CHECK(WaitForMarker(restarted));
+}
+
+void TestElevationOnRestartRollsBack(const std::filesystem::path& helper, const std::filesystem::path& marker,
+                                     const std::filesystem::path& root) {
+    std::printf("a release that requires elevation (error 740) is rolled back\n");
+    if (Elevated()) {
+        std::printf("not covered: error 740, because the tests run elevated\n");
+        return;
+    }
+    const Layout layout(root, "elevation");
+    const std::filesystem::path restarted = root / "elevation restarted.txt";
+    PrepareUpdate(layout, marker, OSL_ELEVATED_EXE);
+    CHECK(RunUpdate(helper, marker, root, layout, restarted) == 7);
+    CheckPreviousProgramRestarted(layout, marker, restarted);
+    const std::string log = ReadFile(layout.log);
+    CHECK(Contains(log, "restart failed: Could not start the program (740). (Win32 error 740: "));
+    CHECK(Contains(log, "failure: restart-elevation odin_sphere_leifthrasir.exe\n"));
+    CHECK(Contains(log, "previous launcher restarted\n"));
+}
+
+void TestLockedFileRollsBack(const std::filesystem::path& helper, const std::filesystem::path& marker,
+                             const std::filesystem::path& root) {
+    std::printf("a program file that stays locked rolls the update back\n");
+    const Layout layout(root, "locked");
+    const std::filesystem::path restarted = root / "locked restarted.txt";
+    PrepareUpdate(layout, marker, helper);
+    const HANDLE held = CreateFileW((layout.install / "SDL3.dll").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                    OPEN_EXISTING, 0, nullptr);
+    CHECK(held != INVALID_HANDLE_VALUE);
+    CHECK(RunUpdate(helper, marker, root, layout, restarted) == 6);
+    CloseHandle(held);
+    CheckPreviousProgramRestarted(layout, marker, restarted);
+    const std::string log = ReadFile(layout.log);
+    CHECK(Contains(log, "install failed: Cannot replace SDL3.dll. (Win32 error "));
+    CHECK(Contains(log, "failure: in-use SDL3.dll\n"));
+    CHECK(Contains(log, "rollback complete\n"));
+}
+
+void TestFailedRollbackDoesNotRestart(const std::filesystem::path& helper, const std::filesystem::path& marker,
+                                      const std::filesystem::path& root) {
+    std::printf("a failed rollback keeps the backup and restarts nothing\n");
+    const Layout layout(root, "stuck");
+    const std::filesystem::path restarted = root / "stuck restarted.txt";
+    PrepareUpdate(layout, marker, helper);
+    // The read-only attribute travels with the staged program, so the rollback cannot write over it again.
+    CHECK(SetFileAttributesW((layout.staging / "odin_sphere_leifthrasir.exe").c_str(), FILE_ATTRIBUTE_READONLY));
+    const HANDLE held = CreateFileW((layout.install / "SDL3.dll").c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                                    OPEN_EXISTING, 0, nullptr);
+    CHECK(held != INVALID_HANDLE_VALUE);
+    CHECK(RunUpdate(helper, marker, root, layout, restarted) == 8);
+    CloseHandle(held);
+    CHECK(ReadFile(layout.backup / "odin_sphere_leifthrasir.exe") == ReadFile(marker));
+    CHECK(ReadFile(layout.install / "odin_sphere_leifthrasir.exe") == ReadFile(helper));
+    CheckPlayerFiles(layout.install);
+    const std::string log = ReadFile(layout.log);
+    CHECK(Contains(log, "rollback could not restore odin_sphere_leifthrasir.exe"));
+    CHECK(Contains(log, "failure: rollback SDL3.dll\n"));
+    CHECK(Contains(log, "previous launcher not restarted: the installation is incomplete\n"));
+    CHECK(!Contains(log, "previous launcher restarted\n"));
+    CHECK(!std::filesystem::exists(restarted));
+    SetFileAttributesW((layout.staging / "odin_sphere_leifthrasir.exe").c_str(), FILE_ATTRIBUTE_NORMAL);
+    SetFileAttributesW((layout.install / "odin_sphere_leifthrasir.exe").c_str(), FILE_ATTRIBUTE_NORMAL);
 }
 
 } // namespace
@@ -460,6 +598,9 @@ int main(int argc, char** argv) {
     TestStandalone(helper, temp.path);
     TestInstallAndRestart(helper, marker, temp.path);
     TestRestartFailureRollsBack(helper, marker, temp.path);
+    TestElevationOnRestartRollsBack(helper, marker, temp.path);
+    TestLockedFileRollsBack(helper, marker, temp.path);
+    TestFailedRollbackDoesNotRestart(helper, marker, temp.path);
 
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

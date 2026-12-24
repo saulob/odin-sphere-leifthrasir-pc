@@ -27,6 +27,7 @@
 #include "game_profile.h"
 #include "game_text.h"
 #include "latin_font.h"
+#include "prompt_layouts.h"
 
 namespace osl {
 
@@ -82,6 +83,8 @@ struct TextCorpus {
         std::vector<File> files;
     };
     std::map<std::string, DialogueFont> dialogue;
+    // build folder, English SHA-256 -> text whose arguments are in the order that build's executable passes them
+    std::map<std::pair<std::string, std::string>, std::string> portuguese_reordered;
     // slot file (JP, CN) -> resource -> index -> accepted 16-hex prefixes of the slot record's stored bytes
     std::unordered_map<std::string, std::unordered_map<std::string, std::unordered_map<size_t, std::vector<std::string>>>> maps;
     // slot file -> resource -> slot index -> English index, where they differ
@@ -185,20 +188,24 @@ std::vector<VisualDeltaTarget> VisualDeltasUnder(std::string_view folder);
 inline constexpr std::string_view kPrologueVisuals = "pt-BR/visual/prologues-ptbr.oslv";
 
 // The slot's archives in `app0` with every record the language can take replaced. Nothing to serve for a native
-// language. Never writes to `app0`.
+// language. Never writes to `app0`. With `prompts`, the button prompts of those archives change with it.
 TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
-                                  const TextCorpus& corpus = EmbeddedTextCorpus());
+                                  const TextCorpus& corpus = EmbeddedTextCorpus(), ButtonPrompts* prompts = nullptr);
+// Adds the other archives of the language's slot whose button prompts change.
+void ServeButtonPrompts(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
+                        ButtonPrompts& prompts, std::vector<ServedArchive>& archives);
 
 // The units to serve for one resource of the slot, and the count served; `reasons` gets why the others are kept.
 // `english` is the corpus English of the resource (nullptr when the slot is the English one); `map` the slot's source
 // map of the resource, or nullptr to prove alignment from the records themselves; `from` its English indices.
-// `index_aligned` takes the English source aligned by record index, without the slot's own record shapes.
+// `index_aligned` takes the English source aligned by record index, without the slot's own record shapes; only the order
+// of the slot record's arguments still binds a text that is not one of the reordered ones of `build` (GameBuild::folder).
 std::vector<std::string> ServedUnits(const std::string& resource, const TextContainer& slot, const TextLanguage& language,
                                      const TextCorpus& corpus, const std::vector<std::string>* english,
                                      const std::unordered_map<size_t, std::vector<std::string>>* map,
                                      const std::unordered_map<size_t, size_t>* from, bool index_aligned,
                                      const TextGlyphs& glyphs, size_t& served, size_t& candidates,
-                                     std::map<std::string, size_t>& reasons);
+                                     std::map<std::string, size_t>& reasons, std::string_view build);
 
 // The first letter of `text` the glyphs cannot draw (U+00E3 as "ã U+00E3"), or empty.
 std::string MissingLetter(std::string_view text, const TextGlyphs& glyphs);

@@ -57,6 +57,10 @@ struct UpdateConfig {
   std::optional<std::filesystem::path> release_json_override;
   std::optional<std::string> sha256_override;
   std::function<void(std::string_view)> log;
+  // Keeps this session's log after an update failure.
+  std::function<void()> keep_log;
+  // Empty: the system temporary folder.
+  std::filesystem::path workspace_root;
 };
 
 struct UpdateSnapshot {
@@ -66,6 +70,8 @@ struct UpdateSnapshot {
   std::string release_url;
   std::string asset_name;
   std::string error;
+  // How the previous update ended, when it did not succeed.
+  std::string notice;
   std::string install_unsupported_reason;
   float progress = -1.0f;
   bool install_supported = false;
@@ -114,6 +120,7 @@ class UpdateController {
   void Fail(std::string error, RetryKind retry, bool check_failure);
   bool MakeWorkspace(std::string& error);
   void CleanupWorkspace();
+  void ReportPreviousUpdates();
 
   UpdateConfig config_;
   std::optional<SemanticVersion> current_version_;

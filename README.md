@@ -16,7 +16,7 @@
 
 ## Status
 
-**v0.3.0** is the current release. The loader and runtime map and run the game's own x86-64 code, with the
+**v0.4.0** is the current release ([release notes](docs/RELEASE_NOTES_v0.4.0.md)). The loader and runtime map and run the game's own x86-64 code, with the
 shadPS4-derived Vulkan video core, the launcher and installer, local trophies, the self-updater and the diagnostics.
 The USA release (`CUSA05083` base 1.00 plus its 1.01 update), the Japanese release (`CUSA01290` base 1.00 plus its 1.02
 update) and the European release (`CUSA05262` base 1.00 plus its 1.01 update) are supported. Both known `CUSA03873`
@@ -29,28 +29,17 @@ and the log then holds detailed read-only diagnostics useful for adding it (see 
 Windows is the supported platform. The native Linux build, shipped as an AppImage, is **experimental**: it is built and
 checked by scripts, but it has not yet been tested on real Linux PCs or a Steam Deck.
 
-### New in v0.3.0
+### New in v0.4.0
 
-- **Portuguese (Brazil)**: an original translation of the game's menus, subtitles, story text and archives, offered on
-  every supported build, with the in-game art that carries words (title menu, HUD, save and load screens, stage and act
-  cards, chapter prologue pages, the world map and more) redrawn in Portuguese, in both **Refined** and **Classic**
-  mode. The launcher follows the language. Accented letters are verified on USA 1.00, Europe and Japan; a few painted
-  screens (the Bookshelf book frames, the manual pages, the Skill screen) are still English. See
-  [Menu & Subtitles](#the-launcher) and [localization/pt-BR/README.md](localization/pt-BR/README.md)
-- **Native cheats**: **Max Gold Gain**, **Max Phozon Gain**, **No AP Consumption**, **Infinite PP**, **Infinite POW**,
-  **Infinite Health**, **Infinite Arrows** and an **Experience Multiplier**, set in the launcher and changed in game with
-  the **F10** cheat menu, in Refined and Classic mode
-- **Controller bindings**: every controller button can be rebound, with **Reset to defaults**
-- **Bug Report** page in the launcher, and detailed read-only diagnostics when a build is not supported
-- **Supported builds**: the Asian `CUSA03873` 1.00 release (with Korean archives) joins the Hong Kong one; the Exit Game
-  title art is corrected across builds
-- **Renderers and frame rate**: experimental OpenGL and Direct3D 11 renderers, a **Frame rate** setting up to 240 FPS or
-  Unlimited, Vulkan on graphics cards without sparse buffer binding (their buffers are fully resident), and a launcher
-  that opens on systems without Vulkan 1.3
-- **Runtime stability**: a cap on the audio backlog puts the sound back in sync after the PC resumes from sleep, and
-  the Vulkan pipeline binaries are warmed up in the background to reduce hitches
-- **Launcher and updater**: a modernized launcher layout and a stricter updater (GitHub release hosts only, a watchdog
-  for stalled downloads, SHA-256 checked)
+- **Saves page**: back up, restore, export and import saves, from a PS4, from this port or decrypted from a PS Vita
+- **Saves that could not be overwritten** (imported or copied files the system refused to write) can be saved again
+- **Controls**: Refined's **Evade** can be put on A, B, X or Y, and the button prompts follow your **Controller bindings**
+- **Fixes**: launcher CPU use, **Exit Game** switching between Classic and Refined when the launcher is skipped, the
+  window opening smaller than the chosen size, and a Portuguese (Brazil) crash when using keys on a door
+- **Updater**: addresses the Windows "error 740" for future updates and reports failed updates more clearly (see
+  [Updates](#updates))
+
+The full list is in the [v0.4.0 release notes](docs/RELEASE_NOTES_v0.4.0.md).
 
 ## Features
 
@@ -90,6 +79,9 @@ checked by scripts, but it has not yet been tested on real Linux PCs or a Steam 
 
 ### Your data
 - **Local PS4 trophies**, offline on this PC, listed on the launcher's Trophies page
+- **Saves page**: back up, restore, export and import saves of every supported region, from a PS4, from this port or decrypted
+  from a PS Vita; a save being replaced is always backed up first (see [Saves](docs/LAUNCHER.md#saves)). PS3 and RPCS3 saves
+  cannot be imported yet
 - **Portable**: settings, saves, trophies, the shader cache and logs stay in `user` and `logs` next to the program
 - **Updates**: a newer GitHub release is offered in the launcher and installed with one click, SHA-256 verified,
   keeping your game files, saves and settings
@@ -135,9 +127,9 @@ both can be installed.
 
 ### Windows
 
-1. Download **OdinSphereLeifthrasirPC-v0.3.0-windows-x64.zip** from the
+1. Download **OdinSphereLeifthrasirPC-v0.4.0-windows-x64.zip** from the
    [latest release](https://github.com/saulob/odin-sphere-leifthrasir-pc/releases/latest) and extract it anywhere you
-   can write to (not `Program Files`). It contains one folder, `OdinSphereLeifthrasirPC-v0.3.0-windows-x64`.
+   can write to (not `Program Files`). It contains one folder, `OdinSphereLeifthrasirPC-v0.4.0-windows-x64`.
 2. Run **odin_sphere_leifthrasir.exe** from that folder. The launcher opens.
 3. On the **Play** page click **Install game...** and select your own Odin Sphere Leifthrasir `.pkg` file.
 4. Wait until **Ready to play** appears. The package is unpacked on your PC into the `game` folder next to the program
@@ -151,7 +143,7 @@ both can be installed.
 
 ### Linux and Steam Deck (experimental)
 
-1. Download **OdinSphereLeifthrasirPC-v0.3.0-x86_64.AppImage**, put it in a folder you can write to and make it
+1. Download **OdinSphereLeifthrasirPC-v0.4.0-x86_64.AppImage**, put it in a folder you can write to and make it
    executable (right-click > **Properties** > **Permissions** > **Is executable**, or `chmod +x`).
 2. Run it and install your own `.pkg` from the **Play** page, as on Windows. `game`, `user` and `logs` are kept next to
    the AppImage.
@@ -177,6 +169,7 @@ Everything is kept next to the program (next to the AppImage on Linux):
 | --- | --- |
 | `user\osl.ini` | Launcher and game settings |
 | `user\savedata\` | Your saves |
+| `user\save_backups\` | Backups of your saves, made by the Saves page |
 | `user\trophy\` | Your trophy progress and the trophy list and icons unpacked from your game |
 | `user\keys.json` | Your Trophy Key, if you configure one |
 | `user\cache\<Title ID>\` | Shader cache, so later starts load faster |
@@ -186,9 +179,10 @@ Everything is kept next to the program (next to the AppImage on Linux):
 ## The launcher
 
 - **Play**: install or reinstall the game from your `.pkg`, the **Ready to play** status and **Show this launcher**
-- **Display**: display mode, window size, monitor, Aspect Ratio, Renderer (Auto, Vulkan, OpenGL, and on Windows Direct3D 11), graphics card, VSync, Presentation, FSR 1 upscaling and RCAS sharpening
+- **Display**: display mode, window size, monitor, Aspect Ratio, Renderer (Auto, Vulkan, OpenGL, and on Windows Direct3D 11), graphics card, VSync, Presentation, FSR 1 upscaling and RCAS sharpening. A window size that fits the monitor opens unchanged; one that would not fit opens smaller and centred, within its usable area, and your saved size is not changed
 - **Graphics**: Render resolution, SMAA anti-aliasing and anisotropic texture filtering
 - **Gameplay**: Menu & Subtitles language (every build), **Skip intro**, **Unlock Bookshelf**, **Frame rate**, frame rate and render resolution in the title, and the in-game frame counter
+- **Saves**: the saves of every supported region, with **Create backup**, **Export PS4 save**, **Import PS4 save** (also a decrypted PS Vita save), **Import backup** and the list of backups to restore, import or delete
 - **Cheats**: seven optional gameplay modifiers in two groups, Resources and Combat, each Off or On, and the **Experience Multiplier** (Off, 2x, 5x, 10x or 100x) last; they set the state the game starts with, and **F10** changes them while playing
 - **Controls**: **Controller prompts** (PlayStation or Xbox), **Controller bindings**, every keyboard binding and the port hotkeys, each with **Reset to defaults**. Xbox changes the button pictures the game shows (A/B/X/Y, LB/RB, LT/RT, MENU and VIEW) in the port's own copy of the game; the touchpad prompt becomes VIEW. PlayStation puts the originals back. Your `.pkg` file is never changed.
 - **Trophies**: your local PS4 trophy progress, the trophy list and the Trophy Key setup
@@ -314,7 +308,12 @@ support and DLSS from the same issue are separate requests and are not part of i
 - **F2** shows or hides the in-game frame counter while playing, for the current session only.
 - Xbox controllers work without setup (on Linux through SDL's gamepad support).
 - The keyboard plays too: the Controls page lists every binding, and **Reset to defaults** restores them.
-- **Controller bindings** rebinds the controller: each row is a PlayStation button, which is what the game receives, and you click it and press the controller button (or pull a trigger) that should press it. For example, set **R1 (RB)** to B to put R1 on B. Bindings are one set for every connected controller, one controller button can drive more than one row, and **Reset to defaults** restores the standard layout. The game still decides what each PlayStation button does.
+- **Controller bindings** rebinds the controller: each row is a PlayStation button, which is what the game receives, and you click it and press the controller button (or pull a trigger) that should press it. The game's button pictures follow: a row set to another button shows that button, in PlayStation or Xbox style. Bindings are one set for every connected controller, one controller button can drive more than one row (the row then says so, because one press sends both), and **Reset to defaults** restores the standard layout.
+- **Which button an action uses** is chosen in the game's own **System > Button Config**, saved with your game. The game warns when two actions share a button, has its own defaults, and its prompts follow. Confirm and Back stay on their buttons.
+  - Leifthrasir (Refined): Attack, Jump, Skill, Guard, Berserk, Evade, Absorb and Release Phozons, Item Ring, Skill List and Area Map. The original game offers Evade only L1, R1, L2 and R2; the port adds the four face buttons (tested on the files of USA 1.00, Japan and Europe; on USA 1.01, HK and Asia they are added only when the menu's code is recognized, and the log says when it is not). For **Evade on B (Circle)**, set Evade to Circle and give Skill, which is on Circle by default, another button.
+  - Classic: Attack, Jump, Guard, Absorb Phozons, Item Ring, Skill List, Area Map, Stats, Bag Window and the current character's own action. Classic has no Evade.
+  - The game never offers L3, R3 or the D-pad for an action. To use a stick click, put the action on a PlayStation button and set that button's row to the stick click in **Controller bindings**.
+- The game's tutorial lines and skill command labels that named a fixed button show the action's button instead. The button drawn inside some of Refined's skill command pictures does not follow **Button Config** (it does follow **Controller bindings**). Paddles and extra buttons have no picture in the game, and a few prompts have none for L3 and R3; those keep the PlayStation button's.
 - **Controller prompts** chooses the button pictures the game shows: PlayStation (the original) or Xbox. It only changes the pictures, never the bindings.
 - Advanced: the `OSL_PAD_MAP` environment variable (for example `cross=b,circle=a`) still overrides the saved controller bindings for one run.
 
@@ -334,8 +333,15 @@ cancelled and can be retried.
 
 - **Windows**: the release ZIP's one folder is unpacked into a temporary workspace, and the small helper
   `trg-updater.exe`, run from that workspace, waits for the launcher to close, backs up and replaces the program files,
-  rolls them back if anything fails, and starts the new version with the launcher shown.
+  rolls them back if anything fails, and starts the new version with the launcher shown. It never asks for
+  administrator rights, so the port's folder must be one your account can write to. A failed update is explained in the
+  launcher, and the helper's log is copied into that session's log.
 - **Linux**: the AppImage you started (not a mounted or unpacked copy) is replaced next to itself and started again.
+
+**Updating by hand** (Windows): close the program, extract the new ZIP and copy the contents of its folder over your
+current folder. `game`, `user` and `logs` are not in the ZIP, so your installed game, saves and settings stay. On Linux,
+put the new AppImage in the same folder as the old one. A version up to 0.3.0 can stop an update with
+**Could not start the program (740)**; the fix is in the new version's update helper, so update by hand that one time.
 
 ## Logs, crash reports and freezes
 
@@ -357,10 +363,10 @@ for 15 seconds while the game is in front and not minimized. The game keeps runn
 
 1. Install [MSYS2](https://www.msys2.org) with the CLANG64 toolchain. `.\tools\setup.ps1` checks it and prints the `pacman` command for anything missing.
 2. `.\tools\build.ps1` fetches the pinned dependencies (TRG Launcher, Dear ImGui and a few small libraries) and builds `build\cmake\clang64\bin\odin_sphere_leifthrasir.exe`.
-3. `.\tools\build.ps1 -Run` also starts it. Install the game from the launcher's Play page, as in a release; the development build keeps it in `game\prepared\<build folder>` and the boot image in `build\image\<build folder>` of the repository (`CUSA05083-1.00`, `CUSA05083-1.01`, `CUSA01290-1.00`, `CUSA01290-1.02`, `CUSA05262-1.00`, `CUSA05262-1.01`, `CUSA03873-1.00` or `CUSA03873-1.00-Asia`).
-4. `.\tools\test.ps1` builds and runs the focused headless tests in groups (`-Group Runtime, RuntimeStability, CPU, Packages, Launcher, Updater, Features, Graphics`; the Graphics group covers the renderer selection, the OpenGL backend and the pinned ANGLE runtime without creating a window or a graphics context; the Launcher group includes the Bug Report page and its Worker, the Updater group the loopback network tests; the Features group proves the title menu's Exit Game art for every supported build and language, and needs Python with numpy, scipy and Pillow: `.\tools\setup.ps1 -InstallPython`). `.\tools\worker.ps1 -DryRun` checks the Bug Report Worker's deployment without uploading it, and `.\tools\worker.ps1` deploys it (see [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md)). Python is not needed to build, run or play; the optional development scripts in `scripts\` use it (`.\tools\setup.ps1 -InstallPython`).
+3. `.\tools\build.ps1 -Run` also starts it and, when the program ends, prints the path of that run's `build\logs\odin_sphere_leifthrasir_NNN.log`, which is kept even with Detailed logging off. Each build and test run writes its own `build\logs\validation\run_NNN` (`summary.txt`, `validation.log` and one log per step; `latest\` holds the newest). Install the game from the launcher's Play page, as in a release; the development build keeps it in `game\prepared\<build folder>` and the boot image in `build\image\<build folder>` of the repository (`CUSA05083-1.00`, `CUSA05083-1.01`, `CUSA01290-1.00`, `CUSA01290-1.02`, `CUSA05262-1.00`, `CUSA05262-1.01`, `CUSA03873-1.00` or `CUSA03873-1.00-Asia`).
+4. `.\tools\test.ps1` builds and runs the focused headless tests in groups, on Windows or, with `-Linux`, in the WSL2 distribution `UbuntuBuild` ([docs/TESTING.md](docs/TESTING.md); `-Group Runtime, RuntimeStability, SaveData, CPU, Packages, Controls, Shop, Launcher, Updater, Features, Graphics`; the Graphics group covers the renderer selection, the OpenGL backend and the pinned ANGLE runtime without creating a window or a graphics context; the SaveData group covers the game's own save calls and the launcher's Saves page, on synthetic saves; the Launcher group includes the Bug Report page and its Worker, the Updater group the loopback network tests; the Features group proves the title menu's Exit Game art for every supported build and language, and needs Python with numpy, scipy and Pillow: `.\tools\setup.ps1 -InstallPython`). `.\tools\worker.ps1 -DryRun` checks the Bug Report Worker's deployment without uploading it, and `.\tools\worker.ps1` deploys it (see [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md)). Python is not needed to build, run or play; the optional development scripts in `scripts\` use it (`.\tools\setup.ps1 -InstallPython`).
 5. `.\tools\package.ps1` builds the Release configuration (`.\tools\build.ps1 -Release`, in `build\cmake\clang64-release`: `-O3` with ThinLTO across the program and its own libraries, without a symbol table or build id) and the release update helper (`.\tools\build-updater.ps1`: MSYS2 CLANG64 clang++ and LLD, static, only Windows system DLLs, its debug information split into `trg-updater.debug`), then packages `dist\OdinSphereLeifthrasirPC-v<version>-windows-x64.zip`, which holds one folder of that name, and its `.sha256` file. The ZIP is extracted again, compared file by file with the staging folder and scanned, checked with the updater's own rules, and the update helper tests run against the packaged `trg-updater.exe`; `trg-updater.debug` goes to `dist\OdinSphereLeifthrasirPC-v<version>-windows-x64-symbols\`, outside the ZIP. `.\tools\package.ps1 -VerifyOnly <ZIP>` checks a finished ZIP, and `.\tools\test-release-check.ps1` checks that the release check refuses player files, game data, symbols, local paths and leftovers. Nothing is published.
-6. Linux: `tools/build.sh` builds on Linux x86_64 (`--release` for the Release configuration in `build/cmake/linux-release`), and `tools/package-linux.sh` packages `dist/OdinSphereLeifthrasirPC-v<version>-x86_64.AppImage` and its `.sha256` on Ubuntu 20.04 (in WSL2 from this Windows checkout: `tools/package-release-linux.sh`); `--verify-only <AppImage>` checks a finished one. See [docs/LINUX.md](docs/LINUX.md).
+6. Linux: `tools/build.sh` builds on Linux x86_64 (`--release` for the Release configuration in `build/cmake/linux-release`), and `tools/package-linux.sh` packages `dist/OdinSphereLeifthrasirPC-v<version>-x86_64.AppImage` and its `.sha256` on Ubuntu 20.04 (in the WSL2 distribution `UbuntuBuild` from this Windows checkout: `tools/package-release-linux.sh`); `--verify-only <AppImage>` checks a finished one. See [docs/LINUX.md](docs/LINUX.md).
 
 The version is `OSL_PORT_VERSION` in `CMakeLists.txt`, the only place it is written: the program's version resource, the
 launcher, the logs, the updater and the release file names all come from it.

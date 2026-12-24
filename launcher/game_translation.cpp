@@ -77,7 +77,7 @@ void LoadEnglishSheets(TextCorpus& corpus, const json::Value& root) {
     }
 }
 
-void LoadTranslation(std::unordered_map<std::string, std::string>& texts,
+void LoadTranslation(TextCorpus& corpus, std::unordered_map<std::string, std::string>& texts,
                      std::map<std::pair<std::string, size_t>, std::pair<std::string, std::string>>& only_texts,
                      const json::Value& root, const char* field) {
     const json::Value* entries = root.Find("entries");
@@ -93,6 +93,11 @@ void LoadTranslation(std::unordered_map<std::string, std::string>& texts,
             }
         } else {
             texts[hash] = text;
+        }
+        const json::Value* reordered = e.Find("reordered");
+        const json::Value* builds = reordered ? reordered->Find("builds") : nullptr;
+        for (const json::Value& build : builds ? builds->array : std::vector<json::Value>{}) {
+            if (std::string(field) == "pt_br") corpus.portuguese_reordered[{build.string, hash}] = reordered->StringOr("pt_br");
         }
     }
 }
@@ -244,7 +249,7 @@ TextCorpus LoadTextCorpus(std::span<const EmbeddedFile> files) {
         if (name.rfind("en/sheets/", 0) == 0) {
             LoadEnglishSheets(corpus, *root);
         } else if (name.rfind("pt-BR/sheets/", 0) == 0) {
-            LoadTranslation(corpus.portuguese, corpus.portuguese_only, *root, "pt_br");
+            LoadTranslation(corpus, corpus.portuguese, corpus.portuguese_only, *root, "pt_br");
         } else if (name == "ko/font/kanji.json") {
             if (const json::Value* builds = root->Find("builds")) {
                 for (const json::Value& b : builds->array) {
@@ -599,7 +604,7 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
                                      const std::unordered_map<size_t, std::vector<std::string>>* map,
                                      const std::unordered_map<size_t, size_t>* from, bool index_aligned,
                                      const TextGlyphs& glyphs, size_t& served, size_t& candidates,
-                                     std::map<std::string, size_t>& reasons) {
+                                     std::map<std::string, size_t>& reasons, std::string_view build) {
     std::vector<std::string> out = slot.units;
     const bool native_english = english == nullptr;
     if (language.key == kKoreanKey && !native_english) {
@@ -704,12 +709,16 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
             }
         }
         std::string text;
+        bool reordered = false;
         if (language.source == TextSource::kPortEnglish) {
             text = en;
         } else {
             const std::string hash = TextSha256(en);
             const auto only = corpus.portuguese_only.find({resource, j});
-            if (only != corpus.portuguese_only.end() && only->second.first == hash) {
+            if (const auto it = corpus.portuguese_reordered.find({std::string(build), hash}); it != corpus.portuguese_reordered.end()) {
+                text = it->second;
+                reordered = true;
+            } else if (only != corpus.portuguese_only.end() && only->second.first == hash) {
                 text = only->second.second;
             } else if (const auto it = corpus.portuguese.find(hash); it != corpus.portuguese.end()) {
                 text = it->second;
@@ -720,12 +729,14 @@ std::vector<std::string> ServedUnits(const std::string& resource, const TextCont
                               : "not translated"];
                 continue;
             }
-            if (!CheckTranslation(en, text).empty()) {
+            if (!CheckTranslation(en, text, reordered).empty()) {
                 ++reasons["translation refused by validation"];
                 continue;
             }
         }
-        if (!native_english && !index_aligned && Arguments(text) != Arguments(native)) {
+        const std::vector<std::string> slot_values = ValueConversions(native);
+        const bool order_differs = !reordered && !slot_values.empty() && ValueConversions(text) != slot_values;
+        if (!native_english && (index_aligned ? order_differs : Arguments(text) != Arguments(native))) {
             ++reasons["arguments differ from the slot's record"];
             continue;
         }
@@ -1043,7 +1054,7 @@ void AddEnglishBaseDeltas(const std::vector<std::string>& slot_names, const std:
 } // namespace
 
 TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
-                                  const TextCorpus& corpus) {
+                                  const TextCorpus& corpus, ButtonPrompts* prompts) {
     TextTranslation result;
     osl_prologue_set_active(0);
     if (!IsPortLanguage(language)) return result;
@@ -1304,7 +1315,7 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
             size_t served = 0, candidates = 0;
             std::vector<std::string> units =
                 ServedUnits(*resource, *container, language, corpus, source, map, from, index_aligned, result.glyphs,
-                            served, candidates, result.reasons);
+                            served, candidates, result.reasons, build.folder);
             result.corpus += candidates;
             result.served += served;
             result.kept += candidates - served;
@@ -1317,6 +1328,7 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
             container->units = std::move(units);
             replaced.emplace_back(entry.path, pool.Add(BuildTextContainer(*container)));
         }
+        if (prompts) AddButtonPrompts(archive, name, *prompts, pool, replaced);
         if (replaced.empty()) continue;
         std::optional<ArchiveOverlay> overlay = OverlayEntries(archive, length, replaced, &error);
         if (!overlay) {
@@ -1353,6 +1365,7 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
             visual_kind[entry.first] = VisualWatchKind::kServed;
             replaced.emplace_back(entry.first, pool.Add(std::move(entry.second)));
         }
+        if (prompts) AddButtonPrompts(archive, name, *prompts, pool, replaced);
         std::optional<ArchiveOverlay> overlay = OverlayEntries(archive, length, replaced, &error);
         if (!overlay) {
             result.problems.push_back(name + ": " + error);
@@ -1379,6 +1392,38 @@ TextTranslation TranslateGameText(const std::filesystem::path& app0, const GameB
     return result;
 }
 
+void ServeButtonPrompts(const std::filesystem::path& app0, const GameBuild& build, const TextLanguage& language,
+                        ButtonPrompts& prompts, std::vector<ServedArchive>& archives) {
+    ChunkPool pool;
+    std::vector<std::string> names = SlotArchives(build, language.slot);
+    // Europe keeps the OnMemory layouts only in the English archives, which every language mounts.
+    if (!language.slot.empty() && language.slot != "UK") {
+        for (std::string& name : SlotArchives(build, "UK")) names.push_back(std::move(name));
+    }
+    for (const std::string& name : names) {
+        if (std::any_of(archives.begin(), archives.end(), [&](const ServedArchive& a) { return a.archive == name; })) continue;
+        const std::filesystem::path file = app0 / name;
+        std::error_code ec;
+        const uint64_t length = std::filesystem::file_size(file, ec);
+        if (ec) continue;
+        CpkArchive archive;
+        std::string error;
+        if (!archive.Open(file, &error)) {
+            prompts.problems.push_back(name + ": " + error);
+            continue;
+        }
+        std::vector<std::pair<std::string, ChunkedBytes>> replaced;
+        AddButtonPrompts(archive, name, prompts, pool, replaced);
+        if (replaced.empty()) continue;
+        std::optional<ArchiveOverlay> overlay = OverlayEntries(archive, length, replaced, &error);
+        if (!overlay) {
+            prompts.problems.push_back(name + ": " + error);
+            continue;
+        }
+        archives.push_back({name, std::move(*overlay), replaced.size()});
+    }
+}
+
 } // namespace osl
 
 namespace {
@@ -1394,40 +1439,17 @@ std::string SourceSlotOf(std::string_view archive) {
     return std::string(archive.substr(archive.size() - 6, 2));
 }
 
-} // namespace
+void ReportButtonPrompts(const osl::ButtonPrompts& prompts) {
+    std::printf("Controller prompts: %d rebound button(s), %zu button layout(s) redrawn, %zu text line(s) with the action's glyph\n",
+                osl_pad_changed(&prompts.map), prompts.layouts, prompts.lines);
+    for (const std::string& source : prompts.kept) {
+        std::printf("Controller prompts:   no picture of %s for some prompts, they keep the PlayStation button's\n", source.c_str());
+    }
+    for (const std::string& problem : prompts.problems) std::printf("Controller prompts:   left as it is: %s\n", problem.c_str());
+}
 
-extern "C" const OslArchiveOverlay* osl_text_translation(const char* settings_file, const char* image_dir, const char* app0,
-                                                         size_t* count) {
+void ReportTranslation(const osl::TextTranslation& t, const osl::TextLanguage& language, const osl::TextCorpus& corpus, long long ms) {
     using namespace osl;
-    *count = 0;
-    const GameBuild* build = BuildOfImageDir(image_dir);
-    if (!build || !app0) return nullptr;
-    const LauncherSettings settings(PathFromUtf8(settings_file ? settings_file : ""));
-    const TextLanguage& language = ResolveTextLanguage(build, settings.Get(kTextLanguageKey));
-    if (!IsPortLanguage(language)) return nullptr;
-    const auto start = std::chrono::steady_clock::now();
-    const TextCorpus& corpus = EmbeddedTextCorpus();
-    g_translation = TranslateGameText(PathFromUtf8(app0), *build, language, corpus);
-    const TextTranslation& t = g_translation;
-    static std::deque<std::string> names;
-    static std::vector<std::vector<OslFilePatch>> patches;
-    static std::vector<OslArchiveOverlay> overlays;
-    for (const ServedArchive& served : t.archives) {
-        names.push_back(served.archive);
-        std::vector<OslFilePatch>& list = patches.emplace_back();
-        for (const auto& [offset, bytes] : served.overlay.patches) list.push_back({offset, bytes->size(), bytes->data()});
-    }
-    for (size_t i = 0; i < t.archives.size(); ++i) {
-        overlays.push_back({names[i].c_str(), t.archives[i].overlay.length, patches[i].data(), patches[i].size()});
-    }
-    for (const GlyphPatch& p : t.glyphs.patches) {
-        OslGlyphPatch g{p.descriptor, {}, p.code, p.template_code, p.cell};
-        std::copy(p.header.begin(), p.header.end(), g.header);
-        g_glyph_patches.push_back(g);
-    }
-    for (const SjisPatch& p : t.glyphs.sjis_patches) g_sjis_patches.push_back({p.table, p.lead, p.trail, p.code});
-    g_prompt_word = language.key == kPortugueseBrazilKey ? "Pressione" : nullptr;
-    const long long ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
     const std::string slot = language.slot.empty() ? std::string("Japanese") : std::string(language.slot);
     std::printf("Menu & Subtitles: %.*s served over the %s slot: %zu of %zu records, %zu kept in the slot's text, "
                 "%zu ArchiveViewer blocks, %zu visual entries, %zu archive(s), %lld ms\n",
@@ -1452,6 +1474,48 @@ extern "C" const OslArchiveOverlay* osl_text_translation(const char* settings_fi
     for (const auto& [why, n] : t.reasons) std::printf("Menu & Subtitles:   %zu kept: %s\n", n, why.c_str());
     for (const std::string& p : t.problems) std::printf("Menu & Subtitles:   %s\n", p.c_str());
     for (const std::string& e : corpus.errors) std::printf("Menu & Subtitles:   corpus %s\n", e.c_str());
+}
+
+} // namespace
+
+extern "C" const OslArchiveOverlay* osl_text_translation(const char* settings_file, const char* image_dir, const char* app0,
+                                                         size_t* count) {
+    using namespace osl;
+    *count = 0;
+    const GameBuild* build = BuildOfImageDir(image_dir);
+    if (!build || !app0) return nullptr;
+    const LauncherSettings settings(PathFromUtf8(settings_file ? settings_file : ""));
+    const TextLanguage& language = ResolveTextLanguage(build, settings.Get(kTextLanguageKey));
+    ButtonPrompts prompts;
+    osl_pad_load_effective(settings_file ? settings_file : "", &prompts.map);
+    if (IsPortLanguage(language)) {
+        const auto start = std::chrono::steady_clock::now();
+        const TextCorpus& corpus = EmbeddedTextCorpus();
+        g_translation = TranslateGameText(PathFromUtf8(app0), *build, language, corpus, &prompts);
+        ReportTranslation(g_translation, language, corpus,
+                          std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
+    }
+    ServeButtonPrompts(PathFromUtf8(app0), *build, language, prompts, g_translation.archives);
+    ReportButtonPrompts(prompts);
+    const TextTranslation& t = g_translation;
+    static std::deque<std::string> names;
+    static std::vector<std::vector<OslFilePatch>> patches;
+    static std::vector<OslArchiveOverlay> overlays;
+    for (const ServedArchive& served : t.archives) {
+        names.push_back(served.archive);
+        std::vector<OslFilePatch>& list = patches.emplace_back();
+        for (const auto& [offset, bytes] : served.overlay.patches) list.push_back({offset, bytes->size(), bytes->data()});
+    }
+    for (size_t i = 0; i < t.archives.size(); ++i) {
+        overlays.push_back({names[i].c_str(), t.archives[i].overlay.length, patches[i].data(), patches[i].size()});
+    }
+    for (const GlyphPatch& p : t.glyphs.patches) {
+        OslGlyphPatch g{p.descriptor, {}, p.code, p.template_code, p.cell};
+        std::copy(p.header.begin(), p.header.end(), g.header);
+        g_glyph_patches.push_back(g);
+    }
+    for (const SjisPatch& p : t.glyphs.sjis_patches) g_sjis_patches.push_back({p.table, p.lead, p.trail, p.code});
+    g_prompt_word = language.key == kPortugueseBrazilKey ? "Pressione" : nullptr;
     *count = overlays.size();
     return overlays.data();
 }

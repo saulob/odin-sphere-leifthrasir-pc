@@ -38,6 +38,8 @@ std::string PageLayout(const TextContainer& page);
 std::vector<std::string> ControlTokens(std::string_view text);
 // printf conversions (%d, %g, %s, %02d, %%); "20% or" is prose.
 std::vector<std::string> Conversions(std::string_view text);
+// The conversions that take an argument: Conversions without %%.
+std::vector<std::string> ValueConversions(std::string_view text);
 bool IsFormat(std::string_view text);
 // What a slot in another language must share with the English record: conversions in order and button glyphs.
 std::vector<std::string> Arguments(std::string_view text);
@@ -48,8 +50,8 @@ std::string VisibleText(std::string_view text);
 // A unit the port translates: it shows letters and is not a bare placeholder.
 bool Translatable(std::string_view text);
 
-// Why `translation` may not be served for `english`; empty when it may.
-std::vector<std::string> CheckTranslation(std::string_view english, std::string_view translation);
+// Why `translation` may not be served for `english`; empty when it may. `reordered` lets its conversions change places.
+std::vector<std::string> CheckTranslation(std::string_view english, std::string_view translation, bool reordered = false);
 
 std::string TextSha256(std::string_view bytes);
 

@@ -57,6 +57,8 @@ uintptr_t runtime_eventflag_resolve(const char *name);
 void runtime_pad_set_settings(const char *settings_file);
 uintptr_t runtime_pad_resolve(const char *name);
 void runtime_pad_report(void);
+void runtime_shop_start(const unsigned char *image, uint64_t size);
+void runtime_shop_pad_read(uint32_t buttons);
 void runtime_sema_report(void);
 unsigned runtime_sema_waiters(uint32_t id);
 uintptr_t runtime_time_resolve(const char *name);
@@ -81,6 +83,12 @@ typedef struct { size_t visual_hits, visual_unique_hits, visual_missing, localiz
 int runtime_file_watch(const char *guest, const char *archive, const char *source, const RuntimeFileWatch *items, size_t count);
 void runtime_file_watch_counts(RuntimeFileWatchCounts *out);
 void runtime_file_unmount(const char *guest);
+/* A save folder. Files the game rewrites in it are replaced only once the new bytes are on disk. */
+int runtime_file_mount_save(const char *guest, const char *host, int read_only);
+/* Nonzero once a file of the mounted save could not be written. */
+int runtime_file_save_failed(const char *guest);
+/* The file keeps its old contents unless all of the new ones reach the disk; 0 or -1. */
+int runtime_file_write_atomic(const char *path, const void *data, size_t size);
 int runtime_file_translate(const char *guest, char *out, size_t size);
 int64_t runtime_file_open(const char *path, int flags, int mode);
 int64_t runtime_file_close(int fd);
